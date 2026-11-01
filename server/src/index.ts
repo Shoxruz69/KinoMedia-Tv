@@ -1,5 +1,6 @@
 import express from 'express';
 import http from 'http';
+import os from 'os';
 import cors from 'cors';
 import { WebSocketServer } from 'ws';
 import { authRouter } from './routes/auth';
@@ -57,12 +58,29 @@ app.use((_req, res) => {
 // Setup WebSocket handling
 setupWebSockets(wss);
 
+function getLanIp(): string {
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    const list = nets[name];
+    if (!list) continue;
+    for (const net of list) {
+      if (net.family === 'IPv4' && !net.internal) {
+        return net.address;
+      }
+    }
+  }
+  return 'localhost';
+}
+
 const PORT = process.env.PORT || 4000;
 
 if (process.env.NODE_ENV !== 'test') {
   server.listen(Number(PORT), '0.0.0.0', () => {
-    console.log(`🎬 Kadr Mock Server running on http://0.0.0.0:${PORT}`);
-    console.log(`⚡ WebSocket listening on ws://0.0.0.0:${PORT}`);
+    const lanIp = getLanIp();
+    console.log(`🎬 Kadr Mock Server running on http://0.0.0.0:${PORT} (LAN: http://${lanIp}:${PORT})`);
+    console.log(`⚡ WebSocket listening on ws://0.0.0.0:${PORT} (LAN: ws://${lanIp}:${PORT})`);
+    console.log(`📱 Expo Go URL: exp://${lanIp}:8081`);
+    console.log(`📱 QR kodni ko'rish uchun: npm run qr`);
   });
 }
 
