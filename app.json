@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Kadr",
+    "slug": "kadr",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "kadr",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#150509",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "uz.kadr.app",
+      "userInterfaceStyle": "dark"
+    },
+    "android": {
+      "package": "uz.kadr.app",
+      "userInterfaceStyle": "dark",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#150509",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#150509",
+          "image": "./assets/splash.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-secure-store",
+      "expo-video",
+      "expo-image",
+      "expo-localization",
+      "expo-web-browser",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

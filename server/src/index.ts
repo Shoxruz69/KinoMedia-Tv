@@ -1,0 +1,69 @@
+import express from 'express';
+import http from 'http';
+import cors from 'cors';
+import { WebSocketServer } from 'ws';
+import { authRouter } from './routes/auth';
+import { profilesRouter } from './routes/profiles';
+import { moviesRouter } from './routes/movies';
+import { userRouter } from './routes/user';
+import { pickerRouter } from './routes/picker';
+import { partyRouter } from './routes/party';
+import { nightRouter } from './routes/night';
+import { billingRouter } from './routes/billing';
+import { setupWebSockets } from './ws/partyWs';
+
+const app = express();
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server });
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Global request logger
+app.use((req, _res, next) => {
+  if (process.env.NODE_ENV !== 'test') {
+    console.log(`[SERVER] ${req.method} ${req.url}`);
+  }
+  next();
+});
+
+// API v1 routes
+app.use('/api/v1', authRouter);
+app.use('/api/v1', profilesRouter);
+app.use('/api/v1', moviesRouter);
+app.use('/api/v1', userRouter);
+app.use('/api/v1', pickerRouter);
+app.use('/api/v1', partyRouter);
+app.use('/api/v1', nightRouter);
+app.use('/api/v1', billingRouter);
+
+// Dev helper endpoints (also available at top level for convenience)
+app.use('/', billingRouter);
+app.use('/api/v1', authRouter);
+
+// Health check
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'kadr-mock-server', timestamp: Date.now() });
+});
+
+// 404 handler
+app.use((_req, res) => {
+  res.status(404).json({
+    error: { code: 'NOT_FOUND', message: 'Marshrut topilmadi' },
+  });
+});
+
+// Setup WebSocket handling
+setupWebSockets(wss);
+
+const PORT = process.env.PORT || 4000;
+
+if (process.env.NODE_ENV !== 'test') {
+  server.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`🎬 Kadr Mock Server running on http://0.0.0.0:${PORT}`);
+    console.log(`⚡ WebSocket listening on ws://0.0.0.0:${PORT}`);
+  });
+}
+
+export { app, server };
