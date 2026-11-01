@@ -14,7 +14,7 @@
     "test": "jest",
     "test:coverage": "jest --coverage",
     "test:server": "jest --config jest.server.config.js",
-    "server": "tsx server/src/index.ts",
+    "server": "tsx watch server/src/index.ts",
     "dev": "concurrently -n \"SERVER,EXPO\" -c \"magenta,cyan\" \"npm run server\" \"expo start --go --lan\"",
     "dev:go": "concurrently -n \"SERVER,EXPO\" -c \"magenta,cyan\" \"npm run server\" \"expo start --go --lan\"",
     "dev:tunnel": "concurrently -n \"SERVER,EXPO\" -c \"magenta,cyan\" \"npm run server\" \"expo start --go --tunnel\"",

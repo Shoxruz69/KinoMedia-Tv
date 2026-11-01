@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { Movie } from '../types';
 import { colors, radii, spacing, typography } from '../theme/tokens';
@@ -38,6 +39,8 @@ export function MovieCard({
   };
 
   const hasProgress = typeof progressPercent === 'number' && progressPercent > 0;
+  const [imageError, setImageError] = useState(false);
+  const hasValidImage = Boolean(movie.posterBg && movie.posterBg.startsWith('http') && !imageError);
 
   return (
     <Pressable
@@ -58,6 +61,19 @@ export function MovieCard({
           { width, height, backgroundColor: movie.accentColor || colors.surfaceHigh },
         ]}
       >
+        {hasValidImage ? (
+          <Image
+            source={{ uri: movie.posterBg }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={200}
+            onError={() => setImageError(true)}
+          />
+        ) : null}
+
+        {/* Subtle top shadow overlay for badges */}
+        <View style={styles.topVignette} />
+
         {/* Rating badge */}
         <View style={styles.ratingBadge}>
           <Ionicons name="star" size={10} color={colors.gold} style={{ marginRight: 3 }} />
@@ -75,12 +91,14 @@ export function MovieCard({
           </View>
         )}
 
-        {/* Poster title overlay when artwork is simulated */}
-        <View style={styles.posterOverlay}>
-          <Text style={styles.posterTitle} numberOfLines={2}>
-            {movie.title}
-          </Text>
-        </View>
+        {/* Fallback poster title overlay only when artwork is NOT an image */}
+        {!hasValidImage ? (
+          <View style={styles.posterOverlay}>
+            <Text style={styles.posterTitle} numberOfLines={2}>
+              {movie.title}
+            </Text>
+          </View>
+        ) : null}
 
         {/* Progress bar at the bottom */}
         {hasProgress ? (
@@ -127,6 +145,14 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  topVignette: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 40,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
   },
   ratingBadge: {
     alignSelf: 'flex-start',

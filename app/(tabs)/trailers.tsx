@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { apiClient } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
 import { z } from 'zod';
@@ -81,7 +82,17 @@ export default function TrailersScreen() {
           const isInList = watchlist.includes(item.id);
 
           return (
-            <View style={[styles.trailerPage, { backgroundColor: item.posterBg || colors.surfaceHigh }]}>
+            <View style={styles.trailerPage}>
+              {item.posterBg && item.posterBg.startsWith('http') ? (
+                <Image
+                  source={{ uri: item.posterBg }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                  transition={250}
+                />
+              ) : null}
+              <View style={styles.trailerOverlay} />
+
               {/* Central Visual Showcase */}
               <View style={styles.centerBadge}>
                 <Ionicons name="play" size={24} color={colors.gold} />
@@ -183,6 +194,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: spacing.lg,
     position: 'relative',
+    backgroundColor: colors.surfaceHigh,
+  },
+  trailerOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(21, 5, 9, 0.45)',
   },
   centerBadge: {
     position: 'absolute',

@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { apiClient } from '../../src/api/client';
 import { MovieSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
@@ -184,6 +185,24 @@ export default function MovieDetailScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       {/* Hero Backdrop Showcase */}
       <View style={[styles.hero, { backgroundColor: movie.accentColor || colors.bordo }]}>
+        {movie.backdropBg && movie.backdropBg.startsWith('http') ? (
+          <Image
+            source={{ uri: movie.backdropBg }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={300}
+          />
+        ) : movie.posterBg && movie.posterBg.startsWith('http') ? (
+          <Image
+            source={{ uri: movie.posterBg }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            transition={300}
+          />
+        ) : null}
+
+        <View style={styles.heroTopGrad} />
+
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           style={[styles.backBtn, { top: insets.top + spacing.xs }]}
@@ -395,6 +414,14 @@ const styles = StyleSheet.create({
     color: colors.textDark,
     fontSize: 26,
     marginLeft: 3,
+  },
+  heroTopGrad: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 90,
+    backgroundColor: 'rgba(21, 5, 9, 0.45)',
   },
   heroBottomGrad: {
     position: 'absolute',

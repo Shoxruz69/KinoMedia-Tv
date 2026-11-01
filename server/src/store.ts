@@ -139,21 +139,33 @@ class MemoryStore {
     this.profiles.set(demoUserId, defaultProfiles);
 
     const userProgress = new Map<string, UserProgress>();
+    userProgress.set('kadr-interstellar', {
+      movieId: 'kadr-interstellar',
+      positionSec: 6591,
+      durationSec: 10140,
+      updatedAt: Date.now() - 1800000,
+    });
+    userProgress.set('kadr-dune2', {
+      movieId: 'kadr-dune2',
+      positionSec: 3187,
+      durationSec: 9960,
+      updatedAt: Date.now() - 3600000,
+    });
     userProgress.set('kadr-1', {
       movieId: 'kadr-1',
       positionSec: 1540,
       durationSec: 5280,
-      updatedAt: Date.now() - 3600000,
+      updatedAt: Date.now() - 7200000,
     });
     userProgress.set('kadr-2', {
       movieId: 'kadr-2',
       positionSec: 2400,
       durationSec: 6300,
-      updatedAt: Date.now() - 7200000,
+      updatedAt: Date.now() - 10800000,
     });
     this.progress.set(demoUserId, userProgress);
 
-    const wl = new Set<string>(['kadr-3', 'kadr-5', 'kadr-8']);
+    const wl = new Set<string>(['kadr-dune2', 'kadr-gladiator2', 'kadr-darkknight', 'kadr-3', 'kadr-5']);
     this.watchlists.set(demoUserId, wl);
   }
 
