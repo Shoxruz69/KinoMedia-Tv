@@ -2,6 +2,7 @@ export const colors = {
   bg: '#150509',
   surface: '#2A0F19',
   surfaceHigh: '#3A1623',
+  surfaceDock: '#1C0A11',
   border: '#4A1A2A',
   bordo: '#6A1228',
   bordoDark: '#220611',

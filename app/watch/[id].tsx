@@ -478,6 +478,19 @@ export default function WatchScreen() {
             </View>
           </View>
 
+          {/* Kadr Eco Toast (Screen 7 Design Spec) */}
+          {(settings.dataSaver || selectedQuality === '720p') && (
+            <View style={styles.ecoPill}>
+              <Text style={styles.ecoEmoji}>⚡</Text>
+              <View>
+                <Text style={styles.ecoTitle}>Kadr Eco faollashdi</Text>
+                <Text style={styles.ecoSubtitle}>
+                  Internet sustlashgani sabab kesh va sifat muvozanatlandi (720p Eco)
+                </Text>
+              </View>
+            </View>
+          )}
+
           {/* Center Playback Controls */}
           <View style={styles.centerControls}>
             <TouchableOpacity
@@ -964,6 +977,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  ecoPill: {
+    backgroundColor: 'rgba(255, 194, 26, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 194, 26, 0.3)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    alignSelf: 'flex-start',
+  },
+  ecoEmoji: {
+    fontSize: 14,
+  },
+  ecoTitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: tokens.colors.gold,
+  },
+  ecoSubtitle: {
+    fontSize: 10,
+    color: tokens.colors.textMuted,
   },
   iconButton: {
     width: 44,
