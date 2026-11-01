@@ -58,8 +58,6 @@ app.use((_req, res) => {
 // Setup WebSocket handling
 setupWebSockets(wss);
 
-export { app, server };
-
 function getLanIp(): string {
   const nets = os.networkInterfaces();
   for (const name of Object.keys(nets)) {
