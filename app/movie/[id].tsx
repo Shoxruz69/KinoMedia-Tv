@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { apiClient } from '../../src/api/client';
 import { MovieSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
@@ -189,11 +190,11 @@ export default function MovieDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}
         >
-          <Text style={styles.backArrow}>←</Text>
+          <Ionicons name="arrow-back" size={24} color={colors.cream} />
         </Pressable>
 
         <Pressable onPress={() => handleWatch()} style={styles.heroPlayCircle}>
-          <Text style={styles.heroPlayIcon}>▶</Text>
+          <Ionicons name="play" size={24} color="#110307" style={{ marginLeft: 2 }} />
         </Pressable>
 
         <View style={styles.heroBottomGrad} />
@@ -216,29 +217,36 @@ export default function MovieDetailScreen() {
             <Text style={styles.ageText}>{movie.ageRating}</Text>
           </View>
           <Text style={styles.metaDot}>•</Text>
-          <Text style={styles.ratingText}>★ {movie.rating.toFixed(1)}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons name="star" size={12} color={colors.gold} style={{ marginRight: 3 }} />
+            <Text style={styles.ratingText}>{movie.rating.toFixed(1)}</Text>
+          </View>
         </View>
 
         {/* Big Watch Button */}
         <Button
-          title={`▶  ${t('common.watch', 'Ko‘rish')}`}
+          title={t('common.watch', 'Tomosha qilish')}
           onPress={() => handleWatch()}
           variant="primary"
           style={styles.watchButton}
         />
 
-        {/* Action Row */}
+        {/* Action Row - 4 Column Layout from Screen 3 Spec */}
         <View style={styles.actionRow}>
           <Pressable onPress={handleStartParty} style={styles.actionItem}>
             <View style={styles.actionCircle}>
-              <Text style={styles.actionIcon}>👥</Text>
+              <Ionicons name="people" size={20} color={colors.gold} />
             </View>
             <Text style={styles.actionLabel}>{t('party.title', 'Birga')}</Text>
           </Pressable>
 
           <Pressable onPress={handleDownload} style={styles.actionItem}>
             <View style={[styles.actionCircle, isDownloaded && styles.actionCircleActive]}>
-              <Text style={styles.actionIcon}>{isDownloaded ? '✓' : '⬇'}</Text>
+              <Ionicons
+                name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
+                size={22}
+                color={isDownloaded ? colors.gold : colors.cream}
+              />
             </View>
             <Text style={styles.actionLabel}>
               {isDownloaded ? t('downloads.downloaded', 'Yuklangan') : t('common.download', 'Yuklash')}
@@ -247,7 +255,11 @@ export default function MovieDetailScreen() {
 
           <Pressable onPress={() => toggleWatchlist(movie.id)} style={styles.actionItem}>
             <View style={[styles.actionCircle, isInWatchlist && styles.actionCircleActive]}>
-              <Text style={styles.actionIcon}>{isInWatchlist ? '✓' : '+'}</Text>
+              <Ionicons
+                name={isInWatchlist ? 'checkmark-circle' : 'add-circle-outline'}
+                size={22}
+                color={isInWatchlist ? colors.gold : colors.cream}
+              />
             </View>
             <Text style={styles.actionLabel}>
               {isInWatchlist ? 'Ro‘yxatda' : t('common.myList', 'Ro‘yxat')}
@@ -256,7 +268,7 @@ export default function MovieDetailScreen() {
 
           <Pressable onPress={handleShare} style={styles.actionItem}>
             <View style={styles.actionCircle}>
-              <Text style={styles.actionIcon}>↗</Text>
+              <Ionicons name="share-social-outline" size={20} color={colors.cream} />
             </View>
             <Text style={styles.actionLabel}>{t('common.share', 'Ulashish')}</Text>
           </Pressable>
@@ -264,12 +276,12 @@ export default function MovieDetailScreen() {
 
         {/* Format / Language Chips */}
         <View style={styles.chipsRow}>
-          <Chip label="🇺🇿 O‘zbekcha" selected={true} onPress={() => {}} style={styles.langChip} />
+          <Chip label="O‘zbekcha PRO" selected={true} onPress={() => {}} style={styles.langChip} />
           {movie.languages.includes('ru') ? (
-            <Chip label="🇷🇺 Rus" selected={false} onPress={() => {}} style={styles.langChip} />
+            <Chip label="Ruscha" selected={false} onPress={() => {}} style={styles.langChip} />
           ) : null}
-          <Chip label="💬 Subtitr" selected={false} onPress={() => {}} style={styles.langChip} />
-          <Chip label="1080p Full HD" selected={false} onPress={() => {}} style={styles.langChip} />
+          <Chip label="Subtitr" selected={false} onPress={() => {}} style={styles.langChip} />
+          <Chip label="4K Ultra HD" selected={false} onPress={() => {}} style={styles.langChip} />
         </View>
 
         {/* Description */}

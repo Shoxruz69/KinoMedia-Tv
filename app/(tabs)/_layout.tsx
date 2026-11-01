@@ -1,6 +1,7 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Text, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, typography } from '../../src/theme/tokens';
 
@@ -20,9 +21,13 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('tabs.home', 'Bosh'),
-          tabBarIcon: ({ color }) => (
-            <Text style={[styles.tabIcon, { color }]}>🏠</Text>
+          title: t('tabs.home', 'Asosiy'),
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={22}
+              color={focused ? colors.gold : colors.textMuted}
+            />
           ),
         }}
       />
@@ -30,8 +35,12 @@ export default function TabLayout() {
         name="search"
         options={{
           title: t('tabs.search', 'Qidiruv'),
-          tabBarIcon: ({ color }) => (
-            <Text style={[styles.tabIcon, { color }]}>🔍</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'search' : 'search-outline'}
+              size={22}
+              color={focused ? colors.gold : colors.textMuted}
+            />
           ),
         }}
       />
@@ -39,8 +48,12 @@ export default function TabLayout() {
         name="trailers"
         options={{
           title: t('tabs.trailers', 'Treylerlar'),
-          tabBarIcon: ({ color }) => (
-            <Text style={[styles.tabIcon, { color }]}>🎬</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'play-circle' : 'play-circle-outline'}
+              size={24}
+              color={focused ? colors.gold : colors.textMuted}
+            />
           ),
         }}
       />
@@ -48,8 +61,12 @@ export default function TabLayout() {
         name="party"
         options={{
           title: t('tabs.party', 'Birga'),
-          tabBarIcon: ({ color }) => (
-            <Text style={[styles.tabIcon, { color }]}>👥</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'people' : 'people-outline'}
+              size={23}
+              color={focused ? colors.gold : colors.textMuted}
+            />
           ),
         }}
       />
@@ -57,8 +74,12 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: t('tabs.profile', 'Profil'),
-          tabBarIcon: ({ color }) => (
-            <Text style={[styles.tabIcon, { color }]}>👤</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'person' : 'person-outline'}
+              size={22}
+              color={focused ? colors.gold : colors.textMuted}
+            />
           ),
         }}
       />
@@ -71,15 +92,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceDock,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    height: 60,
-    paddingBottom: 6,
+    height: 62,
+    paddingBottom: 8,
     paddingTop: 6,
   },
   tabLabel: {
     fontSize: typography.sizes.caption,
     fontWeight: typography.fontWeights.semibold,
-  },
-  tabIcon: {
-    fontSize: 20,
   },
 });

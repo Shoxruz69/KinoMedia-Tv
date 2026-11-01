@@ -13,6 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';
 import { Button } from '../../src/components/Button';
 import { useAppStore } from '../../src/store';
@@ -132,12 +133,14 @@ export default function ProfilesScreen() {
                 { backgroundColor: profile.isKids ? '#3DDC84' : colors.bordo },
               ]}
             >
-              <Text style={styles.avatarEmoji}>
-                {profile.isKids ? '👶' : '👤'}
-              </Text>
+              <Ionicons
+                name={profile.isKids ? 'happy-outline' : 'person'}
+                size={30}
+                color={profile.isKids ? '#120308' : colors.gold}
+              />
               {profile.pinHash ? (
                 <View style={styles.lockBadge}>
-                  <Text style={styles.lockIcon}>🔒</Text>
+                  <Ionicons name="lock-closed" size={10} color={colors.gold} />
                 </View>
               ) : null}
             </View>
@@ -161,7 +164,7 @@ export default function ProfilesScreen() {
             style={({ pressed }) => [styles.profileCard, pressed && styles.cardPressed]}
           >
             <View style={[styles.avatarCircle, styles.addCircle]}>
-              <Text style={styles.addPlus}>+</Text>
+              <Ionicons name="add" size={28} color={colors.gold} />
             </View>
             <Text style={styles.profileName}>{t('profile.addProfile', 'Profil qo‘shish')}</Text>
           </Pressable>

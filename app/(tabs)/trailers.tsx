@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { apiClient } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
 import { z } from 'zod';
@@ -83,7 +84,7 @@ export default function TrailersScreen() {
             <View style={[styles.trailerPage, { backgroundColor: item.posterBg || colors.surfaceHigh }]}>
               {/* Central Visual Showcase */}
               <View style={styles.centerBadge}>
-                <Text style={styles.playIcon}>▶</Text>
+                <Ionicons name="play" size={24} color={colors.gold} />
                 <Text style={styles.previewTag}>
                   {isCurrent ? (isMuted ? 'Ovoz o‘chiq' : 'Treyler yangramoqda') : 'Treyler'}
                 </Text>
@@ -98,7 +99,11 @@ export default function TrailersScreen() {
                   accessibilityLabel="Ovozni yoqish/o‘chirish"
                   style={styles.actionButton}
                 >
-                  <Text style={styles.actionIcon}>{isMuted ? '🔇' : '🔊'}</Text>
+                  <Ionicons
+                    name={isMuted ? 'volume-mute' : 'volume-high'}
+                    size={24}
+                    color={colors.text}
+                  />
                   <Text style={styles.actionLabel}>{isMuted ? 'Ovozsiz' : 'Ovozli'}</Text>
                 </Pressable>
 
@@ -109,7 +114,11 @@ export default function TrailersScreen() {
                   accessibilityLabel={isInList ? 'Ro‘yxatdan chiqarish' : 'Ro‘yxatga qo‘shish'}
                   style={styles.actionButton}
                 >
-                  <Text style={styles.actionIcon}>{isInList ? '✓' : '+'}</Text>
+                  <Ionicons
+                    name={isInList ? 'checkmark-circle' : 'add-circle-outline'}
+                    size={24}
+                    color={isInList ? colors.gold : colors.text}
+                  />
                   <Text style={styles.actionLabel}>
                     {isInList ? 'Ro‘yxatda' : t('common.myList', 'Ro‘yxat')}
                   </Text>
@@ -122,7 +131,7 @@ export default function TrailersScreen() {
                   accessibilityLabel={t('common.share', 'Ulashish')}
                   style={styles.actionButton}
                 >
-                  <Text style={styles.actionIcon}>↗</Text>
+                  <Ionicons name="share-social-outline" size={24} color={colors.text} />
                   <Text style={styles.actionLabel}>{t('common.share', 'Ulashish')}</Text>
                 </Pressable>
               </View>
@@ -130,9 +139,16 @@ export default function TrailersScreen() {
               {/* Bottom Info Overlay */}
               <View style={styles.bottomInfo}>
                 <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.meta}>
-                  {item.year} • ★ {item.rating} • {item.genres.join(', ')}
-                </Text>
+                <View style={styles.metaRow}>
+                  <Text style={styles.meta}>{item.year}</Text>
+                  <Text style={styles.metaDot}>•</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    <Ionicons name="star" size={12} color={colors.gold} />
+                    <Text style={styles.ratingText}>{item.rating}</Text>
+                  </View>
+                  <Text style={styles.metaDot}>•</Text>
+                  <Text style={styles.meta}>{item.genres.join(', ')}</Text>
+                </View>
                 <Text style={styles.description} numberOfLines={2}>
                   {item.description}
                 </Text>
@@ -144,7 +160,8 @@ export default function TrailersScreen() {
                   accessibilityLabel={t('common.watch', 'Ko‘rish')}
                   style={styles.watchNowBtn}
                 >
-                  <Text style={styles.watchNowText}>🎬 {t('common.watch', 'Kinoni ko‘rish')}</Text>
+                  <Ionicons name="play" size={18} color="#120308" style={{ marginRight: 6 }} />
+                  <Text style={styles.watchNowText}>{t('common.watch', 'Kinoni ko‘rish')}</Text>
                 </Pressable>
               </View>
             </View>
@@ -230,7 +247,21 @@ const styles = StyleSheet.create({
     color: colors.gold,
     fontSize: typography.sizes.sub,
     fontWeight: typography.fontWeights.semibold,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     marginVertical: 4,
+  },
+  metaDot: {
+    color: colors.textMuted,
+    fontSize: 12,
+  },
+  ratingText: {
+    color: colors.gold,
+    fontSize: typography.sizes.sub,
+    fontWeight: typography.fontWeights.bold,
   },
   description: {
     color: colors.text,

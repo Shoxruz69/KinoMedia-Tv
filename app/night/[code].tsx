@@ -240,7 +240,7 @@ export default function MovieNightScreen() {
         /* Winner Announcement Card */
         <View style={styles.winnerCard}>
           <View style={styles.winnerHeader}>
-            <Text style={styles.winnerEmoji}>🏆</Text>
+            <Ionicons name="trophy" size={32} color={tokens.colors.gold} style={{ marginRight: tokens.spacing.sm }} />
             <View>
               <Text style={styles.winnerTitle}>G‘olib film aniqlandi!</Text>
               <Text style={styles.winnerSub}>Ko‘pchilik ovozi bilan tanlandi</Text>
@@ -258,10 +258,14 @@ export default function MovieNightScreen() {
                 <Text style={styles.winnerMovieTitle} numberOfLines={2}>
                   {winnerProposal.movie.title}
                 </Text>
-                <Text style={styles.winnerMeta}>
-                  {winnerProposal.movie.year} • {winnerProposal.movie.runtime} min • ★{' '}
-                  {winnerProposal.movie.rating}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: 4 }}>
+                  <Text style={styles.winnerMeta}>{winnerProposal.movie.year}</Text>
+                  <Text style={styles.winnerMeta}>•</Text>
+                  <Text style={styles.winnerMeta}>{winnerProposal.movie.runtime} min</Text>
+                  <Text style={styles.winnerMeta}>•</Text>
+                  <Ionicons name="star" size={11} color={tokens.colors.gold} />
+                  <Text style={styles.winnerMeta}>{winnerProposal.movie.rating}</Text>
+                </View>
                 <Button
                   title="Birga ko‘rishni boshlash"
                   onPress={() => router.push(`/party/${code}`)}
@@ -329,9 +333,18 @@ export default function MovieNightScreen() {
                   )}
                 </View>
 
-                <Text style={styles.cardMeta}>
-                  {m?.year || 2024} • ★ {m?.rating || 8.5} • {m?.genres?.join(', ')}
-                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                  <Text style={styles.cardMeta}>{m?.year || 2024}</Text>
+                  <Text style={styles.cardMeta}>•</Text>
+                  <Ionicons name="star" size={11} color={tokens.colors.gold} />
+                  <Text style={styles.cardMeta}>{m?.rating || 8.5}</Text>
+                  {m?.genres?.length ? (
+                    <>
+                      <Text style={styles.cardMeta}>•</Text>
+                      <Text style={styles.cardMeta}>{m.genres.join(', ')}</Text>
+                    </>
+                  ) : null}
+                </View>
 
                 {/* Vote tally progress bar */}
                 <View style={styles.voteBarContainer}>
@@ -418,9 +431,12 @@ export default function MovieNightScreen() {
                       <Text style={styles.searchItemTitle} numberOfLines={1}>
                         {movie.title}
                       </Text>
-                      <Text style={styles.searchItemMeta}>
-                        {movie.year} • ★ {movie.rating}
-                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                        <Text style={styles.searchItemMeta}>{movie.year}</Text>
+                        <Text style={styles.searchItemMeta}>•</Text>
+                        <Ionicons name="star" size={11} color={tokens.colors.gold} />
+                        <Text style={styles.searchItemMeta}>{movie.rating}</Text>
+                      </View>
                     </View>
                     <Ionicons name="add-circle-outline" size={24} color={tokens.colors.gold} />
                   </TouchableOpacity>

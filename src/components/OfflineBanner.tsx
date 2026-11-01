@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import * as Network from 'expo-network';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, typography } from '../theme/tokens';
 import { useTranslation } from 'react-i18next';
 
@@ -36,7 +37,7 @@ export function OfflineBanner() {
 
   return (
     <View style={styles.banner}>
-      <Text style={styles.icon}>📡</Text>
+      <Ionicons name="cloud-offline-outline" size={18} color="#fff" style={{ marginRight: spacing.xs }} />
       <Text style={styles.text} numberOfLines={2}>
         {t('common.offlineMessage', "Internet yo'q. Yuklab olingan kinolarni ko'rishingiz mumkin.")}
       </Text>

@@ -34,14 +34,14 @@ interface StepTimeChoice {
 interface StepMoodChoice {
   key: MoodOption;
   label: string;
-  emoji: string;
+  icon: keyof typeof Ionicons.glyphMap;
 }
 
 interface StepCompanyChoice {
   key: CompanyOption;
   label: string;
   sub: string;
-  emoji: string;
+  icon: keyof typeof Ionicons.glyphMap;
 }
 
 const TIME_CHOICES: StepTimeChoice[] = [
@@ -51,19 +51,19 @@ const TIME_CHOICES: StepTimeChoice[] = [
 ];
 
 const MOOD_CHOICES: StepMoodChoice[] = [
-  { key: 'comedy', label: 'Kulgi', emoji: '😂' },
-  { key: 'horror', label: 'Qo‘rqinch', emoji: '😱' },
-  { key: 'romance', label: 'Romantik', emoji: '❤️' },
-  { key: 'action', label: 'Jangari', emoji: '💥' },
-  { key: 'drama', label: 'Drama', emoji: '🎭' },
-  { key: 'animation', label: 'Multfilm', emoji: '🍿' },
+  { key: 'comedy', label: 'Kulgi', icon: 'happy-outline' },
+  { key: 'action', label: 'Jangari', icon: 'flash-outline' },
+  { key: 'horror', label: 'Qo‘rqinch', icon: 'skull-outline' },
+  { key: 'romance', label: 'Romantik', icon: 'heart-outline' },
+  { key: 'drama', label: 'Drama', icon: 'film-outline' },
+  { key: 'animation', label: 'Multfilm', icon: 'color-palette-outline' },
 ];
 
 const COMPANY_CHOICES: StepCompanyChoice[] = [
-  { key: 'solo', label: 'Yolg‘iz', sub: 'Shaxsiy kinoseans', emoji: '👤' },
-  { key: 'couple', label: 'Juftlik', sub: 'Romantik oqshom', emoji: '👫' },
-  { key: 'family', label: 'Oila', sub: 'Hamma uchun qiziqarli', emoji: '👨‍👩‍👧‍👦' },
-  { key: 'friends', label: 'Do‘stlar', sub: 'Qiziqarli va shovqinli', emoji: '👥' },
+  { key: 'solo', label: 'Yolg‘iz', sub: 'Shaxsiy kinoseans', icon: 'person-outline' },
+  { key: 'couple', label: 'Juftlik', sub: 'Romantik oqshom', icon: 'heart-outline' },
+  { key: 'family', label: 'Oila', sub: 'Hamma uchun qiziqarli', icon: 'home-outline' },
+  { key: 'friends', label: 'Do‘stlar', sub: 'Qiziqarli va shovqinli', icon: 'people-outline' },
 ];
 
 export default function PickScreen() {
@@ -170,18 +170,15 @@ export default function PickScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Progress Indicator for Steps 1-3 */}
+      {/* Progress Indicator for Steps 1-3 (Screen 4 Spec: 3 Segmented Bars) */}
       {step < 4 && (
         <View style={styles.progressSection}>
-          <View style={styles.progressBarBg}>
-            <View
-              style={[
-                styles.progressBarFill,
-                { width: step === 1 ? '33%' : step === 2 ? '66%' : '100%' },
-              ]}
-            />
+          <View style={styles.segmentedProgressRow}>
+            <View style={[styles.segment, step >= 1 ? styles.segmentActive : styles.segmentInactive]} />
+            <View style={[styles.segment, step >= 2 ? styles.segmentActive : styles.segmentInactive]} />
+            <View style={[styles.segment, step >= 3 ? styles.segmentActive : styles.segmentInactive]} />
           </View>
-          <Text style={styles.stepCounter}>{step}/3 qadam</Text>
+          <Text style={styles.stepCounter}>Savol {step}/3</Text>
         </View>
       )}
 
@@ -196,7 +193,7 @@ export default function PickScreen() {
         </View>
       ) : error ? (
         <View style={styles.centerContainer}>
-          <Text style={styles.errorEmoji}>⚠️</Text>
+          <Ionicons name="alert-circle-outline" size={44} color={tokens.colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
           <Button
             title="Qayta urinish"
@@ -250,20 +247,30 @@ export default function PickScreen() {
           </Text>
 
           <View style={styles.moodGrid}>
-            {MOOD_CHOICES.map(item => (
-              <TouchableOpacity
-                key={item.key}
-                style={[
-                  styles.moodCard,
-                  selectedMood === item.key && styles.moodCardActive,
-                ]}
-                onPress={() => handleNextFromMood(item.key)}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.moodEmoji}>{item.emoji}</Text>
-                <Text style={styles.moodLabel}>{item.label}</Text>
-              </TouchableOpacity>
-            ))}
+            {MOOD_CHOICES.map(item => {
+              const isSelected = selectedMood === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[
+                    styles.moodCard,
+                    isSelected && styles.moodCardActive,
+                  ]}
+                  onPress={() => handleNextFromMood(item.key)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name={item.icon}
+                    size={28}
+                    color={isSelected ? '#120308' : tokens.colors.gold}
+                    style={{ marginBottom: 6 }}
+                  />
+                  <Text style={[styles.moodLabel, isSelected && styles.moodLabelActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </ScrollView>
       ) : step === 3 ? (
@@ -274,30 +281,37 @@ export default function PickScreen() {
           </Text>
 
           <View style={styles.choicesList}>
-            {COMPANY_CHOICES.map(item => (
-              <TouchableOpacity
-                key={item.key}
-                style={[
-                  styles.choiceCard,
-                  selectedCompany === item.key && styles.choiceCardActive,
-                ]}
-                onPress={() => handleFinalChoice(item.key)}
-                activeOpacity={0.8}
-              >
-                <View style={styles.choiceEmojiBox}>
-                  <Text style={styles.companyEmoji}>{item.emoji}</Text>
-                </View>
-                <View style={styles.choiceTextContainer}>
-                  <Text style={styles.choiceLabel}>{item.label}</Text>
-                  <Text style={styles.choiceSub}>{item.sub}</Text>
-                </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={20}
-                  color={tokens.colors.textMuted}
-                />
-              </TouchableOpacity>
-            ))}
+            {COMPANY_CHOICES.map(item => {
+              const isSelected = selectedCompany === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[
+                    styles.choiceCard,
+                    isSelected && styles.choiceCardActive,
+                  ]}
+                  onPress={() => handleFinalChoice(item.key)}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.choiceIconBox, isSelected && styles.choiceIconBoxActive]}>
+                    <Ionicons
+                      name={item.icon}
+                      size={24}
+                      color={isSelected ? '#120308' : tokens.colors.gold}
+                    />
+                  </View>
+                  <View style={styles.choiceTextContainer}>
+                    <Text style={styles.choiceLabel}>{item.label}</Text>
+                    <Text style={styles.choiceSub}>{item.sub}</Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={20}
+                    color={tokens.colors.textMuted}
+                  />
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </ScrollView>
       ) : (
@@ -325,7 +339,10 @@ export default function PickScreen() {
                   <Text style={styles.metaDot}>•</Text>
                   <Text style={styles.metaText}>{activeMovie.runtime} daqiqa</Text>
                   <Text style={styles.metaDot}>•</Text>
-                  <Text style={styles.ratingText}>★ {activeMovie.rating}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Ionicons name="star" size={12} color={tokens.colors.gold} style={{ marginRight: 3 }} />
+                    <Text style={styles.ratingText}>{activeMovie.rating}</Text>
+                  </View>
                 </View>
 
                 <View style={styles.genreRow}>
@@ -405,17 +422,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: tokens.spacing.md,
   },
-  progressBarBg: {
+  segmentedProgressRow: {
     flex: 1,
-    height: 6,
-    backgroundColor: tokens.colors.surface,
-    borderRadius: 3,
-    overflow: 'hidden',
+    flexDirection: 'row',
+    gap: 6,
   },
-  progressBarFill: {
-    height: '100%',
+  segment: {
+    flex: 1,
+    height: 4,
+    borderRadius: 4,
+  },
+  segmentActive: {
     backgroundColor: tokens.colors.gold,
-    borderRadius: 3,
+  },
+  segmentInactive: {
+    backgroundColor: '#3A1420',
   },
   stepCounter: {
     color: tokens.colors.textMuted,
@@ -450,6 +471,7 @@ const styles = StyleSheet.create({
   },
   choiceCardActive: {
     borderColor: tokens.colors.gold,
+    backgroundColor: tokens.colors.surfaceCard,
   },
   choiceIconBox: {
     width: 48,
@@ -460,17 +482,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: tokens.spacing.md,
   },
-  choiceEmojiBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255, 194, 26, 0.12)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: tokens.spacing.md,
-  },
-  companyEmoji: {
-    fontSize: 24,
+  choiceIconBoxActive: {
+    backgroundColor: tokens.colors.gold,
   },
   choiceTextContainer: {
     flex: 1,
@@ -503,15 +516,15 @@ const styles = StyleSheet.create({
   },
   moodCardActive: {
     borderColor: tokens.colors.gold,
-  },
-  moodEmoji: {
-    fontSize: 36,
-    marginBottom: tokens.spacing.sm,
+    backgroundColor: tokens.colors.surfaceCard,
   },
   moodLabel: {
     color: tokens.colors.textPrimary,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
+  },
+  moodLabelActive: {
+    color: tokens.colors.gold,
   },
   centerContainer: {
     flex: 1,
@@ -533,10 +546,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     maxWidth: 280,
-  },
-  errorEmoji: {
-    fontSize: 44,
-    marginBottom: tokens.spacing.md,
   },
   errorText: {
     color: tokens.colors.textPrimary,

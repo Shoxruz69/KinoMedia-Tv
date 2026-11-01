@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../src/components/Button';
 import { apiClient, setTokens } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
@@ -137,7 +138,7 @@ export default function TelegramScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}
         >
-          <Text style={styles.backArrow}>←</Text>
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </Pressable>
 
         <Text style={styles.title}>{t('auth.loginTelegram', 'Telegram orqali kirish')}</Text>
@@ -146,7 +147,7 @@ export default function TelegramScreen() {
         </Text>
 
         <View style={styles.card}>
-          <Text style={styles.tgIcon}>✈️</Text>
+          <Ionicons name="paper-plane" size={44} color="#0088cc" style={{ marginBottom: 12 }} />
           {loading ? (
             <ActivityIndicator size="large" color={colors.gold} />
           ) : (

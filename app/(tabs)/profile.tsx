@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,13 +6,16 @@ import {
   ScrollView,
   Pressable,
   Alert,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { useAppStore } from '../../src/store';
 import { Button } from '../../src/components/Button';
-import { colors, radii, spacing, typography } from '../../src/theme/tokens';
+import { KadrLogo } from '../../src/components/KadrLogo';
+import { tokens } from '../../src/theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -22,6 +25,9 @@ export default function ProfileScreen() {
   const user = useAppStore(s => s.user);
   const activeProfile = useAppStore(s => s.activeProfile);
   const logout = useAppStore(s => s.logout);
+  const downloads = useAppStore(s => s.downloads);
+
+  const [activeTab, setActiveTab] = useState<'saved' | 'downloads' | 'history'>('saved');
 
   const handleLogout = () => {
     Alert.alert(
@@ -45,52 +51,69 @@ export default function ProfileScreen() {
     {
       id: 'downloads',
       title: t('profile.downloads', 'Yuklanmalar'),
-      icon: '⬇️',
+      iconName: 'cloud-download-outline' as const,
+      badge: downloads.length > 0 ? `${downloads.length}` : undefined,
       onPress: () => router.push('/downloads'),
     },
     {
       id: 'subscription',
       title: t('profile.subscription', 'Obuna va tariflar'),
-      icon: '💎',
+      iconName: 'diamond-outline' as const,
       badge: user?.isPremium ? 'PREMIUM' : 'BEPUL',
       onPress: () => router.push('/plans'),
     },
     {
       id: 'settings',
       title: t('profile.settings', 'Sozlamalar'),
-      icon: '⚙️',
+      iconName: 'settings-outline' as const,
       onPress: () => router.push('/settings'),
     },
   ];
 
   return (
     <ScrollView
-      style={[styles.container, { paddingTop: insets.top + spacing.md }]}
+      style={[styles.container, { paddingTop: insets.top + tokens.spacing.sm }]}
       contentContainerStyle={styles.content}
     >
-      <Text style={styles.headerTitle}>{t('profile.title', 'Profil')}</Text>
+      {/* Top Header matching Screen 8: RO‘YXATIM */}
+      <View style={styles.topBar}>
+        <View style={styles.topLogoRow}>
+          <KadrLogo size={24} />
+          <Text style={styles.topBarTitle}>RO‘YXATIM</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.avatarButton}
+          onPress={() => router.push('/(auth)/profiles')}
+          accessibilityLabel="Profilni almashtirish"
+        >
+          <Ionicons
+            name={activeProfile?.isKids ? 'happy' : 'person'}
+            size={16}
+            color={tokens.colors.gold}
+          />
+        </TouchableOpacity>
+      </View>
 
-      {/* Active Profile Card */}
+      {/* Screen 8: Profile Header Mini */}
       <View style={styles.profileHeaderCard}>
         <View
           style={[
             styles.avatarCircle,
-            { backgroundColor: activeProfile?.isKids ? '#3DDC84' : colors.bordo },
+            { backgroundColor: activeProfile?.isKids ? '#3DDC84' : tokens.colors.bordo },
           ]}
         >
-          <Text style={styles.avatarEmoji}>
-            {activeProfile?.isKids ? '👶' : '👤'}
-          </Text>
+          <Ionicons
+            name={activeProfile?.isKids ? 'happy-outline' : 'person'}
+            size={24}
+            color={activeProfile?.isKids ? '#120308' : tokens.colors.gold}
+          />
         </View>
 
         <View style={styles.profileInfo}>
           <Text style={styles.profileName}>{activeProfile?.name || 'Foydalanuvchi'}</Text>
-          <Text style={styles.phoneText}>{user?.phone || '+998 90 ••• •• ••'}</Text>
-          {activeProfile?.isKids ? (
-            <View style={styles.kidsPill}>
-              <Text style={styles.kidsPillText}>{t('profile.isKids', 'Bolalar rejimi')}</Text>
-            </View>
-          ) : null}
+          <Text style={styles.vipBadge}>
+            {user?.isPremium ? 'KADR PREMIUM VIP' : 'KADR STANDART'}
+          </Text>
         </View>
 
         <Pressable
@@ -103,12 +126,64 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
+      {/* Screen 8: Library Tabs */}
+      <View style={styles.chipRow}>
+        <TouchableOpacity
+          style={[styles.chip, activeTab === 'saved' && styles.chipActive]}
+          onPress={() => setActiveTab('saved')}
+        >
+          <Text style={[styles.chipText, activeTab === 'saved' && styles.chipTextActive]}>
+            Saqlanganlar
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.chip, activeTab === 'downloads' && styles.chipActive]}
+          onPress={() => {
+            setActiveTab('downloads');
+            router.push('/downloads');
+          }}
+        >
+          <Text style={[styles.chipText, activeTab === 'downloads' && styles.chipTextActive]}>
+            Yuklanganlar ({downloads.length})
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.chip, activeTab === 'history' && styles.chipActive]}
+          onPress={() => setActiveTab('history')}
+        >
+          <Text style={[styles.chipText, activeTab === 'history' && styles.chipTextActive]}>
+            Ko‘rilganlar
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Screen 8: Storage meter */}
+      <View style={styles.storageMeterCard}>
+        <View style={styles.storageHeader}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Ionicons name="phone-portrait-outline" size={14} color={tokens.colors.gold} />
+            <Text style={styles.storageTitle}>Qurilma xotirasi</Text>
+          </View>
+          <Text style={styles.storageValue}>24.6 GB bo‘sh / 64 GB</Text>
+        </View>
+        <View style={styles.progressBarTrack}>
+          <View style={styles.progressBarFill} />
+        </View>
+      </View>
+
       {/* Premium Status Banner */}
       <Pressable
         onPress={() => router.push('/plans')}
         style={[styles.premiumCard, user?.isPremium ? styles.premiumActive : styles.premiumUpgrade]}
       >
-        <Text style={styles.premiumIcon}>{user?.isPremium ? '👑' : '⚡'}</Text>
+        <Ionicons
+          name={user?.isPremium ? 'ribbon' : 'flash'}
+          size={22}
+          color={tokens.colors.gold}
+          style={{ marginRight: tokens.spacing.sm }}
+        />
         <View style={styles.premiumTextContainer}>
           <Text style={styles.premiumTitle}>
             {user?.isPremium ? 'Premium obunangiz faol' : 'Kadr Premiumga obuna bo‘ling'}
@@ -119,7 +194,7 @@ export default function ProfileScreen() {
               : 'Reklamasiz, barcha premyeralar va cheksiz yuklab olish imkoniyati'}
           </Text>
         </View>
-        <Text style={styles.arrowIcon}>→</Text>
+        <Ionicons name="chevron-forward" size={18} color={tokens.colors.textMuted} />
       </Pressable>
 
       {/* Navigation List */}
@@ -134,7 +209,12 @@ export default function ProfileScreen() {
             accessibilityLabel={item.title}
           >
             <View style={styles.menuLeft}>
-              <Text style={styles.menuIcon}>{item.icon}</Text>
+              <Ionicons
+                name={item.iconName}
+                size={20}
+                color={tokens.colors.gold}
+                style={{ marginRight: tokens.spacing.sm }}
+              />
               <Text style={styles.menuTitle}>{item.title}</Text>
             </View>
             <View style={styles.menuRight}>
@@ -148,7 +228,7 @@ export default function ProfileScreen() {
                   <Text style={styles.badgeText}>{item.badge}</Text>
                 </View>
               ) : null}
-              <Text style={styles.arrowIcon}>›</Text>
+              <Ionicons name="chevron-forward" size={18} color={tokens.colors.textMuted} />
             </View>
           </Pressable>
         ))}
@@ -168,172 +248,228 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: tokens.colors.background,
   },
   content: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingHorizontal: tokens.spacing.md,
+    paddingBottom: tokens.spacing.xxl,
   },
-  headerTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.h1,
-    fontWeight: typography.fontWeights.bold,
-    marginBottom: spacing.md,
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: tokens.spacing.md,
+  },
+  topLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  topBarTitle: {
+    color: tokens.colors.textPrimary,
+    fontSize: tokens.fontSizes.base,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  avatarButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: tokens.colors.surfaceCard,
+    borderWidth: 1.5,
+    borderColor: tokens.colors.gold,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   profileHeaderCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
+    backgroundColor: tokens.colors.surfaceCard,
+    borderRadius: tokens.radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    marginBottom: spacing.md,
+    borderColor: tokens.colors.borderBordo,
+    padding: tokens.spacing.md,
+    marginBottom: tokens.spacing.md,
   },
   avatarCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: radii.control,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing.sm,
-  },
-  avatarEmoji: {
-    fontSize: 30,
+    marginRight: tokens.spacing.sm,
   },
   profileInfo: {
     flex: 1,
   },
   profileName: {
-    color: colors.text,
-    fontSize: typography.sizes.title,
-    fontWeight: typography.fontWeights.bold,
+    color: tokens.colors.textPrimary,
+    fontSize: tokens.fontSizes.base,
+    fontWeight: '700',
   },
-  phoneText: {
-    color: colors.textMuted,
-    fontSize: typography.sizes.caption,
+  vipBadge: {
+    color: tokens.colors.gold,
+    fontSize: tokens.fontSizes.xs,
+    fontWeight: '700',
     marginTop: 2,
-  },
-  kidsPill: {
-    backgroundColor: 'rgba(61, 220, 132, 0.2)',
-    paddingHorizontal: spacing.xs,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    alignSelf: 'flex-start',
-    marginTop: 4,
-  },
-  kidsPillText: {
-    color: '#3DDC84',
-    fontSize: 9,
-    fontWeight: typography.fontWeights.bold,
+    letterSpacing: 0.5,
   },
   switchBtn: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.surfaceHigh,
-    borderRadius: radii.control,
+    paddingHorizontal: tokens.spacing.sm,
+    paddingVertical: 6,
+    backgroundColor: tokens.colors.surface,
+    borderRadius: tokens.radii.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: tokens.colors.borderBordo,
   },
   switchBtnText: {
-    color: colors.gold,
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.fontWeights.semibold,
+    color: tokens.colors.gold,
+    fontSize: tokens.fontSizes.xs,
+    fontWeight: '600',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: tokens.spacing.md,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: tokens.radii.full,
+    backgroundColor: tokens.colors.surfaceCard,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderBordo,
+  },
+  chipActive: {
+    backgroundColor: tokens.colors.gold,
+    borderColor: tokens.colors.gold,
+  },
+  chipText: {
+    color: tokens.colors.textMuted,
+    fontSize: tokens.fontSizes.xs,
+    fontWeight: '600',
+  },
+  chipTextActive: {
+    color: '#120308',
+    fontWeight: '700',
+  },
+  storageMeterCard: {
+    backgroundColor: '#200E13',
+    borderWidth: 1,
+    borderColor: tokens.colors.borderBordo,
+    borderRadius: tokens.radii.md,
+    padding: tokens.spacing.sm,
+    marginBottom: tokens.spacing.md,
+  },
+  storageHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  storageTitle: {
+    color: tokens.colors.textMuted,
+    fontSize: tokens.fontSizes.xs,
+  },
+  storageValue: {
+    color: tokens.colors.gold,
+    fontSize: tokens.fontSizes.xs,
+    fontWeight: '700',
+  },
+  progressBarTrack: {
+    height: 5,
+    backgroundColor: '#3A1420',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    width: '58%',
+    height: '100%',
+    backgroundColor: tokens.colors.gold,
+    borderRadius: 3,
   },
   premiumCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: radii.card,
-    marginBottom: spacing.md,
+    padding: tokens.spacing.md,
+    borderRadius: tokens.radii.lg,
+    marginBottom: tokens.spacing.md,
   },
   premiumActive: {
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: tokens.colors.surfaceCard,
     borderWidth: 1,
-    borderColor: colors.gold,
+    borderColor: tokens.colors.gold,
   },
   premiumUpgrade: {
-    backgroundColor: colors.bordo,
-  },
-  premiumIcon: {
-    fontSize: 26,
-    marginRight: spacing.sm,
+    backgroundColor: tokens.colors.bordo,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderBordo,
   },
   premiumTextContainer: {
     flex: 1,
   },
   premiumTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    fontWeight: typography.fontWeights.bold,
+    color: tokens.colors.textPrimary,
+    fontSize: tokens.fontSizes.sm,
+    fontWeight: '700',
   },
   premiumSubtitle: {
-    color: colors.cream,
-    fontSize: typography.sizes.caption,
+    color: tokens.colors.textMuted,
+    fontSize: tokens.fontSizes.xs,
     marginTop: 2,
     lineHeight: 16,
   },
-  arrowIcon: {
-    color: colors.textMuted,
-    fontSize: 20,
-    marginLeft: spacing.xs,
-  },
   menuList: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
+    backgroundColor: tokens.colors.surfaceCard,
+    borderRadius: tokens.radii.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: tokens.colors.borderBordo,
     overflow: 'hidden',
-    marginBottom: spacing.lg,
+    marginBottom: tokens.spacing.lg,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
+    paddingHorizontal: tokens.spacing.md,
+    paddingVertical: tokens.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: tokens.colors.borderBordo,
   },
   menuItemPressed: {
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: tokens.colors.surface,
   },
   menuLeft: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  menuIcon: {
-    fontSize: 20,
-    marginRight: spacing.sm,
-  },
   menuTitle: {
-    color: colors.text,
-    fontSize: typography.sizes.body,
-    fontWeight: typography.fontWeights.semibold,
+    color: tokens.colors.textPrimary,
+    fontSize: tokens.fontSizes.sm,
+    fontWeight: '600',
   },
   menuRight: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: tokens.spacing.xs,
   },
   badge: {
-    paddingHorizontal: spacing.xs,
+    paddingHorizontal: tokens.spacing.xs,
     paddingVertical: 2,
-    borderRadius: radii.xs,
-    marginRight: spacing.xs,
+    borderRadius: tokens.radii.sm,
   },
   badgePremium: {
-    backgroundColor: colors.gold,
+    backgroundColor: 'rgba(255, 194, 26, 0.2)',
   },
   badgeFree: {
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: tokens.colors.surface,
   },
   badgeText: {
-    color: colors.textDark,
-    fontSize: 9,
-    fontWeight: typography.fontWeights.bold,
+    color: tokens.colors.gold,
+    fontSize: 10,
+    fontWeight: '700',
   },
   logoutBtn: {
     width: '100%',
   },
 });
-

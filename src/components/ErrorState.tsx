@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Button } from './Button';
 import { colors, spacing, typography } from '../theme/tokens';
 
@@ -16,7 +17,12 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.errorIcon}>⚠️</Text>
+      <Ionicons
+        name="alert-circle-outline"
+        size={44}
+        color={colors.gold}
+        style={{ marginBottom: spacing.md }}
+      />
       <Text style={styles.title}>Xatolik yuz berdi</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry ? (

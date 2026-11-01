@@ -232,7 +232,13 @@ export default function SettingsScreen() {
                 <Text style={styles.rowSub}>{activeProfile?.name || 'Kinochi'}</Text>
               </View>
             </View>
-            <Text style={styles.profileBadge}>{activeProfile?.avatar || '🦁'}</Text>
+            <View style={styles.profileBadge}>
+              <Ionicons
+                name={activeProfile?.isKids ? 'happy-outline' : 'person'}
+                size={16}
+                color={tokens.colors.gold}
+              />
+            </View>
           </View>
 
           <View style={styles.separator} />
@@ -370,7 +376,12 @@ export default function SettingsScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.deleteModalCard}>
-            <Text style={styles.deleteModalEmoji}>⚠️</Text>
+            <Ionicons
+              name="warning-outline"
+              size={44}
+              color={tokens.colors.danger}
+              style={{ marginBottom: tokens.spacing.sm }}
+            />
             <Text style={styles.deleteModalTitle}>Hisobni o‘chirmoqchimisiz?</Text>
             <Text style={styles.deleteModalText}>
               Barcha saqlangan filmlar, ko‘rish tarixi, yuklanmalar va obuna ma‘lumotlari qayta
@@ -475,7 +486,14 @@ const styles = StyleSheet.create({
     fontSize: tokens.fontSizes.sm,
   },
   profileBadge: {
-    fontSize: 20,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: tokens.colors.surfaceCard,
+    borderWidth: 1,
+    borderColor: tokens.colors.borderBordo,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   separator: {
     height: 1,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { tokens } from '../src/theme/tokens';
 import { Button } from '../src/components/Button';
 
@@ -18,7 +19,12 @@ export default function NotFoundScreen() {
           { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 },
         ]}
       >
-        <Text style={styles.emoji}>🎬</Text>
+        <Ionicons
+          name="film-outline"
+          size={64}
+          color={tokens.colors.gold}
+          style={{ marginBottom: tokens.spacing.md }}
+        />
         <Text style={styles.errorCode}>404</Text>
         <Text style={styles.title}>Kadr topilmadi</Text>
         <Text style={styles.message}>

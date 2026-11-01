@@ -6,6 +6,7 @@ import {
   Pressable,
   ViewStyle,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Movie } from '../types';
 import { colors, radii, spacing, typography } from '../theme/tokens';
@@ -59,7 +60,7 @@ export function MovieCard({
       >
         {/* Rating badge */}
         <View style={styles.ratingBadge}>
-          <Text style={styles.ratingStar}>★</Text>
+          <Ionicons name="star" size={10} color={colors.gold} style={{ marginRight: 3 }} />
           <Text style={styles.ratingText}>{movie.rating.toFixed(1)}</Text>
         </View>
 
@@ -97,9 +98,15 @@ export function MovieCard({
       <Text style={styles.title} numberOfLines={1}>
         {movie.title}
       </Text>
-      <Text style={styles.meta} numberOfLines={1}>
-        {movie.year} • {movie.runtime} daq
-      </Text>
+      {hasProgress ? (
+        <Text style={styles.progressPercentText} numberOfLines={1}>
+          {Math.round(progressPercent * 100)}% ko‘rildi
+        </Text>
+      ) : (
+        <Text style={styles.meta} numberOfLines={1}>
+          {movie.year} • {movie.runtime} daq
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -201,6 +208,12 @@ const styles = StyleSheet.create({
   meta: {
     color: colors.textMuted,
     fontSize: typography.sizes.caption,
+    marginTop: 2,
+  },
+  progressPercentText: {
+    color: colors.gold,
+    fontSize: typography.sizes.caption,
+    fontWeight: typography.fontWeights.semibold,
     marginTop: 2,
   },
 });

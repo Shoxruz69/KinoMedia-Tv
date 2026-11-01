@@ -27,6 +27,7 @@ web-build/
 
 # TypeScript
 *.tsbuildinfo
+*.zip
 
 # Coverage
 coverage/

@@ -481,7 +481,7 @@ export default function WatchScreen() {
           {/* Kadr Eco Toast (Screen 7 Design Spec) */}
           {(settings.dataSaver || selectedQuality === '720p') && (
             <View style={styles.ecoPill}>
-              <Text style={styles.ecoEmoji}>⚡</Text>
+              <Ionicons name="flash" size={16} color={tokens.colors.gold} style={{ marginRight: 6 }} />
               <View>
                 <Text style={styles.ecoTitle}>Kadr Eco faollashdi</Text>
                 <Text style={styles.ecoSubtitle}>

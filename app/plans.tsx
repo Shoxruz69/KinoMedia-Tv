@@ -206,7 +206,9 @@ export default function PlansScreen() {
             onPress={() => setSelectedProvider('click')}
             activeOpacity={0.8}
           >
-            <Text style={styles.providerEmoji}>🔵</Text>
+            <View style={styles.clickBadge}>
+              <Ionicons name="card" size={14} color="#ffffff" />
+            </View>
             <Text style={styles.providerName}>Click Up</Text>
           </TouchableOpacity>
 
@@ -218,7 +220,9 @@ export default function PlansScreen() {
             onPress={() => setSelectedProvider('payme')}
             activeOpacity={0.8}
           >
-            <Text style={styles.providerEmoji}>🟢</Text>
+            <View style={styles.paymeBadge}>
+              <Ionicons name="wallet" size={14} color="#ffffff" />
+            </View>
             <Text style={styles.providerName}>Payme</Text>
           </TouchableOpacity>
         </View>
@@ -255,7 +259,7 @@ export default function PlansScreen() {
       {successModalVisible && (
         <View style={styles.modalOverlay}>
           <View style={styles.successCard}>
-            <Text style={styles.successEmoji}>🎉</Text>
+            <Ionicons name="checkmark-circle" size={54} color={tokens.colors.gold} style={{ marginBottom: tokens.spacing.sm }} />
             <Text style={styles.successTitle}>Tabriklaymiz!</Text>
             <Text style={styles.successText}>
               Kadr Premium obunangiz muvaffaqiyatli faollashtirildi. Barcha filmlarni
@@ -429,8 +433,21 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.gold,
     backgroundColor: 'rgba(255, 194, 26, 0.08)',
   },
-  providerEmoji: {
-    fontSize: 20,
+  clickBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#0070ba',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  paymeBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#00cccc',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   providerName: {
     color: tokens.colors.textPrimary,

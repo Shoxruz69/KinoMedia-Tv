@@ -47,7 +47,44 @@ interface FloatingReaction {
   leftOffset: number;
 }
 
-const REACTION_EMOJIS = ['❤️', '😂', '🔥', '😱', '👏', '🎉'];
+const REACTION_ITEMS = [
+  { id: 'heart', icon: 'heart', color: '#ff4757' },
+  { id: 'happy', icon: 'happy', color: '#ffa502' },
+  { id: 'flame', icon: 'flame', color: '#ff6348' },
+  { id: 'alert', icon: 'alert-circle', color: '#eccc68' },
+  { id: 'hand', icon: 'hand-left', color: '#7bed9f' },
+  { id: 'star', icon: 'star', color: '#ffc21a' },
+] as const;
+
+function getReactionIcon(key: string): { icon: keyof typeof Ionicons.glyphMap; color: string } {
+  switch (key) {
+    case 'heart':
+    case '\u2764\uFE0F':
+    case '\u2764':
+      return { icon: 'heart', color: '#ff4757' };
+    case 'happy':
+    case 'laugh':
+    case '\uD83D\uDE02':
+      return { icon: 'happy', color: '#ffa502' };
+    case 'flame':
+    case 'fire':
+    case '\uD83D\uDD25':
+      return { icon: 'flame', color: '#ff6348' };
+    case 'alert':
+    case 'shock':
+    case '\uD83D\uDE31':
+      return { icon: 'alert-circle', color: '#eccc68' };
+    case 'hand':
+    case 'clap':
+    case '\uD83D\uDC4F':
+      return { icon: 'hand-left', color: '#7bed9f' };
+    case 'star':
+    case 'party':
+    case '\uD83C\uDF89':
+    default:
+      return { icon: 'star', color: '#ffc21a' };
+  }
+}
 
 export default function PartyRoomScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -68,7 +105,7 @@ export default function PartyRoomScreen() {
 
   const wsRef = useRef<WebSocket | null>(null);
   const memberName = activeProfile?.name || 'Kinochi';
-  const memberAvatar = activeProfile?.avatar || '🦁';
+  const memberAvatar = activeProfile?.name?.charAt(0) || 'U';
   const memberId = user?.id || `user_${Math.random().toString(36).substring(2, 8)}`;
 
   // Default video player
@@ -323,22 +360,25 @@ export default function PartyRoomScreen() {
         />
 
         {/* Floating Reactions overlay */}
-        {reactions.map(r => (
-          <Animated.View
-            key={r.id}
-            pointerEvents="none"
-            style={[
-              styles.floatingReaction,
-              {
-                left: r.leftOffset,
-                opacity: r.animOpacity,
-                transform: [{ translateY: r.animY }],
-              },
-            ]}
-          >
-            <Text style={styles.floatingEmoji}>{r.emoji}</Text>
-          </Animated.View>
-        ))}
+        {reactions.map(r => {
+          const info = getReactionIcon(r.emoji);
+          return (
+            <Animated.View
+              key={r.id}
+              pointerEvents="none"
+              style={[
+                styles.floatingReaction,
+                {
+                  left: r.leftOffset,
+                  opacity: r.animOpacity,
+                  transform: [{ translateY: r.animY }],
+                },
+              ]}
+            >
+              <Ionicons name={info.icon} size={28} color={info.color} />
+            </Animated.View>
+          );
+        })}
       </View>
 
       {/* Host Controls Toggle */}
@@ -360,10 +400,12 @@ export default function PartyRoomScreen() {
           {members.map(m => (
             <View key={m.userId} style={styles.memberAvatarBox}>
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarEmoji}>{m.avatar || '🍿'}</Text>
+                <Text style={styles.avatarInitials}>
+                  {(m.name || 'U').charAt(0).toUpperCase()}
+                </Text>
                 {m.isHost && (
                   <View style={styles.crownBadge}>
-                    <Text style={styles.crownText}>👑</Text>
+                    <Ionicons name="ribbon" size={10} color="#120308" />
                   </View>
                 )}
               </View>
@@ -375,16 +417,16 @@ export default function PartyRoomScreen() {
         </ScrollView>
       </View>
 
-      {/* Emoji Reactions Bar */}
+      {/* Vector Reactions Bar */}
       <View style={styles.reactionBar}>
-        {REACTION_EMOJIS.map(emoji => (
+        {REACTION_ITEMS.map(item => (
           <TouchableOpacity
-            key={emoji}
+            key={item.id}
             style={styles.reactionButton}
-            onPress={() => sendReaction(emoji)}
+            onPress={() => sendReaction(item.id)}
             activeOpacity={0.7}
           >
-            <Text style={styles.reactionEmoji}>{emoji}</Text>
+            <Ionicons name={item.icon as any} size={22} color={item.color} />
           </TouchableOpacity>
         ))}
         <TouchableOpacity
@@ -570,16 +612,21 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.border,
     position: 'relative',
   },
-  avatarEmoji: {
-    fontSize: 22,
+  avatarInitials: {
+    color: tokens.colors.gold,
+    fontSize: 16,
+    fontWeight: '800',
   },
   crownBadge: {
     position: 'absolute',
-    top: -6,
+    top: -4,
     right: -4,
-  },
-  crownText: {
-    fontSize: 12,
+    backgroundColor: tokens.colors.gold,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   memberName: {
     color: tokens.colors.textPrimary,
