@@ -80,3 +80,4 @@ export function KadrLogo({
 }
 
 export default KadrLogo;
+

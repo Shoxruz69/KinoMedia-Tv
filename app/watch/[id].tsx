@@ -111,10 +111,10 @@ export default function WatchScreen() {
 
   // Keep screen awake while player is mounted
   useEffect(() => {
-    activateKeepAwakeAsync().catch(() => {});
+    activateKeepAwakeAsync().catch(() => { });
     return () => {
-      deactivateKeepAwake().catch(() => {});
-      ScreenOrientation.unlockAsync().catch(() => {});
+      deactivateKeepAwake().catch(() => { });
+      ScreenOrientation.unlockAsync().catch(() => { });
     };
   }, []);
 
@@ -214,7 +214,7 @@ export default function WatchScreen() {
             durationSeconds: duration,
             isCompleted,
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     }, 30000);
 
@@ -714,10 +714,10 @@ export default function WatchScreen() {
                         {lang === 'off'
                           ? "O'chirilgan"
                           : lang === 'uz'
-                          ? "O'zbekcha"
-                          : lang === 'ru'
-                          ? 'Ruscha'
-                          : 'Inglizcha'}
+                            ? "O'zbekcha"
+                            : lang === 'ru'
+                              ? 'Ruscha'
+                              : 'Inglizcha'}
                       </Text>
                       {selectedSubtitle === lang && (
                         <Ionicons name="checkmark" size={20} color={tokens.colors.gold} />
@@ -743,8 +743,8 @@ export default function WatchScreen() {
                         {lang === 'uz'
                           ? "O'zbekcha dublyaj (Kadr Original)"
                           : lang === 'ru'
-                          ? 'Ruscha professional ko\'p ovozli'
-                          : 'Inglizcha (Asl ovoz)'}
+                            ? 'Ruscha professional ko\'p ovozli'
+                            : 'Inglizcha (Asl ovoz)'}
                       </Text>
                       {selectedAudio === lang && (
                         <Ionicons name="checkmark" size={20} color={tokens.colors.gold} />

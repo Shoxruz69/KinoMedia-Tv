@@ -76,3 +76,4 @@ export interface BillingPlan {
   formattedPrice: string;
   popular?: boolean;
 }
+

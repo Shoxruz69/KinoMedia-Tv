@@ -98,3 +98,4 @@ profilesRouter.delete('/profiles/:id', requireAuth, (req: AuthenticatedRequest, 
   store.profiles.set(userId, filtered);
   return res.json({ success: true });
 });
+

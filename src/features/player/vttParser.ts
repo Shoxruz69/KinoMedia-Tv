@@ -105,3 +105,4 @@ export function getActiveCueText(cues: VttCue[], positionSec: number): string | 
   }
   return null;
 }
+

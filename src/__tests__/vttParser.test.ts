@@ -85,3 +85,4 @@ Kadr bilan kino ko'ring.`;
     });
   });
 });
+

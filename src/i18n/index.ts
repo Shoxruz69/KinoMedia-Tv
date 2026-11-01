@@ -33,3 +33,4 @@ export const changeLanguage = async (lng: SupportedLanguage) => {
 };
 
 export default i18n;
+

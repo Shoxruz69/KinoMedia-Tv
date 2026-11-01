@@ -113,3 +113,4 @@ This document details every end-to-end verification step across user flows in th
   - Default subtitle language selector.
   - Kids profile 4-digit PIN setup.
   - Account deletion with server `DELETE /me` call.
+

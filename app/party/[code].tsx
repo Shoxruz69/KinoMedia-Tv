@@ -18,7 +18,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { tokens } from '../../src/theme/tokens';
 import { useAppStore } from '../../src/store';
-import { client } from '../../src/api/client';
+import { client, getWsBaseUrl } from '../../src/api/client';
 import { MovieSchema, Movie } from '../../src/api/schemas';
 import { calculatePlaybackSync } from '../../src/features/party/partyReducer';
 
@@ -95,15 +95,15 @@ export default function PartyRoomScreen() {
           setHostOnly(res.party.hostOnlyControls);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [code, memberId]);
 
   // Connect to WebSocket
   useEffect(() => {
     if (!code) return;
 
-    const baseApi = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
-    const wsUrl = baseApi.replace(/^http/, 'ws').replace(/\/api\/v1$/, '') + `/ws/party/${code}`;
+    const baseWs = getWsBaseUrl();
+    const wsUrl = `${baseWs}/ws/party/${code}`;
 
     let ws: WebSocket;
     try {

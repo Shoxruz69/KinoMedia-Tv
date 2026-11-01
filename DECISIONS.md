@@ -28,3 +28,4 @@ This document tracks all design and implementation decisions made in accordance 
 - **Secure Storage**: JWT access and refresh tokens stored strictly in `expo-secure-store`.
 - **Concurrency Lock**: API client queues concurrent requests during a 401 refresh so only a single refresh request is in-flight at any time.
 - **Kids PIN**: Salted SHA-256 hash stored and validated locally and on the server.
+

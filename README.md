@@ -216,3 +216,4 @@ npx eas-cli build --platform ios --profile preview
 ## 📄 Litsenziya
 
 MIT License. Barcha huquqlar himoyalangan © 2026 KADR.
+

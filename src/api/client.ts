@@ -1,5 +1,44 @@
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 import { z } from 'zod';
+
+export function getApiBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_API_URL;
+  const hostUri = Constants?.expoConfig?.hostUri;
+  const devMachineIp = hostUri ? hostUri.split(':')[0] : null;
+
+  if (envUrl) {
+    if (devMachineIp && envUrl.includes('localhost')) {
+      return envUrl.replace('localhost', devMachineIp);
+    }
+    return envUrl;
+  }
+
+  if (devMachineIp) {
+    return `http://${devMachineIp}:4000/api/v1`;
+  }
+
+  return 'http://localhost:4000/api/v1';
+}
+
+export function getWsBaseUrl(): string {
+  const envUrl = process.env.EXPO_PUBLIC_WS_URL;
+  const hostUri = Constants?.expoConfig?.hostUri;
+  const devMachineIp = hostUri ? hostUri.split(':')[0] : null;
+
+  if (envUrl) {
+    if (devMachineIp && envUrl.includes('localhost')) {
+      return envUrl.replace('localhost', devMachineIp);
+    }
+    return envUrl;
+  }
+
+  if (devMachineIp) {
+    return `ws://${devMachineIp}:4000`;
+  }
+
+  return 'ws://localhost:4000';
+}
 
 const ACCESS_TOKEN_KEY = 'kadr_access_token';
 const REFRESH_TOKEN_KEY = 'kadr_refresh_token';
@@ -65,7 +104,7 @@ async function executeRefreshToken(): Promise<string | null> {
   if (!currentRefresh) return null;
 
   try {
-    const apiUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+    const apiUrl = getApiBaseUrl();
     const res = await fetch(`${apiUrl}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -106,7 +145,7 @@ export async function apiClient<T>(
     ...fetchOpts
   } = options;
 
-  const baseUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+  const baseUrl = getApiBaseUrl();
   const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
   let attempt = 0;
