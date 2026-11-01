@@ -165,6 +165,7 @@
     "welcomeSubtitle": "Любимые фильмы и сериалы в высоком качестве",
     "loginPhone": "Войти по номеру телефона",
     "loginTelegram": "Войти через Telegram",
+    "continueAsGuest": "Войти как гость",
     "phoneLabel": "Номер телефона",
     "phonePlaceholder": "+998 90 123 45 67",
     "sendCode": "Получить код",

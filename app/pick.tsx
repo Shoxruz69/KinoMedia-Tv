@@ -146,8 +146,10 @@ export default function PickScreen() {
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => {
-            if (step === 1) router.back();
-            else if (step === 4) handleReset();
+            if (step === 1) {
+              if (router.canGoBack()) router.back();
+              else router.replace('/(tabs)');
+            } else if (step === 4) handleReset();
             else setStep((step - 1) as 1 | 2 | 3);
           }}
           accessibilityLabel="Orqaga"
@@ -161,7 +163,7 @@ export default function PickScreen() {
 
         <TouchableOpacity
           style={styles.closeButton}
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           accessibilityLabel="Yopish"
         >
           <Ionicons name="close" size={24} color={tokens.colors.textMuted} />

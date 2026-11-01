@@ -80,6 +80,19 @@ authRouter.post('/auth/verify', (req: Request, res: Response) => {
   });
 });
 
+// POST /auth/guest (Instant guest test login)
+authRouter.post('/auth/guest', (_req: Request, res: Response) => {
+  const user = store.getOrCreateUserByPhone('+998901234567');
+  const tokens = generateTokens(user);
+  const profiles = store.profiles.get(user.id) || [];
+
+  return res.json({
+    user,
+    profiles,
+    ...tokens,
+  });
+});
+
 // POST /auth/refresh
 authRouter.post('/auth/refresh', (req: Request, res: Response) => {
   const { refreshToken } = req.body;

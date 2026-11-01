@@ -12,7 +12,9 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../src/components/Button';
-import { apiClient } from '../../src/api/client';
+import { apiClient, setTokens } from '../../src/api/client';
+import { AuthResponseSchema } from '../../src/api/schemas';
+import { useAppStore } from '../../src/store';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
 export default function PhoneScreen() {
@@ -20,24 +22,46 @@ export default function PhoneScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
+  const setUser = useAppStore(s => s.setUser);
+  const setProfiles = useAppStore(s => s.setProfiles);
+  const setActiveProfile = useAppStore(s => s.setActiveProfile);
+
   const [phone, setPhone] = useState('+998 ');
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/welcome');
+    }
+  };
+
   const handlePhoneChange = (text: string) => {
-    // Keep +998 prefix intact
+    setError(null);
     if (!text.startsWith('+998')) {
       setPhone('+998 ');
       return;
     }
-    setPhone(text);
-    if (error) setError(null);
+    const rawDigits = text.replace(/[^\d+]/g, '');
+    if (rawDigits.length > 13) return;
+
+    let formatted = '+998';
+    const rest = rawDigits.slice(4);
+    if (rest.length > 0) formatted += ' ' + rest.slice(0, 2);
+    if (rest.length > 2) formatted += ' ' + rest.slice(2, 5);
+    if (rest.length > 5) formatted += ' ' + rest.slice(5, 7);
+    if (rest.length > 7) formatted += ' ' + rest.slice(7, 9);
+
+    setPhone(formatted);
   };
 
   const handleSendCode = async () => {
     const rawDigits = phone.replace(/[^\d+]/g, '');
-    if (rawDigits.length < 13) {
-      setError("Iltimos, to'liq telefon raqamini kiriting");
+    if (rawDigits.length !== 13) {
+      setError(t('auth.invalidPhone', "Telefon raqamini to'liq kiriting"));
       return;
     }
 
@@ -61,6 +85,29 @@ export default function PhoneScreen() {
     }
   };
 
+  const handleGuestLogin = async () => {
+    setGuestLoading(true);
+    try {
+      const data = await apiClient('/auth/guest', AuthResponseSchema, {
+        method: 'POST',
+      });
+      await setTokens(data.accessToken, data.refreshToken);
+      setUser(data.user);
+      setProfiles(data.profiles);
+      setActiveProfile(data.profiles[0] || null);
+      router.replace('/(tabs)');
+    } catch {
+      const fallbackUser = { id: 'guest_user', phone: '+998901234567', isPremium: true, createdAt: Date.now() };
+      const fallbackProfile = { id: 'p_guest', userId: 'guest_user', name: 'Mehmon', avatar: 'mehmon', isKids: false, maxAge: 18, createdAt: Date.now() };
+      setUser(fallbackUser);
+      setProfiles([fallbackProfile]);
+      setActiveProfile(fallbackProfile);
+      router.replace('/(tabs)');
+    } finally {
+      setGuestLoading(false);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -68,7 +115,7 @@ export default function PhoneScreen() {
     >
       <View>
         <Pressable
-          onPress={() => router.back()}
+          onPress={handleBack}
           style={styles.backBtn}
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}
@@ -103,6 +150,13 @@ export default function PhoneScreen() {
           loading={loading}
           variant="primary"
           style={styles.actionBtn}
+        />
+        <Button
+          title={t('auth.continueAsGuest', 'Mehmon sifatida kirish')}
+          onPress={handleGuestLogin}
+          loading={guestLoading}
+          variant="ghost"
+          style={styles.guestBtn}
         />
       </View>
     </KeyboardAvoidingView>
@@ -165,5 +219,8 @@ const styles = StyleSheet.create({
   actionBtn: {
     width: '100%',
   },
+  guestBtn: {
+    marginTop: spacing.sm,
+    width: '100%',
+  },
 });
-

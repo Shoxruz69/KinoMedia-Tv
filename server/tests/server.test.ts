@@ -34,6 +34,15 @@ describe('Kadr Mock Server Integration Tests', () => {
   });
 
   describe('Auth Routes', () => {
+    it('logs in as guest instantly without OTP', async () => {
+      const res = await request(app).post('/api/v1/auth/guest');
+      expect(res.status).toBe(200);
+      expect(res.body.accessToken).toBeDefined();
+      expect(res.body.refreshToken).toBeDefined();
+      expect(res.body.user).toBeDefined();
+      expect(res.body.profiles.length).toBeGreaterThan(0);
+    });
+
     it('rejects invalid OTP code', async () => {
       const res = await request(app)
         .post('/api/v1/auth/verify')

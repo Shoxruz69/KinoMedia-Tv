@@ -184,7 +184,7 @@ export default function MovieDetailScreen() {
       {/* Hero Backdrop Showcase */}
       <View style={[styles.hero, { backgroundColor: movie.accentColor || colors.bordo }]}>
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           style={[styles.backBtn, { top: insets.top + spacing.xs }]}
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}

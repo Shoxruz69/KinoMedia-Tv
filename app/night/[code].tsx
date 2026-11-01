@@ -196,7 +196,7 @@ export default function MovieNightScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.iconButton}
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/party'))}
           accessibilityLabel="Orqaga"
         >
           <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />

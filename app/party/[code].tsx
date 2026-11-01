@@ -285,7 +285,7 @@ export default function PartyRoomScreen() {
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.iconButton}
-          onPress={() => router.back()}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/party'))}
           accessibilityLabel="Xonani tark etish"
         >
           <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />

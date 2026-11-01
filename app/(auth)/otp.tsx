@@ -25,13 +25,46 @@ export default function OtpScreen() {
 
   const setUser = useAppStore(s => s.setUser);
   const setProfiles = useAppStore(s => s.setProfiles);
+  const setActiveProfile = useAppStore(s => s.setActiveProfile);
 
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [timerSeconds, setTimerSeconds] = useState(60);
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const inputRefs = useRef<Array<any>>([]);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(auth)/phone');
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    setGuestLoading(true);
+    try {
+      const data = await apiClient('/auth/guest', AuthResponseSchema, {
+        method: 'POST',
+      });
+      await setTokens(data.accessToken, data.refreshToken);
+      setUser(data.user);
+      setProfiles(data.profiles);
+      setActiveProfile(data.profiles[0] || null);
+      router.replace('/(tabs)');
+    } catch {
+      const fallbackUser = { id: 'guest_user', phone: '+998901234567', isPremium: true, createdAt: Date.now() };
+      const fallbackProfile = { id: 'p_guest', userId: 'guest_user', name: 'Mehmon', avatar: 'mehmon', isKids: false, maxAge: 18, createdAt: Date.now() };
+      setUser(fallbackUser);
+      setProfiles([fallbackProfile]);
+      setActiveProfile(fallbackProfile);
+      router.replace('/(tabs)');
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   // 60-second countdown
   useEffect(() => {
@@ -138,7 +171,7 @@ export default function OtpScreen() {
     >
       <View>
         <Pressable
-          onPress={() => router.back()}
+          onPress={handleBack}
           style={styles.backBtn}
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}
@@ -196,6 +229,13 @@ export default function OtpScreen() {
           loading={loading}
           variant="primary"
           style={styles.actionBtn}
+        />
+        <Button
+          title={t('auth.continueAsGuest', 'Mehmon sifatida kirish')}
+          onPress={handleGuestLogin}
+          loading={guestLoading}
+          variant="ghost"
+          style={styles.guestBtn}
         />
       </View>
     </KeyboardAvoidingView>
@@ -275,6 +315,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   actionBtn: {
+    width: '100%',
+  },
+  guestBtn: {
+    marginTop: spacing.sm,
     width: '100%',
   },
 });

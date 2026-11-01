@@ -1,16 +1,49 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { KadrLogo } from '../../src/components/KadrLogo';
 import { Button } from '../../src/components/Button';
+import { useAppStore } from '../../src/store';
+import { apiClient, setTokens } from '../../src/api/client';
+import { AuthResponseSchema } from '../../src/api/schemas';
 import { colors, spacing, typography } from '../../src/theme/tokens';
 
 export default function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+
+  const setUser = useAppStore(s => s.setUser);
+  const setProfiles = useAppStore(s => s.setProfiles);
+  const setActiveProfile = useAppStore(s => s.setActiveProfile);
+
+  const [guestLoading, setGuestLoading] = useState(false);
+
+  const handleGuestLogin = async () => {
+    setGuestLoading(true);
+    try {
+      const data = await apiClient('/auth/guest', AuthResponseSchema, {
+        method: 'POST',
+      });
+      await setTokens(data.accessToken, data.refreshToken);
+      setUser(data.user);
+      setProfiles(data.profiles);
+      setActiveProfile(data.profiles[0] || null);
+      router.replace('/(tabs)');
+    } catch {
+      // Offline fallback for testing
+      const fallbackUser = { id: 'guest_user', phone: '+998901234567', isPremium: true, createdAt: Date.now() };
+      const fallbackProfile = { id: 'p_guest', userId: 'guest_user', name: 'Mehmon', avatar: 'mehmon', isKids: false, maxAge: 18, createdAt: Date.now() };
+      setUser(fallbackUser);
+      setProfiles([fallbackProfile]);
+      setActiveProfile(fallbackProfile);
+      router.replace('/(tabs)');
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
@@ -35,6 +68,13 @@ export default function WelcomeScreen() {
           onPress={() => router.push('/(auth)/telegram')}
           variant="secondary"
           style={styles.actionBtn}
+        />
+        <Button
+          title={t('auth.continueAsGuest', 'Mehmon sifatida kirish')}
+          onPress={handleGuestLogin}
+          loading={guestLoading}
+          variant="ghost"
+          style={styles.guestBtn}
         />
       </View>
     </View>
@@ -83,5 +123,8 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
     width: '100%',
   },
+  guestBtn: {
+    marginTop: spacing.xs,
+    width: '100%',
+  },
 });
-

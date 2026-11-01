@@ -42,3 +42,4 @@ try {
 
 console.log('Yoki Expo Go ichida "Enter URL manually" qilib quyidagini yozing:');
 console.log(`👉  ${expoUrl}\n`);
+
