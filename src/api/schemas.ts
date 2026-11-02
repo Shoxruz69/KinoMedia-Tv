@@ -98,6 +98,10 @@ export const SearchResponseSchema = z.object({
   total: z.number(),
 });
 
+export const MoviesResponseSchema = z.object({
+  movies: z.array(MovieSchema),
+});
+
 export const AuthResponseSchema = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
