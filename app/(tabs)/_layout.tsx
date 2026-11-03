@@ -47,7 +47,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="trailers"
         options={{
-          title: t('tabs.trailers', 'Treylerlar'),
+          title: 'Tafsilotlar',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'play-circle' : 'play-circle-outline'}
@@ -60,6 +60,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="party"
         options={{
+          href: null,
           title: t('tabs.party', 'Birga'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
@@ -73,10 +74,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: t('tabs.profile', 'Profil'),
+          title: "Ro'yxatim",
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'person' : 'person-outline'}
+              name={focused ? 'bookmarks' : 'bookmarks-outline'}
               size={22}
               color={focused ? colors.gold : colors.textMuted}
             />

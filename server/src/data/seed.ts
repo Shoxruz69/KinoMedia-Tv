@@ -55,7 +55,7 @@ export const PUBLIC_STREAMS = {
 export const SEED_MOVIES: Movie[] = [
   {
     id: 'kadr-dune2',
-    title: 'Dune: 2-Qism',
+    title: 'Dune: Ikkinchi qism',
     originalTitle: 'Dune: Part Two',
     type: 'movie',
     year: 2024,
@@ -65,7 +65,7 @@ export const SEED_MOVIES: Movie[] = [
     rating: 8.8,
     description: 'Pol Atreydes Chani va Fremenlar bilan birlashib, uning oilasini yoʻq qilgan fitnachilarga qarshi qasos yoʻliga chiqadi.',
     posterBg: 'https://image.tmdb.org/t/p/w780/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
-    backdropBg: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=1280&auto=format&fit=crop&q=80',
+    backdropBg: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju',
     accentColor: '#FFC21A',
     languages: ['uz', 'ru', 'en'],
     subtitles: ['uz', 'ru', 'en'],
@@ -80,7 +80,7 @@ export const SEED_MOVIES: Movie[] = [
     ],
     access: 'premium',
     cast: ['Timothée Chalamet', 'Zendaya', 'Rebecca Ferguson'],
-    director: 'Denis Villeneuve',
+    director: 'Deni Vilnyov',
   },
   {
     id: 'kadr-gladiator2',
@@ -541,7 +541,7 @@ export const SEED_MOVIES: Movie[] = [
     rating: 9.2,
     description: "Mo'g'ul bosqinchilariga qarshi mardonavor kurashgan afsonaviy sarkarda Jaloliddin Manguberdi jasorati.",
     posterBg: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&auto=format&fit=crop&q=80',
-    backdropBg: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=1280&auto=format&fit=crop&q=80',
+    backdropBg: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju',
     accentColor: '#FFC21A',
     languages: ['uz', 'ru', 'en'],
     subtitles: ['uz', 'ru', 'en'],
