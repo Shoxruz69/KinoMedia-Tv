@@ -53,15 +53,21 @@ This document tracks all design and implementation decisions made in accordance 
 - **Client Bundle Export**: Successfully compiled and exported Web, iOS, and Android production bundles and 108 assets using `npx expo export`.
 - **Zero Raw Emojis**: 100% of UI components utilize `@expo/vector-icons` (`Ionicons`).
 
-## 8. Treylerlar (Trailers / Reels Vertical Feed)
+## 8. Treylerlar (Trailers / Reels Vertical Feed - Aether Liquid Update)
 - **Vertical Feed & Layout Architecture**: Implemented full-screen vertical short-video feed (TikTok/Reels style) using `FlatList` with `snapToInterval={containerHeight}`, `snapToAlignment="start"`, and `decelerationRate="fast"`. Container height is dynamically measured via `onLayout` to guarantee 0-pixel drift across device heights, notches, and status bars.
-- **Visual Composition (Blueprint & Reference Match)**:
-  - Full-bleed cinematic backdrop poster (`poster-gladiator2.jpg`, `poster-dune2.jpg`, `poster-bladerunner2049.jpg`, `genre-scifi.jpg`, `genre-thriller.jpg`) paired with a multi-stop vignette gradient (`rgba(10, 14, 26, 0.72)` to `#0a0e1a`).
-  - Top header: `KadrBrand` + `PREMYERA` glass chip on row 1, paired with `TREYLER` glass badge and circular glass mute/volume toggle (`volume-high` / `volume-mute`) on row 2.
-  - Right-side vertical social stack: 44dp circular Liquid Glass buttons for Like (`4.8K`), Comments (`324`), Native Share (`Ulashish`), Watchlist (`Saqlash`), and Details (`Tafsilot`).
-  - Bottom Floating Liquid Glass Info Card: `GlassSurface variant="card" radius={18}` featuring movie title, `4K UHD` / `IMAX 70mm` cyan chip, 2-line clamped synopsis, dubbing badge with cyan glowing animated pulse dot (`O'zbek tilida - Professional dublyaj`), and radiant gradient full-width CTA pill (`To'liq filmni ko'rish` with play icon, navigating to `/movie/[id]`).
-  - Interactive Comments Sheet: Modal bottom sheet with blur backdrop, realistic Uzbek user comments, and real-time comment authoring.
-  - Zero raw emojis: 100% `@expo/vector-icons` (`Ionicons`).
+- **Visual Composition (Stitch Aether Liquid Design Export)**:
+  - **Full-Bleed Backdrops**: High-res cinematic stills (`trailer-gladiator2.jpg`, `poster-dune2.jpg`, `poster-bladerunner2049.jpg`, `genre-scifi.jpg`) with subtle dark top/bottom vignette fades (`from-black/45 via-transparent to-black/78`) without heavy blue washes.
+  - **Top Glass Header**: Fixed translucent header bar featuring `KadrLogo` with `Kadr•` + `KINO BIR ZUMDA` subtitle on the left, paired with a `pure-glass-droplet` pill on the right showing `HD 60FPS` and a pulsing cyan dot.
+  - **Reel Controls Shelf**: `Premyera Treyleri` badge with live cyan ping dot and 3 animated equalizer sound wave bars, paired with a 44dp spherical `pure-glass-droplet` audio toggle (`volume-high` / `volume-mute`).
+  - **Right Social Column (`pure-glass-droplet`)**: 48dp spherical liquid droplets for Like (`42.8k`), Comments (`1.4k`), Watchlist (`Ro‘yxat`), and Share (`Ulashish`), plus a continuous spinning grooved vinyl record with center hole (6s infinite loop).
+  - **Bottom Left Narrative Capsule (`pure-glass-capsule`)**: 20dp superelliptical glass capsule with top specular line, featuring star rating (`8.7`), genre tag (`Jangari, Tarixiy`), format (`4K HDR`), film title with year, 2-line logline, and verified dubbing badge (`Kadr PRO Dublyaj • Rasmiy O‘zbekcha`).
+  - **Convex Glowing Liquid Gold CTA (`liquid-amber-gold`)**: Radiant golden-amber gradient (`#FFEBA0` → `#FFB428` → `#EB7D0A`), 1.5px white specular rim, top half specular gloss highlight, and ambient amber glow (`#F59E0B`), navigating to `/movie/[id]`.
+  - **Center Tap Feedback**: Tapping background toggles play/pause, revealing an 76dp golden play orb when paused.
+  - **Progress Scrubber & Swipe Indicator**: 3px bottom scrubber bar with 88% progress fill, paired with a bouncing `KEYINGISI` swipe indicator.
+  - **Floating Liquid Toast**: Animated glass toast pill providing instant tactile feedback on Like, Bookmark, Mute, and Share interactions.
+  - **Dock Badge**: Added vibrant `YANGI` pill badge to the `Treylerlar` tab on the floating glass dock.
+  - **Zero Raw Emojis**: 100% `@expo/vector-icons` (`Ionicons`).
+
 
 
 
