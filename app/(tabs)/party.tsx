@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   votingCard: {
-    backgroundColor: '#200E13',
+    backgroundColor: tokens.colors.surfaceContainer,
     borderRadius: tokens.radii.lg,
     borderWidth: 1,
     borderColor: tokens.colors.borderBordo,

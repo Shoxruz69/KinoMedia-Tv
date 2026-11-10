@@ -1,0 +1,498 @@
+<!DOCTYPE html><html class="dark" lang="uz"><head></head><body class="bg-surface-container-lowest text-on-surface font-body flex flex-col min-h-screen antialiased relative overflow-x-hidden selection:bg-primary/30"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<meta content="mobile_tab" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container-highest": "#313442",
+            "secondary-fixed-dim": "#adc6ff",
+            "surface-dim": "#0f131f",
+            "on-primary-fixed": "#001f26",
+            "tertiary-fixed": "#ffddb8",
+            "on-background": "#dfe2f3",
+            "surface-container-lowest": "#0a0e1a",
+            "on-secondary-fixed-variant": "#004395",
+            "on-error-container": "#ffdad6",
+            "on-secondary": "#002e6a",
+            "on-error": "#690005",
+            "error-container": "#93000a",
+            "on-primary": "#003640",
+            "outline-variant": "#3d494c",
+            "on-surface": "#dfe2f3",
+            "inverse-on-surface": "#2c303d",
+            "on-tertiary-fixed": "#2a1700",
+            "surface-container-high": "#262a37",
+            "on-tertiary": "#472a00",
+            "tertiary-container": "#e79400",
+            "inverse-surface": "#dfe2f3",
+            "error": "#ffb4ab",
+            "surface": "#0f131f",
+            "surface-variant": "#313442",
+            "primary-fixed": "#acedff",
+            "surface-bright": "#353946",
+            "secondary-fixed": "#d8e2ff",
+            "secondary-container": "#0566d9",
+            "on-primary-fixed-variant": "#004e5c",
+            "secondary": "#adc6ff",
+            "on-secondary-container": "#e6ecff",
+            "outline": "#869397",
+            "primary-container": "#06b6d4",
+            "primary": "#4cd7f6",
+            "tertiary-fixed-dim": "#ffb95f",
+            "surface-container": "#1b1f2c",
+            "surface-container-low": "#171b28",
+            "on-primary-container": "#00424f",
+            "background": "#0f131f",
+            "primary-fixed-dim": "#4cd7f6",
+            "tertiary": "#ffb95f",
+            "surface-tint": "#4cd7f6",
+            "on-surface-variant": "#bcc9cd",
+            "on-secondary-fixed": "#001a42",
+            "on-tertiary-container": "#563400",
+            "inverse-primary": "#00687a",
+            "on-tertiary-fixed-variant": "#653e00"
+          },
+          borderRadius: {
+            DEFAULT: "1rem",
+            lg: "1.5rem",
+            xl: "2rem",
+            full: "9999px"
+          },
+          fontFamily: {
+            body: ["Plus Jakarta Sans", "sans-serif"],
+            display: ["Outfit", "sans-serif"],
+            headline: ["Outfit", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background-color: #0a0e1a;
+      }
+      body {
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    /* Liquid Glass & Refractive Styling */
+    .liquid-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .liquid-glass-active {
+      background: radial-gradient(circle at 15% 15%, rgba(76, 215, 246, 0.2) 0%, rgba(255, 185, 95, 0.12) 100%), linear-gradient(135deg, rgba(76, 215, 246, 0.15) 0%, rgba(23, 27, 40, 0.8) 100%);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(76, 215, 246, 0.45);
+      box-shadow: 0 12px 30px -6px rgba(6, 182, 212, 0.35), inset 0 1px 2px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 2px 0 rgba(255, 185, 95, 0.25);
+    }
+    .liquid-specular {
+      background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 255, 255, 0.3) 0%, transparent 80%);
+    }
+    .liquid-glow-pill {
+      background: linear-gradient(135deg, #4cd7f6 0%, #06b6d4 50%, #ffb95f 100%);
+      box-shadow: 0 12px 28px -4px rgba(6, 182, 212, 0.5), 0 0 18px 2px rgba(255, 185, 95, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+  </style>
+<style>
+.liquid-glass-genre, .liquid-glass-card, .liquid-glass-panel, .liquid-glass-nav {
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 8px 32px rgba(0,0,0,0.35) !important;
+}
+</style>
+
+<!-- Liquid Ambient Background Glows -->
+<div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+<!-- Deep Interstellar / Gargantua Cosmic Background -->
+<div class="absolute inset-0 bg-cover bg-center opacity-70 scale-105 transition-transform duration-1000" style="background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuDm0qk6r9SdLHSXA35NG-jL9jkfmubCncvWHedvipk_5V7wC1PD1KcDd6hbikGNrDDAlFHSL18Ju2remx0y3iiMMYqojdNjzTaN-D41HoRCjnkNv_gVbCtHrLAyQyVvCScN1-aYeBxmkCub_x6Ff4uIHIA1WNAEgZmHlgFW_kyaDQAV6ZM8joZkq3vgVRn9FbkzENuGETgOszx2GXpyLdJDtcvpJG0FWY5CB5InKuPk&quot;);"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-[#0a0e1a]/40 via-[#0a0e1a]/30 to-[#0a0e1a]/60"></div>
+<!-- Glowing chromatic liquid orbs -->
+<div class="absolute -top-24 -left-20 w-96 h-96 rounded-full bg-primary/20 blur-[100px]"></div>
+<div class="absolute top-1/4 -right-20 w-80 h-80 rounded-full bg-tertiary/20 blur-[110px]"></div>
+<div class="absolute bottom-1/4 left-1/3 w-96 h-96 rounded-full bg-secondary-container/25 blur-[120px]"></div>
+</div>
+<!-- Header: Spherical Cyan & Amber Liquid Glass Logo + Brand -->
+<header class="fixed top-0 inset-x-0 z-50 pt-safe bg-[#070a13]/40 backdrop-blur-2xl border-b border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+<div class="h-16 px-4 flex items-center justify-between">
+<div style="display: flex; align-items: center; gap: 10px;"><svg width="40" height="40" viewBox="0 0 100 100" style="filter: drop-shadow(0 4px 12px rgba(6,182,212,0.35)); flex-shrink:0;"><defs><linearGradient id="topCyan_s19" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7dd3fc"></stop><stop offset="50%" stop-color="#38bdf8"></stop><stop offset="100%" stop-color="#0284c7"></stop></linearGradient><linearGradient id="botAmber_s19" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fde047"></stop><stop offset="45%" stop-color="#f59e0b"></stop><stop offset="100%" stop-color="#d97706"></stop></linearGradient><linearGradient id="splitLight_s19" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"></stop><stop offset="50%" stop-color="#ffffff" stop-opacity="1"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"></stop></linearGradient><clipPath id="cutTop_s19"><polygon points="-10,-10 110,-10 110,48 -10,54"></polygon></clipPath><clipPath id="cutBot_s19"><polygon points="-10,54 110,48 110,110 -10,110"></polygon></clipPath><filter id="softGlow_s19" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur><feComposite in="SourceGraphic" in2="blur" operator="over"></feComposite></filter></defs><circle cx="50" cy="51" r="44" fill="#000000" opacity="0.35" filter="url(#softGlow_s19)"></circle><g clip-path="url(#cutTop_s19)"><circle cx="50" cy="50" r="44" fill="url(#topCyan_s19)"></circle><ellipse cx="44" cy="24" rx="22" ry="12" fill="#ffffff" opacity="0.45" transform="rotate(-10 44 24)"></ellipse></g><g clip-path="url(#cutBot_s19)"><circle cx="50" cy="50" r="44" fill="url(#botAmber_s19)"></circle><ellipse cx="52" cy="74" rx="20" ry="8" fill="#ffffff" opacity="0.25"></ellipse></g><line x1="6" y1="54" x2="94" y2="48" stroke="url(#splitLight_s19)" stroke-width="2.6" stroke-linecap="round"></line><circle cx="50" cy="50" r="43.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6"></circle></svg><div style="display:flex;flex-direction:column;justify-content:center;"><div style="font-size:18px;font-weight:900;letter-spacing:0.04em;color:#ffffff;line-height:1;display:flex;align-items:center;gap:4px;">KADR <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span></div><span style="font-size:9px;font-weight:700;letter-spacing:0.16em;color:rgba(125,211,252,0.85);text-transform:uppercase;margin-top:3px;line-height:1;">CINEMA AI</span></div></div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex flex-col relative w-full pt-20 pb-28 px-4 gap-4 z-10 max-w-lg mx-auto"><div class="flex flex-col w-full gap-5">
+<!-- Search Bar Enclosure -->
+<section class="relative w-full">
+<div class="liquid-glass rounded-full p-1.5 flex items-center gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-all duration-300 focus-within:ring-2 focus-within:ring-primary/50 liquid-glass-panel">
+<div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[22px]">search</span>
+</div>
+<input class="w-full bg-transparent border-0 text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:ring-0 focus:outline-none p-0 pr-1 tracking-wide" id="search-input" placeholder="Film, aktyor, janr qidirish..." type="search">
+<button aria-label="Ovozli qidiruv" class="w-9 h-9 rounded-full bg-surface-container-high/60 hover:bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors shrink-0 shadow-inner" type="button">
+<span class="material-symbols-outlined text-[19px]">mic</span>
+</button>
+<button aria-label="Kengaytirilgan filtr" class="w-9 h-9 rounded-full bg-gradient-to-tr from-primary/20 to-tertiary/20 hover:from-primary/30 hover:to-tertiary/30 flex items-center justify-center text-primary-fixed shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[19px]">tune</span>
+</button>
+</div>
+</section>
+<!-- Quick Filter Tags -->
+<!-- Trending Search Queries -->
+
+<!-- Kashf qilish / Category 2x3 Grid -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-gradient-to-b from-primary to-primary-container"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Kashf qilish</h2>
+</div>
+<a class="text-label-md font-label-md text-primary flex items-center gap-1 hover:underline" href="#">
+<span>Barchasi</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</a>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<!-- 1. Jangari & Sarguzasht -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Cinematic wide shot of epic desert warriors clad in metallic armor wielding gleaming swords, intense dramatic lighting with teal cinematic fog and golden dust particles floating in the air, hyper-detailed photorealistic film still." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAqIm8VJW7L05lA54BEfLC0Ftandykz1OtE0BUYtaAMO0f6K8uc9KLguSJnbX2i1O3xpmVn1VEcWmAuvnIcSHZZGeJZoNXfG1gRHpye4-7nxyBpgBrg4gsVrYjNJFKv4Lv35IhMphm1a05cSbx2PKAJtMlQ7SF4mp4LvcNzMIv_gIcX4vzORU11njHPVnxd8S6idstv4lKAuZkWSrYbKEgO8qqKAwYU23L_1LelMW7D')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[16px]">swords</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-primary-fixed font-bold tracking-wider">140+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-primary transition-colors leading-tight">Jangari &amp; Sarguzasht</span>
+</div>
+</div>
+<!-- 2. Ilmiy-fantastik -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Spectacular deep space cosmic panorama with luminous cyan nebulae, massive ringed planet hovering in obsidian space, star clusters and faint futuristic spacecraft warp trail, cinematic photoreal sci-fi aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDm0qk6r9SdLHSXA35NG-jL9jkfmubCncvWHedvipk_5V7wC1PD1KcDd6hbikGNrDDAlFHSL18Ju2remx0y3iiMMYqojdNjzTaN-D41HoRCjnkNv_gVbCtHrLAyQyVvCScN1-aYeBxmkCub_x6Ff4uIHIA1WNAEgZmHlgFW_kyaDQAV6ZM8joZkq3vgVRn9FbkzENuGETgOszx2GXpyLdJDtcvpJG0FWY5CB5InKuPk')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-secondary-container/40 backdrop-blur-md flex items-center justify-center text-secondary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[16px]">rocket_launch</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-secondary-fixed-dim font-bold tracking-wider">95+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-secondary-fixed transition-colors leading-tight">Ilmiy-fantastik</span>
+</div>
+</div>
+<!-- 3. Triller & Detektiv -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Dark neon-lit rainy city alley at midnight, a lone detective in a dark trench coat standing under amber street lamps, wet asphalt reflections with atmospheric cyan rim light and smoke, neo-noir film lighting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAW-DUiBqQdXFD3plD7uXZNG4ytlsalkDD1snmxZ_BIFnheijjebtD98SC3oZ5XclpUpEjGtyw61OkDkdcXKRZJB3ypTTrD7j7wymDVbLbJ-6339hO6Hidow3EX5oK6JJs6TE6FLctr5uc6vEQISFwlJNQ29t_LCIr_q6BgcHc7vdAPafznKi36s5qCOPqvRCG5UYGPrcHeMTPgJy75NDx-xWDDpxeZbkFEPhIDclcR')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-tertiary/20 backdrop-blur-md flex items-center justify-center text-tertiary shadow-sm">
+<span class="material-symbols-outlined text-[16px]">fingerprint</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-tertiary-fixed font-bold tracking-wider">82+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-tertiary transition-colors leading-tight">Triller &amp; Detektiv</span>
+</div>
+</div>
+<!-- 4. Animatsiya & Oila -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Enchanted fantasy valley with glowing luminescent flora and floating magical crystal orbs, whimsical cinematic atmosphere rendered with high-end 3D animated studio quality, warm amber and sapphire sparkles." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuATXT8LD2FYo2BAAsuhLlPqjBQJt7-xafkRpA8hn_zickReS659K_Yd9NxN4YnUZ1p2moCRiOAYPNYzpVxStsIYR9HkEV3YShVBESrZ_wzQB6LoGsEhChT0bs4oJvBJw4KaTwEZMftkr5gSklzuxGgHWeFktwg_HtNnmkFN7f5CLLXd5he2effVgtEKa0BXFnFLQNcNE2uZdgK-aD8jZO1Zj-Fshmql25RLJs1YWbZR')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-primary/20 backdrop-blur-md flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[16px]">theater_comedy</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-primary-fixed font-bold tracking-wider">110+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-primary transition-colors leading-tight">Animatsiya &amp; Oila</span>
+</div>
+</div>
+<!-- 5. Tarixiy & Drama -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Grand Roman colosseum architectural arches bathed in warm late afternoon sun, atmospheric dust motes in sunbeams, majestic classical marble statues, historical high-budget cinematic film production frame." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC2TydfRxiNr5mTw9WqZc9rj8ld85Do5ybPJ0ukvePNHsxm2dCINM0R-FQuZAcnQ4u1vmZLMmWfmHTdG3cKCI2LRhziw3HTPw9wePBdEzxpQnMQLSULshLp9H-RlooLu94Umed-uC1R8iwUue33PKv-m3Oubz6XdEffRUwIP2BaUPKWJworKIB2KNEwWH3KqLh8JqMTyJDEXWLthwZQ0WrhIDx53I3qRklEVeYjzTue')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-tertiary/20 backdrop-blur-md flex items-center justify-center text-tertiary shadow-sm">
+<span class="material-symbols-outlined text-[16px]">shield</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-tertiary-fixed font-bold tracking-wider">75+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-tertiary transition-colors leading-tight">Tarixiy &amp; Drama</span>
+</div>
+</div>
+<!-- 6. Qo'rqinch & Mistika -->
+<div class="group relative h-28 rounded-lg overflow-hidden liquid-glass flex flex-col justify-end p-3 cursor-pointer transition-transform duration-300 active:scale-95 liquid-glass-genre">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110 opacity-40" data-alt="Dark gothic silhouette of an ancient misty forest with a giant luminous blood-red and amber eclipse in the sky, eerie blue fog swirling between ancient gnarled oak trees, cinematic horror ambiance." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDJqKjpjyjW-xmaFiQpnLIIFSuwmsDFHUA1QT595OoZdkcV6gWrRY7UQmzZnB37ioxZH1I9OP8rMUL_maOl2W_6jzmoqQ4FpNkF8i6fI2fHGbcqb1BjL-BzNQbFaSZneaSGUdFvOntF8QGyhIIL82KP2wy6-85SAYHX7Vs5F1L45u37tRY9cWc4td77mO1HrYiVTjyuYsvpYhCrI-uCtTMa-WuwOhjqdz1ihbXRug3z')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/60 to-transparent"></div>
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center justify-between mb-1">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest/80 backdrop-blur-md flex items-center justify-center text-outline shadow-sm">
+<span class="material-symbols-outlined text-[16px]">dark_mode</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-surface-container-highest/80 text-[9px] font-label-sm text-on-surface-variant font-bold tracking-wider">48+ film</span>
+</div>
+<span class="font-body-md text-body-md font-bold text-white group-hover:text-primary transition-colors leading-tight">Qo'rqinch &amp; Mistika</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Eng Ko'p Ko'rilganlar Section -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-gradient-to-b from-tertiary to-primary"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Eng ko'p ko'rilganlar</h2>
+</div>
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline">Top 10</span>
+</div>
+<!-- Movie Card #1: Gladiator II -->
+<article class="liquid-glass rounded-lg p-2.5 flex items-center gap-3 relative overflow-hidden group hover:bg-surface-container/60 transition-all liquid-glass-card">
+<div class="relative w-20 h-28 rounded-lg overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Photorealistic movie poster shot of Gladiator II featuring a determined warrior in ornate Roman armor standing in the sunlit Colosseum arena with sand flying, dramatic golden hour cinematography, premium cinematic grade." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtvrJuWRxe7NjXfy6z3xv48AyUuNm8nGkIRh6nH9dI8aZ5_zRPr491UvB6gqUjNb6UzGwOTPnj8bEO90nZ93_aNPKykWC_KMsnwNDeFl5am1cOewu5vOgNk1NevWR3iE6-Ggqgt-FrPrQAbrm0Hbu8jJMDDSies9__cMPYeW3dMkPiRva36x28Gjr-eqRV4FQkGXS_S2CvqFrePBYhDV_mwC99tdFRmMIVNZivV-ZM">
+<div class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[9px] font-label-sm font-extrabold text-primary flex items-center gap-0.5">
+<span>#1</span>
+</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0 pr-1">
+<div class="flex items-start justify-between gap-1">
+<h3 class="font-headline-sm text-headline-sm font-bold text-white truncate group-hover:text-primary transition-colors">Gladiator II</h3>
+<button aria-label="Sevimlilarga qo'shish" class="like-btn w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-on-surface-variant hover:text-tertiary transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 truncate">2024 • Tarixiy, Jangari</p>
+<div class="flex flex-wrap items-center gap-1.5 mt-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-[10px] font-label-sm text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>8.9</span>
+</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-label-sm font-semibold">4K HDR</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary/10 text-tertiary text-[10px] font-label-sm font-semibold truncate max-w-[110px]">O'zbekcha Dublyaj</span>
+</div>
+</div>
+</article>
+<!-- Movie Card #2: Dune: 2-Qism -->
+<article class="liquid-glass rounded-lg p-2.5 flex items-center gap-3 relative overflow-hidden group hover:bg-surface-container/60 transition-all liquid-glass-card">
+<div class="relative w-20 h-28 rounded-lg overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Cinematic still of Dune Part Two showing Paul Atreides standing on giant orange desert sand dunes against a dual-moon sky with a massive sandstorm in the distance, cyan stillsuit visor glow, cinematic science fiction masterpiece." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdiX2zazJxFH2GcHZTtOWAY4IzHhNIdPlA2kiEbgp--TRdd_Dw7lXOu-SN0dENQFLlmDwhnqd3U2AsOXKLDOUqcH4F_LJaArUJF7apsenjfUY1-KO2_JP81uvl_BIZ8SJ4WiDgPrXbSfHsVCDtbyfEc5JBFX6b-cHc-VrNVvLT0TaTe-TYSybfANCV_xFJDNbJMZYCEllQj8FGqw542VnKDwKiy8bVZSGJP1XVvHT4">
+<div class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[9px] font-label-sm font-extrabold text-primary flex items-center gap-0.5">
+<span>#2</span>
+</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0 pr-1">
+<div class="flex items-start justify-between gap-1">
+<h3 class="font-headline-sm text-headline-sm font-bold text-white truncate group-hover:text-primary transition-colors">Dune: 2-Qism</h3>
+<button aria-label="Sevimlilarga qo'shish" class="like-btn w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-on-surface-variant hover:text-tertiary transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 truncate">2024 • Fantastika, Sarguzasht</p>
+<div class="flex flex-wrap items-center gap-1.5 mt-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-[10px] font-label-sm text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>8.8</span>
+</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container/20 text-secondary-fixed text-[10px] font-label-sm font-semibold">IMAX 70mm</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary/10 text-tertiary text-[10px] font-label-sm font-semibold truncate max-w-[110px]">O'zbekcha Dublyaj</span>
+</div>
+</div>
+</article>
+<!-- Movie Card #3: Blade Runner 2049 -->
+<article class="liquid-glass rounded-lg p-2.5 flex items-center gap-3 relative overflow-hidden group hover:bg-surface-container/60 transition-all liquid-glass-card">
+<div class="relative w-20 h-28 rounded-lg overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Iconic cyberpunk scene from Blade Runner 2049 with futuristic flying spinner car parked in an orange dystopian haze next to massive hollow art deco statues, neon glow highlights, atmospheric cinematic mist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE4DeL1q9E9FHGmkOCpnTNiPhoMWPVaTrIrEQ6Dk_T1JyCHMCzfa7CPq5igOBrst1UVbfZd3JTQDh3r9PYfHPZAavjG4KCW37f_tgMGv43tMr6_fIg2U_QCuspU7MMxWAtSm03szTxH4quzc1zSI6wnbgjppSQwQ0oDceQ9Vxi4XxyABf7tDjQ7pVakR8GExer6fOCGPXYQouCXY2vwgMynsQbEkxKqqv74_dEcE8P">
+<div class="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[9px] font-label-sm font-extrabold text-primary flex items-center gap-0.5">
+<span>#3</span>
+</div>
+</div>
+<div class="flex flex-col flex-1 min-w-0 pr-1">
+<div class="flex items-start justify-between gap-1">
+<h3 class="font-headline-sm text-headline-sm font-bold text-white truncate group-hover:text-primary transition-colors">Blade Runner 2049</h3>
+<button aria-label="Sevimlilarga qo'shish" class="like-btn w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-on-surface-variant hover:text-tertiary transition-colors shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 truncate">2017 • Kiberpank, Drama</p>
+<div class="flex flex-wrap items-center gap-1.5 mt-2">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-[10px] font-label-sm text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>8.8</span>
+</span>
+<span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-label-sm font-semibold">Dolby Atmos</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant text-[10px] font-label-sm font-semibold">4K UHD</span>
+</div>
+</div>
+</article>
+</section>
+<!-- Inline client-side micro-interactions -->
+<script>
+    (function() {
+      // Toggle bookmarks
+      const bookmarkBtns = document.querySelectorAll('.like-btn');
+      bookmarkBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            const isFilled = icon.style.fontVariationSettings && icon.style.fontVariationSettings.includes("'FILL' 1");
+            if (isFilled) {
+              icon.style.fontVariationSettings = "'FILL' 0";
+              btn.classList.remove('text-tertiary');
+              btn.classList.add('text-on-surface-variant');
+            } else {
+              icon.style.fontVariationSettings = "'FILL' 1";
+              btn.classList.add('text-tertiary');
+              btn.classList.remove('text-on-surface-variant');
+            }
+          }
+        });
+      });
+
+      // Quick filter pill toggles
+      const filterPills = document.querySelectorAll('.overflow-x-auto button');
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          filterPills.forEach(p => {
+            p.classList.remove('liquid-glow-pill', 'text-on-primary-fixed');
+            p.classList.add('liquid-glass', 'text-on-surface-variant');
+          });
+          pill.classList.remove('liquid-glass', 'text-on-surface-variant');
+          pill.classList.add('liquid-glow-pill', 'text-on-primary-fixed');
+        });
+      });
+    })();
+  </script>
+</div></main>
+<!-- 7. Pastki Navigatsiya: Suzuvchi oynaviy Liquid Glass kapsulasi -->
+<nav class="fixed bottom-3 inset-x-3 z-50 max-w-md mx-auto">
+<div class="liquid-glass rounded-full px-2 py-1.5 border border-white/20 shadow-[0_16px_40px_rgba(0,0,0,0.75)] backdrop-blur-2xl liquid-glass-nav">
+<div class="grid grid-cols-5 items-center">
+<!-- Asosiy -->
+<a class="flex flex-col items-center justify-center py-1 rounded-full text-on-surface-variant hover:text-white transition-colors" data-path="asosiy" href="#">
+<span class="material-symbols-outlined text-[20px]">movie</span>
+<span class="text-[10px] font-medium mt-0.5">Asosiy</span>
+</a>
+<!-- Qidiruv -->
+<a class="flex flex-col items-center justify-center py-1 rounded-full relative text-primary font-bold transition-all" data-path="qidiruv" href="#"><span class="absolute inset-0 bg-primary/20 rounded-full blur-[2px]"></span><span class="material-symbols-outlined text-[20px] relative z-10" style="font-variation-settings: 'FILL' 1;">explore</span><span class="text-[10px] font-bold text-primary-fixed relative z-10 mt-0.5">Qidiruv</span></a>
+<!-- Treylerlar -->
+<a class="flex flex-col items-center justify-center py-1 rounded-full text-on-surface-variant hover:text-white transition-colors" data-path="treylerlar" href="#">
+<span class="material-symbols-outlined text-[20px]">smart_display</span>
+<span class="text-[10px] font-medium mt-0.5">Treylerlar</span>
+</a>
+<!-- Sevimlilar (Active Liquid Capsule Tab) -->
+<a class="flex flex-col items-center justify-center py-1 rounded-full text-on-surface-variant hover:text-white transition-colors" data-path="sevimlilar" href="#"><span class="material-symbols-outlined text-[20px]">bookmarks</span><span class="text-[10px] font-medium mt-0.5">Sevimlilar</span></a>
+<!-- Profil -->
+<a class="flex flex-col items-center justify-center py-1 rounded-full text-on-surface-variant hover:text-white transition-colors" data-path="profil" href="#">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span class="text-[10px] font-medium mt-0.5">Profil</span>
+</a>
+</div>
+</div>
+</nav>
+<!-- Interactive script for dynamic liquid selection -->
+<script>
+    (function() {
+      // Duration options interactive selection
+      const options = document.querySelectorAll('.time-option');
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          options.forEach(o => {
+            o.classList.remove('is-active', 'liquid-glass-active');
+            o.classList.add('liquid-glass');
+            const radio = o.querySelector('input');
+            if (radio) radio.checked = false;
+            const ind = o.querySelector('.radio-indicator');
+            if (ind) {
+              ind.className = 'radio-indicator w-5 h-5 rounded-full border border-white/30 flex items-center justify-center shrink-0 ml-2';
+              ind.innerHTML = '<span class="w-2 h-2 rounded-full bg-transparent"></span>';
+            }
+          });
+
+          opt.classList.add('is-active', 'liquid-glass-active');
+          opt.classList.remove('liquid-glass');
+          const myRadio = opt.querySelector('input');
+          if (myRadio) myRadio.checked = true;
+
+          const myInd = opt.querySelector('.radio-indicator');
+          if (myInd) {
+            myInd.className = 'radio-indicator relative z-10 w-5 h-5 rounded-full bg-primary text-on-primary-fixed flex items-center justify-center shrink-0 ml-2 shadow-[0_0_8px_rgba(76,215,246,0.6)]';
+            myInd.innerHTML = '<span class="material-symbols-outlined text-[14px] font-bold">check</span>';
+          }
+        });
+      });
+
+      // Companion chips interactive selection
+      const companionChips = document.querySelectorAll('.companion-chip');
+      companionChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          companionChips.forEach(c => {
+            c.classList.remove('is-active', 'liquid-glass-active');
+            c.classList.add('liquid-glass');
+            const txt = c.querySelector('span:last-child');
+            if (txt) {
+              txt.classList.remove('font-bold');
+              txt.classList.add('font-semibold');
+            }
+          });
+          chip.classList.add('is-active', 'liquid-glass-active');
+          chip.classList.remove('liquid-glass');
+          const myTxt = chip.querySelector('span:last-child');
+          if (myTxt) {
+            myTxt.classList.add('font-bold');
+            myTxt.classList.remove('font-semibold');
+          }
+        });
+      });
+
+      // Restart micro interaction
+      const restartBtn = document.getElementById('restart-btn');
+      if (restartBtn) {
+        restartBtn.addEventListener('click', () => {
+          restartBtn.classList.add('rotate-180');
+          setTimeout(() => {
+            restartBtn.classList.remove('rotate-180');
+          }, 350);
+        });
+      }
+    })();
+  </script>
+
+
+
+
+
+
+
+
+</body></html>

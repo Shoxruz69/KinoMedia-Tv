@@ -7,103 +7,98 @@ if (!fs.existsSync(assetsDir)) {
   fs.mkdirSync(assetsDir, { recursive: true });
 }
 
-// Full bleed 1024x1024 icon SVG
-const iconSvg = `
-<svg width="1024" height="1024" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+// Stitch Glass-Sphere Logo SVG geometry
+const stitchSphereInner = `
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6A1228" />
-      <stop offset="1" stop-color="#220611" />
+    <linearGradient id="topCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
     </linearGradient>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF0A8" />
-      <stop offset="0.5" stop-color="#FFC21A" />
-      <stop offset="1" stop-color="#FF8A00" />
+    <linearGradient id="botAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
     </linearGradient>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF3DC" />
-      <stop offset="0.5" stop-color="#F2D8A8" />
-      <stop offset="1" stop-color="#D9AB62" />
+    <linearGradient id="splitLight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.8" />
     </linearGradient>
-    <clipPath id="u"><polygon points="0,0 100,0 100,34 0,66" /></clipPath>
-    <clipPath id="l"><polygon points="0,66 100,34 100,100 0,100" /></clipPath>
+    <clipPath id="cutTop"><polygon points="-10,-10 110,-10 110,48 -10,54" /></clipPath>
+    <clipPath id="cutBot"><polygon points="-10,54 110,48 110,110 -10,110" /></clipPath>
   </defs>
-  <rect width="100" height="100" fill="url(#bg)" />
-  <g transform="translate(3.4,-3.2)"><g clip-path="url(#u)"><circle cx="50" cy="50" r="35" fill="url(#t)" /></g></g>
-  <g transform="translate(-3.4,3.2)"><g clip-path="url(#l)"><circle cx="50" cy="50" r="35" fill="url(#b)" /></g></g>
-</svg>
+  <circle cx="50" cy="51" r="44" fill="#000000" opacity="0.35" />
+  <g clip-path="url(#cutTop)">
+    <circle cx="50" cy="50" r="44" fill="url(#topCyan)" />
+    <g transform="rotate(-10 44 24)"><ellipse cx="44" cy="24" rx="22" ry="12" fill="#ffffff" opacity="0.45" /></g>
+  </g>
+  <g clip-path="url(#cutBot)">
+    <circle cx="50" cy="50" r="44" fill="url(#botAmber)" />
+    <ellipse cx="52" cy="74" rx="20" ry="8" fill="#ffffff" opacity="0.25" />
+  </g>
+  <line x1="6" y1="54" x2="94" y2="48" stroke="url(#splitLight)" stroke-width="2.6" stroke-linecap="round" />
+  <circle cx="50" cy="50" r="43.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6" />
 `;
 
-// Adaptive icon foreground (transparent background, padded)
-const adaptiveForegroundSvg = `
+// 1024x1024 Full Bleed App Icon SVG
+const iconSvg = `
 <svg width="1024" height="1024" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF0A8" />
-      <stop offset="0.5" stop-color="#FFC21A" />
-      <stop offset="1" stop-color="#FF8A00" />
-    </linearGradient>
-    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF3DC" />
-      <stop offset="0.5" stop-color="#F2D8A8" />
-      <stop offset="1" stop-color="#D9AB62" />
-    </linearGradient>
-    <clipPath id="u"><polygon points="0,0 100,0 100,34 0,66" /></clipPath>
-    <clipPath id="l"><polygon points="0,66 100,34 100,100 0,100" /></clipPath>
-  </defs>
-  <g transform="translate(50, 50) scale(0.72) translate(-50, -50)">
-    <g transform="translate(3.4,-3.2)"><g clip-path="url(#u)"><circle cx="50" cy="50" r="35" fill="url(#t)" /></g></g>
-    <g transform="translate(-3.4,3.2)"><g clip-path="url(#l)"><circle cx="50" cy="50" r="35" fill="url(#b)" /></g></g>
+  <rect width="100" height="100" fill="#0A0E1A" />
+  <!-- Ambient glows -->
+  <circle cx="30" cy="30" r="40" fill="#06B6D4" opacity="0.25" filter="blur(10px)" />
+  <circle cx="70" cy="70" r="40" fill="#FFB95F" opacity="0.20" filter="blur(10px)" />
+  <g transform="translate(10, 10) scale(0.8)">
+    ${stitchSphereInner}
   </g>
 </svg>
 `;
 
-// Adaptive monochrome icon (white on transparent)
+// Adaptive Icon Foreground (Transparent background, padded 72% scale)
+const adaptiveForegroundSvg = `
+<svg width="1024" height="1024" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(14, 14) scale(0.72)">
+    ${stitchSphereInner}
+  </g>
+</svg>
+`;
+
+// Adaptive Monochrome
 const adaptiveMonochromeSvg = `
 <svg width="1024" height="1024" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <clipPath id="u"><polygon points="0,0 100,0 100,34 0,66" /></clipPath>
-    <clipPath id="l"><polygon points="0,66 100,34 100,100 0,100" /></clipPath>
+    <clipPath id="cutTopMono"><polygon points="-10,-10 110,-10 110,48 -10,54" /></clipPath>
+    <clipPath id="cutBotMono"><polygon points="-10,54 110,48 110,110 -10,110" /></clipPath>
   </defs>
-  <g transform="translate(50, 50) scale(0.72) translate(-50, -50)">
-    <g transform="translate(3.4,-3.2)"><g clip-path="url(#u)"><circle cx="50" cy="50" r="35" fill="#FFFFFF" /></g></g>
-    <g transform="translate(-3.4,3.2)"><g clip-path="url(#l)"><circle cx="50" cy="50" r="35" fill="#FFFFFF" opacity="0.8" /></g></g>
+  <g transform="translate(14, 14) scale(0.72)">
+    <g clip-path="url(#cutTopMono)"><circle cx="50" cy="50" r="44" fill="#FFFFFF" /></g>
+    <g clip-path="url(#cutBotMono)"><circle cx="50" cy="50" r="44" fill="#FFFFFF" opacity="0.75" /></g>
+    <line x1="6" y1="54" x2="94" y2="48" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+    <circle cx="50" cy="50" r="43.5" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6" />
   </g>
 </svg>
 `;
 
-// Splash image (logo on #150509)
+// Splash Image (1242x2688) with centered Stitch Logo and Wordmark on #0A0E1A
 const splashSvg = `
 <svg width="1242" height="2688" viewBox="0 0 1242 2688" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1242" height="2688" fill="#150509" />
-  <g transform="translate(471, 1194) scale(3.0)">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#6A1228" />
-        <stop offset="1" stop-color="#220611" />
-      </linearGradient>
-      <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#FFF0A8" />
-        <stop offset="0.5" stop-color="#FFC21A" />
-        <stop offset="1" stop-color="#FF8A00" />
-      </linearGradient>
-      <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#FFF3DC" />
-        <stop offset="0.5" stop-color="#F2D8A8" />
-        <stop offset="1" stop-color="#D9AB62" />
-      </linearGradient>
-      <clipPath id="u"><polygon points="0,0 100,0 100,34 0,66" /></clipPath>
-      <clipPath id="l"><polygon points="0,66 100,34 100,100 0,100" /></clipPath>
-    </defs>
-    <rect width="100" height="100" rx="24" fill="url(#bg)" />
-    <g transform="translate(3.4,-3.2)"><g clip-path="url(#u)"><circle cx="50" cy="50" r="35" fill="url(#t)" /></g></g>
-    <g transform="translate(-3.4,3.2)"><g clip-path="url(#l)"><circle cx="50" cy="50" r="35" fill="url(#b)" /></g></g>
+  <rect width="1242" height="2688" fill="#0A0E1A" />
+  <!-- Ambient background glow orbs -->
+  <circle cx="300" cy="1100" r="450" fill="#06B6D4" opacity="0.16" />
+  <circle cx="950" cy="1500" r="450" fill="#FFB95F" opacity="0.14" />
+  <!-- Centered Stitch Glass Sphere -->
+  <g transform="translate(501, 1150) scale(2.4)">
+    ${stitchSphereInner}
   </g>
+  <!-- KADR CINEMA AI Wordmark -->
+  <text x="621" y="1460" font-family="sans-serif" font-size="52" font-weight="900" fill="#FFFFFF" letter-spacing="4" text-anchor="middle">KADR</text>
+  <circle cx="705" cy="1446" r="8" fill="#38BDF8" />
+  <text x="621" y="1505" font-family="sans-serif" font-size="24" font-weight="700" fill="#7DD3FC" letter-spacing="8" text-anchor="middle">CINEMA AI</text>
 </svg>
 `;
 
 async function generate() {
-  console.log('Generating Kadr app assets...');
+  console.log('Generating Kadr Liquid Glass store & splash assets...');
 
   // 1. icon.png (1024x1024)
   await sharp(Buffer.from(iconSvg))
@@ -140,11 +135,10 @@ async function generate() {
     .toFile(path.join(assetsDir, 'favicon.png'));
   console.log('Generated assets/favicon.png');
 
-  console.log('All store assets successfully created.');
+  console.log('All store & splash assets successfully generated from Stitch glass sphere geometry.');
 }
 
 generate().catch(err => {
   console.error('Error generating assets:', err);
   process.exit(1);
 });
-

@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { View } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Svg, {
   Defs,
   LinearGradient,
@@ -8,139 +8,176 @@ import Svg, {
   Polygon,
   G,
   Circle,
-  Rect,
+  Ellipse,
+  Line,
 } from 'react-native-svg';
 
 export interface KadrLogoProps {
   size?: number;
   withBackground?: boolean;
-  rx?: number;
-  variant?: 'classic' | 'aether';
 }
 
-export function AetherLogo({ size = 36 }: { size?: number }) {
+export function KadrLogo({ size = 40 }: KadrLogoProps) {
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9]/g, '');
-  const gradId = `c_cyan_amber_${idPrefix}`;
+
+  const topCyanId = `topCyan_${idPrefix}`;
+  const botAmberId = `botAmber_${idPrefix}`;
+  const splitLightId = `splitLight_${idPrefix}`;
+  const cutTopId = `cutTop_${idPrefix}`;
+  const cutBotId = `cutBot_${idPrefix}`;
 
   return (
     <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        padding: 1.5,
-        backgroundColor: '#06b6d4',
-        shadowColor: '#4cd7f6',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 8,
-        elevation: 6,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      style={[
+        styles.logoGlowWrap,
+        {
+          width: size,
+          height: size,
+          shadowRadius: size * 0.3,
+        },
+      ]}
     >
-      <View
-        style={{
-          width: '100%',
-          height: '100%',
-          borderRadius: size / 2,
-          backgroundColor: '#0f131f',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-          borderWidth: 1,
-          borderColor: 'rgba(76, 215, 246, 0.4)',
-        }}
+      <Svg
+        width={size}
+        height={size}
+        viewBox="0 0 100 100"
+        accessibilityRole="image"
+        accessibilityLabel="Kadr Stitch logotipi"
       >
-        <Svg width={size * 0.65} height={size * 0.65} viewBox="0 0 24 24" fill="none">
-          <Defs>
-            <LinearGradient id={gradId} x1="4" y1="4" x2="20" y2="20">
-              <Stop offset="0" stopColor="#4cd7f6" />
-              <Stop offset="1" stopColor="#ffb95f" />
-            </LinearGradient>
-          </Defs>
-          <Circle
-            cx="12"
-            cy="12"
-            r="8"
-            stroke={`url(#${gradId})`}
-            strokeDasharray="32, 18"
-            strokeWidth="2.5"
-          />
-          <Circle cx="12" cy="12" r="3.5" fill="#4cd7f6" />
-        </Svg>
+        <Defs>
+          <LinearGradient id={topCyanId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0%" stopColor="#7dd3fc" />
+            <Stop offset="50%" stopColor="#38bdf8" />
+            <Stop offset="100%" stopColor="#0284c7" />
+          </LinearGradient>
+          <LinearGradient id={botAmberId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0%" stopColor="#fde047" />
+            <Stop offset="45%" stopColor="#f59e0b" />
+            <Stop offset="100%" stopColor="#d97706" />
+          </LinearGradient>
+          <LinearGradient id={splitLightId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <Stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+            <Stop offset="50%" stopColor="#ffffff" stopOpacity="1" />
+            <Stop offset="100%" stopColor="#ffffff" stopOpacity="0.8" />
+          </LinearGradient>
+          <ClipPath id={cutTopId}>
+            <Polygon points="-10,-10 110,-10 110,48 -10,54" />
+          </ClipPath>
+          <ClipPath id={cutBotId}>
+            <Polygon points="-10,54 110,48 110,110 -10,110" />
+          </ClipPath>
+        </Defs>
+
+        {/* Soft shadow circle */}
+        <Circle cx="50" cy="51" r="44" fill="#000000" opacity={0.35} />
+
+        {/* Top Sky-Blue Half with Specular Ellipse */}
+        <G clipPath={`url(#${cutTopId})`}>
+          <Circle cx="50" cy="50" r="44" fill={`url(#${topCyanId})`} />
+          <G transform="rotate(-10, 44, 24)">
+            <Ellipse cx="44" cy="24" rx="22" ry="12" fill="#ffffff" opacity={0.45} />
+          </G>
+        </G>
+
+        {/* Bottom Amber Half with Specular Ellipse */}
+        <G clipPath={`url(#${cutBotId})`}>
+          <Circle cx="50" cy="50" r="44" fill={`url(#${botAmberId})`} />
+          <Ellipse cx="52" cy="74" rx="20" ry="8" fill="#ffffff" opacity={0.25} />
+        </G>
+
+        {/* Skewed Light Split Line */}
+        <Line
+          x1="6"
+          y1="54"
+          x2="94"
+          y2="48"
+          stroke={`url(#${splitLightId})`}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+
+        {/* Fine White Outer Glass Rim */}
+        <Circle
+          cx="50"
+          cy="50"
+          r="43.5"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="1.2"
+          opacity={0.6}
+        />
+      </Svg>
+    </View>
+  );
+}
+
+export function KadrBrand({ size = 40 }: { size?: number }) {
+  return (
+    <View style={styles.brandRow}>
+      <KadrLogo size={size} />
+      <View style={styles.brandTextCol}>
+        <View style={styles.wordmarkRow}>
+          <Text style={styles.wordmarkText}>KADR</Text>
+          <View style={styles.cyanGlowDot} />
+        </View>
+        <Text style={styles.subText}>CINEMA AI</Text>
       </View>
     </View>
   );
 }
 
-export function KadrLogo({
-  size = 64,
-  withBackground = true,
-  rx = 24,
-  variant = 'classic',
-}: KadrLogoProps) {
-  if (variant === 'aether') {
-    return <AetherLogo size={size} />;
-  }
-
-  const rawId = useId();
-  // Sanitize useId for SVG XML ID compatibility
-  const idPrefix = rawId.replace(/[^a-zA-Z0-9]/g, '');
-
-  const bgId = `bg_${idPrefix}`;
-  const tId = `t_${idPrefix}`;
-  const bId = `b_${idPrefix}`;
-  const uId = `u_${idPrefix}`;
-  const lId = `l_${idPrefix}`;
-
-  return (
-    <Svg
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      accessibilityRole="image"
-      accessibilityLabel="Kadr logotipi"
-    >
-      <Defs>
-        <LinearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#6A1228" />
-          <Stop offset="1" stopColor="#220611" />
-        </LinearGradient>
-        <LinearGradient id={tId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#FFF0A8" />
-          <Stop offset="0.5" stopColor="#FFC21A" />
-          <Stop offset="1" stopColor="#FF8A00" />
-        </LinearGradient>
-        <LinearGradient id={bId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#FFF3DC" />
-          <Stop offset="0.5" stopColor="#F2D8A8" />
-          <Stop offset="1" stopColor="#D9AB62" />
-        </LinearGradient>
-        <ClipPath id={uId}>
-          <Polygon points="0,0 100,0 100,34 0,66" />
-        </ClipPath>
-        <ClipPath id={lId}>
-          <Polygon points="0,66 100,34 100,100 0,100" />
-        </ClipPath>
-      </Defs>
-
-      {withBackground && (
-        <Rect width="100" height="100" rx={rx} fill={`url(#${bgId})`} />
-      )}
-      <G transform="translate(3.4,-3.2)">
-        <G clipPath={`url(#${uId})`}>
-          <Circle cx="50" cy="50" r="35" fill={`url(#${tId})`} />
-        </G>
-      </G>
-      <G transform="translate(-3.4,3.2)">
-        <G clipPath={`url(#${lId})`}>
-          <Circle cx="50" cy="50" r="35" fill={`url(#${bId})`} />
-        </G>
-      </G>
-    </Svg>
-  );
-}
-
+// Alias for backwards compatibility
+export const AetherLogo = KadrLogo;
 export default KadrLogo;
+
+const styles = StyleSheet.create({
+  logoGlowWrap: {
+    shadowColor: '#06b6d4',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    elevation: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  brandTextCol: {
+    justifyContent: 'center',
+  },
+  wordmarkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  wordmarkText: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#ffffff',
+    letterSpacing: 0.7,
+    lineHeight: 20,
+  },
+  cyanGlowDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#38bdf8',
+    shadowColor: '#38bdf8',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  subText: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1.44, // 0.16em of 9px
+    color: 'rgba(125, 211, 252, 0.85)',
+    textTransform: 'uppercase',
+    marginTop: 2,
+    lineHeight: 11,
+  },
+});

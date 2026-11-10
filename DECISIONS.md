@@ -29,3 +29,29 @@ This document tracks all design and implementation decisions made in accordance 
 - **Concurrency Lock**: API client queues concurrent requests during a 401 refresh so only a single refresh request is in-flight at any time.
 - **Kids PIN**: Salted SHA-256 hash stored and validated locally and on the server.
 
+## 6. iOS 26 Liquid Glass Visual Language & Rendering Architecture
+- **Aether Liquid Design System**: Complete transition from legacy burgundy/gold to Aether Liquid: Midnight Void substrate (`#0A0E1A`), primary Luminous Cyan (`#4CD7F6` / `#06B6D4`), Amber Flare (`#FFB95F`), and Electric Blue (`#0566D9`).
+- **Glass Surface Abstraction (`src/ui/GlassSurface.tsx`)**:
+  - Unified component implementing 3 render paths: Path A (native `expo-glass-effect` where supported), Path B (`expo-blur` `BlurView` with tint gradient, top specular highlight, and 1px gradient rim), and Path C (degraded/high-performance translucent mode for recycled list items).
+  - Multi-layer stack: (a) backdrop blur; (b) tint gradient; (c) 1px gradient rim (`rgba(255,255,255,0.40)` to `rgba(6,182,212,0.20)`); (d) top specular highlight ellipse and 1dp inner crest; (e) soft ambient shadow.
+- **Liquid Wallpaper (`src/ui/LiquidWallpaper.tsx`)**:
+  - Full-bleed backdrop with scaled cosmic/movie imagery, darkened with a vertical `#0A0E1A` gradient (40%/30%/60% alpha), and 3 large chromatic glowing orbs (cyan, amber, blue) animated with smooth 20-30s drift loops in Reanimated.
+- **Local Asset Autonomy**:
+  - All 10 design images from `liquid/code.html` downloaded into `assets/art/` and statically indexed in `assets/art/index.ts`. No runtime remote image dependency.
+- **Stitch Glass-Sphere Logo**:
+  - Exact SVG implementation in `src/components/KadrLogo.tsx` with top sky-blue gradient `#7DD3FC → #0284C7`, bottom amber `#FDE047 → #D97706`, white highlight ellipses, 2.6px split line, and 1.2px rim, paired with `KADR` (with 6px cyan glowing dot) and `CINEMA AI` uppercase subtitle.
+- **Floating 5-Tab Bar & Hero Carousel**:
+  - Floating pill container with sliding spring lens capsule behind active tab.
+  - Parallax push hero carousel with Reanimated progress mapping (`translateX = (1 - p) * W` for incoming, `-p * 0.3 * W` with scrim dimming for outgoing).
+  - Defensive tab navigation routing with safe optional chaining around `navigation.emit` and fallback to `useRouter().push()`, resolving `TypeError: Cannot read property 'emit' of undefined` during touch dispatch in Expo Go.
+
+## 7. Verification & Production Readiness (Section 10)
+- **TypeScript Typecheck**: Passed with 0 errors across all routes, components, and tests (`npm run typecheck`).
+- **ESLint**: Passed with 0 warnings and 0 errors (`npm run lint`).
+- **Unit & Math Tests**: All 7 suites passed (40/40 tests) including the newly added `heroCarouselMath.test.ts` testing parallax translations and crossfades.
+- **Server Integration Tests**: All 21 tests passed (`npm run test:server`).
+- **Client Bundle Export**: Successfully compiled and exported Web, iOS, and Android production bundles and 108 assets using `npx expo export`.
+- **Zero Raw Emojis**: 100% of UI components utilize `@expo/vector-icons` (`Ionicons`).
+
+
+
