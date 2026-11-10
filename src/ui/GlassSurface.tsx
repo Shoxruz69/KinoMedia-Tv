@@ -4,7 +4,6 @@ import {
   StyleSheet,
   ViewStyle,
   StyleProp,
-  Platform,
   AccessibilityInfo,
   Pressable,
 } from 'react-native';
@@ -186,7 +185,6 @@ export function GlassSurface({
             <BlurView
               intensity={isSheet ? 90 : 70}
               tint="dark"
-              experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
               style={StyleSheet.absoluteFill}
             />
           )}
