@@ -336,9 +336,9 @@ export default function PickScreen() {
                 <Text style={styles.resultTitle}>{activeMovie.title}</Text>
                 <View style={styles.metaRow}>
                   <Text style={styles.metaText}>{activeMovie.year}</Text>
-                  <Text style={styles.metaDot}>•</Text>
+                  <Text style={styles.metaDot}>{'\u2022'}</Text>
                   <Text style={styles.metaText}>{activeMovie.runtime} daqiqa</Text>
-                  <Text style={styles.metaDot}>•</Text>
+                  <Text style={styles.metaDot}>{'\u2022'}</Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Ionicons name="star" size={12} color={tokens.colors.gold} style={{ marginRight: 3 }} />
                     <Text style={styles.ratingText}>{activeMovie.rating}</Text>

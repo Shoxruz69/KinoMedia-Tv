@@ -397,7 +397,7 @@ export default function SearchScreen() {
                             </View>
 
                             <Text style={styles.cardMeta} numberOfLines={1}>
-                              {movie.year} • {movie.genres.join(', ')}
+                              {`${movie.year} \u2022 ${movie.genres.join(', ')}`}
                             </Text>
 
                             <View style={styles.cardTagsRow}>
@@ -747,9 +747,13 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   searchSection: {
+    width: '100%',
+    position: 'relative',
     marginBottom: spacing.md,
   },
   searchGlassPill: {
+    width: '100%',
+    position: 'relative',
     borderRadius: radii.full,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.18)',

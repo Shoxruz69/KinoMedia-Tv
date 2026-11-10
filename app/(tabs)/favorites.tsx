@@ -142,7 +142,7 @@ export default function FavoritesScreen() {
                       {movie.title}
                     </Text>
                     <Text style={styles.movieMeta} numberOfLines={1}>
-                      {movie.year} • {movie.genres.join(', ')}
+                      {`${movie.year} \u2022 ${movie.genres.join(', ')}`}
                     </Text>
                   </GlassSurface>
                 </Pressable>

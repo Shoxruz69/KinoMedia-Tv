@@ -259,7 +259,7 @@ export default function TrailersScreen() {
                     <Text style={styles.tagText}>{item.tag}</Text>
                   </View>
                   <Text style={styles.metaYearGenre}>
-                    {item.year} • {item.genre}
+                    {`${item.year} \u2022 ${item.genre}`}
                   </Text>
                 </View>
 

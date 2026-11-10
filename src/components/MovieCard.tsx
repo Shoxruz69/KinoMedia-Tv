@@ -122,7 +122,7 @@ export function MovieCard({
         </Text>
       ) : (
         <Text style={styles.meta} numberOfLines={1}>
-          {movie.year} • {movie.runtime} daq
+          {`${movie.year} \u2022 ${movie.runtime} daq`}
         </Text>
       )}
     </Pressable>

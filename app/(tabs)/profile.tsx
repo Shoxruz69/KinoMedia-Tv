@@ -246,9 +246,9 @@ export default function ProfileScreen() {
                   <Text style={styles.planPrice}>39,000 so'm</Text>
                 </View>
                 <Text style={styles.planFeatures}>
-                  • 4K Ultra HD & Dolby Atmos{'\n'}
-                  • 4 ta qurilmada bir vaqtda{'\n'}
-                  • Offline yuklab olish
+                  {`\u2022 4K Ultra HD & Dolby Atmos\n`}
+                  {`\u2022 4 ta qurilmada bir vaqtda\n`}
+                  {`\u2022 Offline yuklab olish`}
                 </Text>
               </GlassSurface>
 
@@ -264,8 +264,8 @@ export default function ProfileScreen() {
                   <Text style={styles.planPrice}>299,000 so'm</Text>
                 </View>
                 <Text style={styles.planFeatures}>
-                  • 4 oy bepul (35% chegirma){'\n'}
-                  • Barcha imkoniyatlar to'liq ochiq
+                  {`\u2022 4 oy bepul (35% chegirma)\n`}
+                  {`\u2022 Barcha imkoniyatlar to'liq ochiq`}
                 </Text>
               </GlassSurface>
 
@@ -322,6 +322,8 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   profileCard: {
+    width: '100%',
+    position: 'relative',
     marginBottom: spacing.lg,
   },
   profileCardInner: {
@@ -407,6 +409,8 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   menuCard: {
+    width: '100%',
+    position: 'relative',
     borderRadius: radii.card,
   },
   menuCardInner: {
@@ -453,6 +457,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   logoutGlass: {
+    width: '100%',
+    position: 'relative',
     borderRadius: radii.full,
   },
   logoutInner: {

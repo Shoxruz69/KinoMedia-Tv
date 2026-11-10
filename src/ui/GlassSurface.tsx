@@ -158,6 +158,12 @@ export function GlassSurface({
     ? styles.sheetShadow
     : styles.baseShadow;
 
+  const flattenedStyle = StyleSheet.flatten(style);
+  const hasExplicitHeight =
+    flattenedStyle?.height !== undefined ||
+    flattenedStyle?.flex === 1 ||
+    flattenedStyle?.flexGrow === 1;
+
   const content = (
     <View
       style={[
@@ -172,12 +178,17 @@ export function GlassSurface({
         colors={rimColors}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.rimGradient, { borderRadius: effectiveRadius }]}
+        style={[
+          styles.rimGradient,
+          { borderRadius: effectiveRadius },
+          hasExplicitHeight && styles.fillHeight,
+        ]}
       >
         <View
           style={[
             styles.innerGlassContainer,
             { borderRadius: Math.max(0, effectiveRadius - 1) },
+            hasExplicitHeight && styles.fillHeight,
           ]}
         >
           {/* Layer A: Backdrop Blur (Path B) */}
@@ -213,7 +224,15 @@ export function GlassSurface({
           )}
 
           {/* Layer F: Children Content */}
-          <View style={[styles.contentWrapper, contentStyle]}>{children}</View>
+          <View
+            style={[
+              styles.contentWrapper,
+              hasExplicitHeight && styles.fillHeight,
+              contentStyle,
+            ]}
+          >
+            {children}
+          </View>
         </View>
       </LinearGradient>
     </View>
@@ -250,7 +269,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     width: '100%',
+  },
+  fillHeight: {
     height: '100%',
+    flex: 1,
   },
   specularCrest: {
     position: 'absolute',

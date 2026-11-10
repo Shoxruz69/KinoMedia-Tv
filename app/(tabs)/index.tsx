@@ -581,6 +581,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   bannerCard: {
+    position: 'relative',
     marginHorizontal: spacing.md,
     marginTop: spacing.xs,
     marginBottom: spacing.md,

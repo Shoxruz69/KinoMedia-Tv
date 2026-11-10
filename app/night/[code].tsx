@@ -260,9 +260,9 @@ export default function MovieNightScreen() {
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: 4 }}>
                   <Text style={styles.winnerMeta}>{winnerProposal.movie.year}</Text>
-                  <Text style={styles.winnerMeta}>•</Text>
+                  <Text style={styles.winnerMeta}>{'\u2022'}</Text>
                   <Text style={styles.winnerMeta}>{winnerProposal.movie.runtime} min</Text>
-                  <Text style={styles.winnerMeta}>•</Text>
+                  <Text style={styles.winnerMeta}>{'\u2022'}</Text>
                   <Ionicons name="star" size={11} color={tokens.colors.gold} />
                   <Text style={styles.winnerMeta}>{winnerProposal.movie.rating}</Text>
                 </View>
@@ -335,12 +335,12 @@ export default function MovieNightScreen() {
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                   <Text style={styles.cardMeta}>{m?.year || 2024}</Text>
-                  <Text style={styles.cardMeta}>•</Text>
+                  <Text style={styles.cardMeta}>{'\u2022'}</Text>
                   <Ionicons name="star" size={11} color={tokens.colors.gold} />
                   <Text style={styles.cardMeta}>{m?.rating || 8.5}</Text>
                   {m?.genres?.length ? (
                     <>
-                      <Text style={styles.cardMeta}>•</Text>
+                      <Text style={styles.cardMeta}>{'\u2022'}</Text>
                       <Text style={styles.cardMeta}>{m.genres.join(', ')}</Text>
                     </>
                   ) : null}
@@ -433,7 +433,7 @@ export default function MovieNightScreen() {
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                         <Text style={styles.searchItemMeta}>{movie.year}</Text>
-                        <Text style={styles.searchItemMeta}>•</Text>
+                        <Text style={styles.searchItemMeta}>{'\u2022'}</Text>
                         <Ionicons name="star" size={11} color={tokens.colors.gold} />
                         <Text style={styles.searchItemMeta}>{movie.rating}</Text>
                       </View>
