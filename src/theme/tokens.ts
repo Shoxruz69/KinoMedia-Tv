@@ -20,6 +20,28 @@ export const colors = {
   danger: '#FF5A5F',
   overlay: 'rgba(0, 0, 0, 0.75)',
   translucentSurface: 'rgba(42, 15, 25, 0.85)',
+  // Aether Liquid Theme
+  cyan: '#4cd7f6',
+  cyanContainer: '#06b6d4',
+  cyanDark: '#003640',
+  cyanFixed: '#acedff',
+  amber: '#ffb95f',
+  amberContainer: '#e79400',
+  amberDark: '#472a00',
+  amberFixed: '#ffddb8',
+  midnightVoid: '#0a0e1a',
+  surfaceLiquid: '#0f131f',
+  surfaceLiquidLow: '#171b28',
+  surfaceLiquidCard: '#1b1f2c',
+  surfaceLiquidHigh: '#262a37',
+  surfaceLiquidHighest: '#313442',
+  textLiquid: '#dfe2f3',
+  textLiquidMuted: '#bcc9cd',
+  glassFill: 'rgba(255, 255, 255, 0.08)',
+  glassFillDeep: 'rgba(15, 25, 45, 0.35)',
+  glassBorder: 'rgba(255, 255, 255, 0.16)',
+  glassActiveBorder: 'rgba(76, 215, 246, 0.55)',
+  glassActiveFill: 'rgba(76, 215, 246, 0.18)',
 } as const;
 
 export const radii = {

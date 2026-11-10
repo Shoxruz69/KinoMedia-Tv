@@ -1,59 +1,104 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTranslation } from 'react-i18next';
-import { colors, typography } from '../../src/theme/tokens';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '../../src/theme/tokens';
 
 export default function TabLayout() {
-  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const bottomOffset = Math.max(insets.bottom, 12);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
-        tabBarActiveTintColor: colors.gold,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarShowLabel: true,
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            bottom: bottomOffset,
+            height: Platform.OS === 'ios' ? 62 : 64,
+          },
+        ],
+        tabBarActiveTintColor: colors.cyan,
+        tabBarInactiveTintColor: colors.textLiquidMuted,
         tabBarLabelStyle: styles.tabLabel,
+        tabBarItemStyle: styles.tabItem,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: t('tabs.home', 'Asosiy'),
+          title: 'Asosiy',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={22}
-              color={focused ? colors.gold : colors.textMuted}
-            />
+            <View style={focused ? styles.activeTabPill : styles.inactiveTabPill}>
+              <Ionicons
+                name={focused ? 'videocam' : 'videocam-outline'}
+                size={20}
+                color={focused ? colors.cyan : colors.textLiquidMuted}
+              />
+            </View>
           ),
         }}
       />
       <Tabs.Screen
         name="search"
         options={{
-          title: t('tabs.search', 'Qidiruv'),
+          title: 'Qidiruv',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'search' : 'search-outline'}
-              size={22}
-              color={focused ? colors.gold : colors.textMuted}
-            />
+            <View style={focused ? styles.activeTabPill : styles.inactiveTabPill}>
+              <Ionicons
+                name={focused ? 'compass' : 'compass-outline'}
+                size={20}
+                color={focused ? colors.cyan : colors.textLiquidMuted}
+              />
+            </View>
           ),
         }}
       />
       <Tabs.Screen
         name="trailers"
         options={{
-          title: 'Tafsilotlar',
+          title: 'Treylerlar',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'play-circle' : 'play-circle-outline'}
-              size={24}
-              color={focused ? colors.gold : colors.textMuted}
-            />
+            <View style={focused ? styles.activeTabPill : styles.inactiveTabPill}>
+              <Ionicons
+                name={focused ? 'play-circle' : 'play-circle-outline'}
+                size={21}
+                color={focused ? colors.cyan : colors.textLiquidMuted}
+              />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="favorites"
+        options={{
+          title: 'Sevimlilar',
+          tabBarIcon: ({ focused }) => (
+            <View style={focused ? styles.activeTabPill : styles.inactiveTabPill}>
+              <Ionicons
+                name={focused ? 'bookmarks' : 'bookmarks-outline'}
+                size={19}
+                color={focused ? colors.cyan : colors.textLiquidMuted}
+              />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profil',
+          tabBarIcon: ({ focused }) => (
+            <View style={focused ? styles.activeTabPill : styles.inactiveTabPill}>
+              <Ionicons
+                name={focused ? 'person' : 'person-outline'}
+                size={19}
+                color={focused ? colors.cyan : colors.textLiquidMuted}
+              />
+            </View>
           ),
         }}
       />
@@ -61,27 +106,7 @@ export default function TabLayout() {
         name="party"
         options={{
           href: null,
-          title: t('tabs.party', 'Birga'),
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'people' : 'people-outline'}
-              size={23}
-              color={focused ? colors.gold : colors.textMuted}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Ro'yxatim",
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'bookmarks' : 'bookmarks-outline'}
-              size={22}
-              color={focused ? colors.gold : colors.textMuted}
-            />
-          ),
+          title: 'Birga',
         }}
       />
     </Tabs>
@@ -90,15 +115,45 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: colors.surfaceDock,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    height: 62,
-    paddingBottom: 8,
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    backgroundColor: 'rgba(15, 23, 42, 0.92)',
+    borderRadius: 36,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    paddingBottom: 6,
     paddingTop: 6,
+    paddingHorizontal: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.65,
+    shadowRadius: 26,
+    elevation: 16,
+  },
+  tabItem: {
+    paddingVertical: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeTabPill: {
+    backgroundColor: 'rgba(76, 215, 246, 0.22)',
+    paddingHorizontal: 12,
+    paddingVertical: 2,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inactiveTabPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tabLabel: {
-    fontSize: typography.sizes.caption,
-    fontWeight: typography.fontWeights.semibold,
+    fontSize: 10,
+    fontWeight: '700',
+    marginTop: 2,
+    letterSpacing: 0.2,
   },
 });
