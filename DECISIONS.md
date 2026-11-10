@@ -53,5 +53,16 @@ This document tracks all design and implementation decisions made in accordance 
 - **Client Bundle Export**: Successfully compiled and exported Web, iOS, and Android production bundles and 108 assets using `npx expo export`.
 - **Zero Raw Emojis**: 100% of UI components utilize `@expo/vector-icons` (`Ionicons`).
 
+## 8. Treylerlar (Trailers / Reels Vertical Feed)
+- **Vertical Feed & Layout Architecture**: Implemented full-screen vertical short-video feed (TikTok/Reels style) using `FlatList` with `snapToInterval={containerHeight}`, `snapToAlignment="start"`, and `decelerationRate="fast"`. Container height is dynamically measured via `onLayout` to guarantee 0-pixel drift across device heights, notches, and status bars.
+- **Visual Composition (Blueprint & Reference Match)**:
+  - Full-bleed cinematic backdrop poster (`poster-gladiator2.jpg`, `poster-dune2.jpg`, `poster-bladerunner2049.jpg`, `genre-scifi.jpg`, `genre-thriller.jpg`) paired with a multi-stop vignette gradient (`rgba(10, 14, 26, 0.72)` to `#0a0e1a`).
+  - Top header: `KadrBrand` + `PREMYERA` glass chip on row 1, paired with `TREYLER` glass badge and circular glass mute/volume toggle (`volume-high` / `volume-mute`) on row 2.
+  - Right-side vertical social stack: 44dp circular Liquid Glass buttons for Like (`4.8K`), Comments (`324`), Native Share (`Ulashish`), Watchlist (`Saqlash`), and Details (`Tafsilot`).
+  - Bottom Floating Liquid Glass Info Card: `GlassSurface variant="card" radius={18}` featuring movie title, `4K UHD` / `IMAX 70mm` cyan chip, 2-line clamped synopsis, dubbing badge with cyan glowing animated pulse dot (`O'zbek tilida - Professional dublyaj`), and radiant gradient full-width CTA pill (`To'liq filmni ko'rish` with play icon, navigating to `/movie/[id]`).
+  - Interactive Comments Sheet: Modal bottom sheet with blur backdrop, realistic Uzbek user comments, and real-time comment authoring.
+  - Zero raw emojis: 100% `@expo/vector-icons` (`Ionicons`).
+
+
 
 
