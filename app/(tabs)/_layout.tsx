@@ -189,11 +189,18 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                   accessibilityState={{ selected: isFocused }}
                   accessibilityLabel={tab.label}
                 >
-                  <Ionicons
-                    name={isFocused ? tab.activeIcon : tab.inactiveIcon}
-                    size={20}
-                    color={isFocused ? colors.cyan : colors.onSurfaceVariant}
-                  />
+                  <View style={styles.tabIconWrap}>
+                    <Ionicons
+                      name={isFocused ? tab.activeIcon : tab.inactiveIcon}
+                      size={20}
+                      color={isFocused ? colors.cyan : colors.onSurfaceVariant}
+                    />
+                    {tab.name === 'trailers' && (
+                      <View style={styles.yangiBadge}>
+                        <Text style={styles.yangiBadgeText}>YANGI</Text>
+                      </View>
+                    )}
+                  </View>
                   <Text
                     style={[
                       styles.tabLabel,
@@ -296,6 +303,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
+  },
+  tabIconWrap: {
+    position: 'relative',
+    alignItems: 'center',
+  },
+  yangiBadge: {
+    position: 'absolute',
+    top: -6,
+    right: -13,
+    backgroundColor: colors.cyan,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 9999,
+    shadowColor: colors.cyan,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  yangiBadgeText: {
+    fontSize: 7.5,
+    fontWeight: '900',
+    color: '#0a0e1a',
+    letterSpacing: 0.4,
   },
   tabLabel: {
     fontSize: 10,

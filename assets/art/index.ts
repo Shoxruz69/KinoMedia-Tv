@@ -8,6 +8,7 @@ export const localArt = {
   'genre-history': require('./genre-history.jpg'),
   'genre-horror': require('./genre-horror.jpg'),
   'poster-gladiator2': require('./poster-gladiator2.jpg'),
+  'trailer-gladiator2': require('./trailer-gladiator2.jpg'),
   'poster-dune2': require('./poster-dune2.jpg'),
   'poster-bladerunner2049': require('./poster-bladerunner2049.jpg'),
 } as const;
