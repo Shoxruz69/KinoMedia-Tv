@@ -73,12 +73,17 @@ export function MovieCard({
     toggleWatchlist(movie.id);
   };
 
-  // Determine image source: remote URL or local art fallback
+  // Determine image source: remote 4K URL or local art fallback
   const getPosterSource = () => {
     if (!imageError && movie.posterBg && movie.posterBg.startsWith('http')) {
-      return { uri: movie.posterBg };
+      // Upgrade any TMDB w780 or Unsplash w=800 URLs to 4K UHD
+      const upgradedUrl = movie.posterBg
+        .replace('/w780/', '/w1280/')
+        .replace('/w500/', '/w1280/')
+        .replace('w=800', 'w=2160&q=95&auto=format&fit=crop');
+      return { uri: upgradedUrl };
     }
-    // Check known local art mappings
+    // High-resolution local art mappings
     if (movie.id === 'kadr-gladiator2' || movie.title?.toLowerCase().includes('gladiator')) {
       return localArt['poster-gladiator2'];
     }
@@ -87,6 +92,12 @@ export function MovieCard({
     }
     if (movie.id === 'kadr-dune2' || movie.title?.toLowerCase().includes('dune')) {
       return localArt['poster-dune2'];
+    }
+    if (movie.id === 'kadr-interstellar' || movie.title?.toLowerCase().includes('interstellar')) {
+      return localArt['wallpaper-interstellar'];
+    }
+    if (movie.id === 'kadr-oppenheimer' || movie.title?.toLowerCase().includes('oppenheimer')) {
+      return localArt['wallpaper-oppenheimer'];
     }
     if (movie.genres?.includes('action')) {
       return localArt['genre-action'];
@@ -121,7 +132,7 @@ export function MovieCard({
           .slice(0, 2)
           .map(g => g.charAt(0).toUpperCase() + g.slice(1))
           .join(', ')
-      : 'Kino';
+      : 'Drama, Action';
 
   return (
     <Pressable
@@ -142,24 +153,25 @@ export function MovieCard({
         style={styles.glassContainer}
         contentStyle={styles.cardContent}
       >
-        {/* Inner Poster Container */}
+        {/* 1. Poster Container: 100% full width of card, flush with top/left/right edges, stops just above title */}
         <View style={styles.posterContainer}>
           <Image
             source={getPosterSource()}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
+            priority="high"
             transition={200}
             onError={() => setImageError(true)}
           />
 
-          {/* Bottom Gradient Vignette */}
+          {/* Subtle bottom gradient at the very bottom edge of the poster */}
           <LinearGradient
-            colors={['transparent', 'rgba(0, 0, 0, 0.70)']}
-            locations={[0.4, 1]}
+            colors={['transparent', 'rgba(0, 0, 0, 0.20)', 'rgba(0, 0, 0, 0.75)']}
+            locations={[0.5, 0.75, 1]}
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Top Action Pills: Status Badge + Bookmark */}
+          {/* Top Badges (4K / PREMIUM + Bookmark) */}
           <View style={styles.topActionsRow}>
             <View style={styles.topBadgePill}>
               <Text style={styles.topBadgeText} numberOfLines={1}>
@@ -176,15 +188,15 @@ export function MovieCard({
             >
               <Ionicons
                 name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                size={13}
+                size={14}
                 color={isSaved ? colors.amber : '#ffffff'}
               />
             </Pressable>
           </View>
 
-          {/* Floating Bottom-Left Rating Pill */}
+          {/* Rating Badge (Bottom-left of the poster, just above the title area) */}
           <View style={styles.ratingPill}>
-            <Ionicons name="star" size={11} color={colors.amber} />
+            <Ionicons name="star" size={11} color="#FFB95F" />
             <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
           </View>
 
@@ -201,22 +213,26 @@ export function MovieCard({
           )}
         </View>
 
-        {/* Narrative Meta Below Poster */}
+        {/* 2. Bottom Text & Tags Container (Padding ONLY here, below the image!) */}
         <View style={styles.infoCol}>
           <Text style={styles.movieTitle} numberOfLines={1}>
             {movie.title}
           </Text>
 
-          <Text style={styles.metaSubtitle} numberOfLines={1}>
-            {`${movie.year} \u2022 ${genreString}`}
-          </Text>
+          <View style={styles.metaRow}>
+            <Text style={styles.metaYear}>{movie.year}</Text>
+            <Text style={styles.metaBullet}>•</Text>
+            <Text style={styles.metaGenres} numberOfLines={1}>
+              {genreString}
+            </Text>
+          </View>
 
-          {/* Two Bottom Pure Liquid Glass Tags */}
+          {/* Bottom Tags Row */}
           <View style={styles.bottomTagsRow}>
             <View style={styles.glassTagPill}>
               <Text style={styles.glassTagText}>O'zbekcha</Text>
             </View>
-            <View style={styles.glassTagPill}>
+            <View style={styles.glassTagPillSecondary}>
               <Text style={styles.glassTagTextSecondary}>{resolvedFormat}</Text>
             </View>
           </View>
@@ -237,25 +253,26 @@ const styles = StyleSheet.create({
   glassContainer: {
     width: '100%',
     borderRadius: radii.card,
+    overflow: 'hidden',
   },
   cardContent: {
-    padding: 10,
+    padding: 0,
     flexDirection: 'column',
-    gap: 10,
   },
   posterContainer: {
     width: '100%',
-    height: 236,
-    borderRadius: 14,
+    height: 240,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: 'rgba(15, 19, 31, 0.60)',
+    backgroundColor: '#050b16',
   },
   topActionsRow: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    right: 8,
+    top: 10,
+    left: 10,
+    right: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -265,9 +282,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.30)',
+    borderColor: 'rgba(255, 255, 255, 0.35)',
   },
   topBadgeText: {
     fontSize: 9,
@@ -280,25 +297,25 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.30)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   ratingPill: {
     position: 'absolute',
     bottom: 8,
-    left: 8,
+    left: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 10,
-    paddingHorizontal: 7,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    borderRadius: 9999,
+    paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     zIndex: 10,
   },
   ratingText: {
@@ -321,32 +338,56 @@ const styles = StyleSheet.create({
   },
   infoCol: {
     flexDirection: 'column',
-    gap: 2,
-    paddingHorizontal: 2,
+    gap: 3,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
   movieTitle: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '700',
     color: '#ffffff',
     letterSpacing: -0.2,
   },
-  metaSubtitle: {
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 1,
+  },
+  metaYear: {
     fontSize: 11,
     color: 'rgba(255, 255, 255, 0.70)',
-    marginTop: 1,
+  },
+  metaBullet: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.50)',
+  },
+  metaGenres: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.70)',
+    flex: 1,
   },
   bottomTagsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 4,
+    paddingTop: 4,
   },
   glassTagPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.20)',
     borderRadius: 9999,
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  glassTagPillSecondary: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 9999,
+    paddingHorizontal: 8,
     paddingVertical: 2,
   },
   glassTagText: {

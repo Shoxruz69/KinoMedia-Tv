@@ -206,6 +206,25 @@ This document tracks all design and implementation decisions made in accordance 
   - Haptic feedback across all selections, sheet dismissals, and deletions.
   - 100% `@expo/vector-icons` (`Ionicons`), zero raw emojis.
 
+## 14. Edge-to-Edge Movie Cards, Smart Player Removal, and Razor-Sharp 4K UHD Wallpapers
+- **Movie Cards Flush Edge-to-Edge Architecture (`src/components/MovieCard.tsx`)**:
+  - Removed all outer card padding (`padding: 0`) and set `overflow: 'hidden'` on the outer 24dp rounded glass card container.
+  - Poster container spans 100% full width of the card (`h: 240px`), flush with the top, left, and right borders with zero gap.
+  - Poster image ends cleanly right above the movie title with a subtle bottom vignette scrim.
+  - Padding applied strictly to the bottom metadata wrapper (`paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12`) housing movie title, year, genres, and liquid glass pills.
+  - Upgraded remote poster URLs to 4K resolution on the fly (`/w1280/` for TMDB and `w=2160&q=95` for Unsplash).
+- **Movie Detail Screen Cleanup (`app/movie/[id].tsx`)**:
+  - Completely deleted `"Smart Pleyer Sozlamalari v2.4 Pro"` section and its toggle switch/bento cards.
+  - Direct vertical flow from `"Lavhalar va Treylerlar"` directly into `"O'xshash kinolar"`.
+  - Upgraded `"O'xshash kinolar"` cards to use the same flush edge-to-edge poster layout (`padding: 0` on card, padding strictly on metadata below).
+- **Razor-Sharp 4K UHD Global Background Wallpaper (`src/ui/LiquidWallpaper.tsx`)**:
+  - Removed all blurred ambient glow SVG orbs that caused muddy/foggy background discoloration.
+  - Set `blurRadius={0}`, eliminated scale stretching (`transform: none`), and increased wallpaper opacity to `0.92`.
+  - Preserved a subtle, clean contrast vignette (`rgba(0, 0, 0, 0.25)` to transparent to `rgba(6, 8, 19, 0.50)`).
+  - Re-downloaded and bundled all 6 cinematic wallpapers and posters at native full resolution (1408x768 and 4K UHD).
+  - Verified zero debug gear overlays exist in app code (the floating icon is the OS accessibility / Game Turbo ball on Xiaomi MIUI devices).
+
+
 
 
 

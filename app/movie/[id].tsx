@@ -205,7 +205,6 @@ export default function MovieDetailScreen() {
   const [likesCount, setLikesCount] = useState(128);
   const [dislikesCount, setDislikesCount] = useState(13);
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
-  const [ecoMode, setEcoMode] = useState(true);
 
   // Fetch movie details
   const { data, isLoading, isError, refetch } = useQuery({
@@ -883,88 +882,7 @@ export default function MovieDetailScreen() {
             </ScrollView>
           </GlassSurface>
 
-          {/* 8. SMART PLEYER SOZLAMALARI */}
-          <GlassSurface
-            variant="card"
-            radius={radii.card}
-            style={styles.sectionGlassCard}
-            contentStyle={styles.sectionCardPadding}
-          >
-            <View style={styles.sectionCardHeader}>
-              <View style={styles.sectionCardHeaderLeft}>
-                <Ionicons name="options-outline" size={17} color={colors.cyan} />
-                <Text style={styles.sectionCardTitle}>Smart Pleyer Sozlamalari</Text>
-              </View>
-              <Text style={styles.sectionCardSubCount}>v2.4 Pro</Text>
-            </View>
-
-            {/* Kadr Eco Toggle Row */}
-            <View style={styles.smartRowItem}>
-              <View style={styles.smartRowLeft}>
-                <View style={styles.smartIconOrbCyan}>
-                  <Ionicons name="leaf-outline" size={16} color={colors.cyan} />
-                </View>
-                <View>
-                  <Text style={styles.smartRowTitle}>Kadr Eco Rejimi</Text>
-                  <Text style={styles.smartRowSub}>Trafikni 45% tejamkor sarflash</Text>
-                </View>
-              </View>
-
-              <Pressable
-                onPress={() => {
-                  try {
-                    Haptics.selectionAsync();
-                  } catch {}
-                  setEcoMode(!ecoMode);
-                }}
-                style={styles.ecoToggleTrack}
-              >
-                <View
-                  style={[
-                    styles.ecoTogglePill,
-                    ecoMode ? styles.ecoToggleOn : styles.ecoToggleOff,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.ecoToggleThumb,
-                      ecoMode ? styles.ecoThumbOn : styles.ecoThumbOff,
-                    ]}
-                  />
-                </View>
-              </Pressable>
-            </View>
-
-            {/* 2 Bento Columns: Oflayn kesh & Birga ko'rish */}
-            <View style={styles.smartBentoGrid}>
-              {/* Oflayn kesh */}
-              <View style={styles.smartBentoCol}>
-                <View style={styles.smartIconOrbCyan}>
-                  <Ionicons name="cloud-download-outline" size={16} color={colors.cyan} />
-                </View>
-                <View>
-                  <Text style={styles.smartBentoTitle}>Oflayn kesh</Text>
-                  <Text style={styles.smartBentoSubCyan}>68% tayyor</Text>
-                </View>
-              </View>
-
-              {/* Birga ko'rish */}
-              <Pressable
-                onPress={() => router.push('/party')}
-                style={styles.smartBentoCol}
-              >
-                <View style={styles.smartIconOrbAmber}>
-                  <Ionicons name="people-outline" size={16} color="#FFB95F" />
-                </View>
-                <View>
-                  <Text style={styles.smartBentoTitle}>Birga ko‘rish</Text>
-                  <Text style={styles.smartBentoSubAmber}>Xona ochish</Text>
-                </View>
-              </Pressable>
-            </View>
-          </GlassSurface>
-
-          {/* 9. O'XSHASH KINOLAR (SIMILAR MOVIES) */}
+          {/* 8. O'XSHASH KINOLAR (SIMILAR MOVIES - Flush Edge-to-Edge Cards) */}
           <View style={styles.similarSectionWrap}>
             <View style={styles.similarSectionHeader}>
               <View style={styles.castTitleWrap}>
@@ -1001,12 +919,23 @@ export default function MovieDetailScreen() {
                     style={styles.similarGlass}
                     contentStyle={styles.similarInner}
                   >
+                    {/* Edge-to-Edge Top/Sides Poster with zero padding */}
                     <View style={styles.similarPosterWrap}>
                       <Image
-                        source={{ uri: item.poster }}
+                        source={
+                          item.poster && item.poster.startsWith('http')
+                            ? { uri: item.poster.replace('/w780/', '/w1280/').replace('w=800', 'w=2160&q=95') }
+                            : localArt['poster-bladerunner2049']
+                        }
                         style={styles.similarPosterImage}
                         contentFit="cover"
+                        priority="high"
                         transition={200}
+                      />
+                      <LinearGradient
+                        colors={['transparent', 'rgba(0, 0, 0, 0.20)', 'rgba(0, 0, 0, 0.75)']}
+                        locations={[0.5, 0.75, 1]}
+                        style={StyleSheet.absoluteFill}
                       />
                       <View style={styles.similarRatingBadge}>
                         <Ionicons name="star" size={10} color="#FFB95F" />
@@ -1015,12 +944,16 @@ export default function MovieDetailScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Text style={styles.similarTitleText} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.similarSubText} numberOfLines={1}>
-                      {item.subtitle}
-                    </Text>
+
+                    {/* Metadata padded below poster */}
+                    <View style={styles.similarMetaWrap}>
+                      <Text style={styles.similarTitleText} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.similarSubText} numberOfLines={1}>
+                        {item.subtitle}
+                      </Text>
+                    </View>
                   </GlassSurface>
                 </Pressable>
               ))}
@@ -1757,122 +1690,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#ffffff',
   },
-  // 8. Smart Player Settings
-  smartRowItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-  },
-  smartRowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  smartIconOrbCyan: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  smartIconOrbAmber: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 185, 95, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 185, 95, 0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  smartRowTitle: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  smartRowSub: {
-    fontSize: 10.5,
-    color: 'rgba(255, 255, 255, 0.55)',
-    marginTop: 1,
-  },
-  ecoToggleTrack: {
-    padding: 2,
-  },
-  ecoTogglePill: {
-    width: 44,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 1,
-    justifyContent: 'center',
-    padding: 2,
-  },
-  ecoToggleOn: {
-    backgroundColor: 'rgba(76, 215, 246, 0.85)',
-    borderColor: '#4cd7f6',
-  },
-  ecoToggleOff: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  ecoToggleThumb: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#ffffff',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  ecoThumbOn: {
-    alignSelf: 'flex-end',
-  },
-  ecoThumbOff: {
-    alignSelf: 'flex-start',
-  },
-  smartBentoGrid: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  smartBentoCol: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-  },
-  smartBentoTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  smartBentoSubCyan: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#4cd7f6',
-    marginTop: 1,
-  },
-  smartBentoSubAmber: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#FFB95F',
-    marginTop: 1,
-  },
-  // 9. Similar Movies
+  // 8. Similar Movies (Flush Edge-to-Edge Cards)
   similarSectionWrap: {
     paddingHorizontal: 16,
     marginTop: 14,
@@ -1902,16 +1720,19 @@ const styles = StyleSheet.create({
   },
   similarGlass: {
     width: '100%',
+    borderRadius: radii.card,
+    overflow: 'hidden',
   },
   similarInner: {
-    padding: 6,
-    gap: 4,
+    padding: 0,
+    flexDirection: 'column',
   },
   similarPosterWrap: {
     position: 'relative',
     width: '100%',
     aspectRatio: 2 / 3,
-    borderRadius: 10,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
     overflow: 'hidden',
     backgroundColor: '#050b16',
   },
@@ -1932,11 +1753,18 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 4,
     paddingVertical: 1,
+    zIndex: 10,
   },
   similarRatingText: {
     fontSize: 9.5,
     fontWeight: '700',
     color: '#ffffff',
+  },
+  similarMetaWrap: {
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingBottom: 10,
+    gap: 2,
   },
   similarTitleText: {
     fontSize: 11.5,

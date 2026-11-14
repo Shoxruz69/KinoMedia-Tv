@@ -67,7 +67,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
     title: 'Interstellar',
     tag: 'Klassika',
     tagColor: 'cyan',
-    imageSource: localArt['genre-scifi'],
+    imageSource: localArt['wallpaper-interstellar'],
   },
   {
     id: 's5',
