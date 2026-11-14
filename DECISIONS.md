@@ -116,4 +116,38 @@ This document tracks all design and implementation decisions made in accordance 
   - `"Davom ettirish"`: Replaced cyan progress bar fill with luminous silver/white (`rgba(255, 255, 255, 0.85)`). Replaced play button icon with white.
   - Top Headers: Pure see-through glass (`rgba(255, 255, 255, 0.05)`, border `rgba(255, 255, 255, 0.20)`).
 
+## 11. Profil (Profile) Screen in 100% Colorless, See-Through Crystal Liquid Glass (Stitch Package 13)
+- **Zero Blue/Cyan Tints**: Eliminated `#4cd7f6`, `#06b6d4`, and dark navy fills from all glass cards, buttons, badges, and icon orbs. All surfaces use pure colorless low-alpha glass (`rgba(255, 255, 255, 0.08)` down to `0.02`), allowing the active cinema wallpaper to shine through naturally without distortion.
+- **Natural Container Heights**: All section wrappers are `width: '100%'` with natural wrapping content and clean vertical flow (`gap: 14`), completely avoiding the unconstrained full-screen dome bug.
+- **Top Glass Header**: Fixed translucent header with `KadrBrand` logo (`Kadr•` + `KINO BIR ZUMDA`) on the left, and two spherical pure crystal glass orbs on the right: a notification bell with an unread indicator dot, and a profile switcher.
+- **Hero Profile Card**:
+  - 68dp avatar with white specular gradient ring and a gold VIP sparkles badge at the bottom-right.
+  - Name `Sardor Aliyev` with verified badge, `@sardor_kadr • +998 90 ••••• 77`, and `Kinoman Darajasi IV` glass pill.
+  - Attached `Kadr PRO` glass sub-card: gold star orb, `Kadr PRO` with `FAOL` badge, expiration date, and `348 kun` pill.
+  - Full-width CTA button `PRO'ni boshqarish / Tarifni uzaytirish` in pure colorless crystal liquid glass (`rgba(255, 255, 255, 0.16)` to `0.05`, white border).
+- **Ilova Foni & Atmosfera**:
+  - Live indicator pill with pulsing dot showing active wallpaper title (e.g. `Interstellar`).
+  - Interactive banner with rounded preview thumbnail of the active wallpaper, `10 FON` badge, and `Tanlash` glass button with sparkle icon routing directly to `/(auth)/wallpaper`.
+- **Stats Triplet**:
+  - 3 equal glass cards side-by-side: `148 s` (Tomosha vaqti), `18 ta` (Sevimlilar), and `4.8 GB` (Oflayn xotira), with interactive navigation to Favorites and Downloads.
+- **Oflayn Yuklanmalar Card**:
+  - Active download count with `Boshqarish` button.
+  - Dual-tone progress bar with bright crystal Kadr filmlari segment and secondary storage segment, with detailed legend (`64 GB xotiradan 22.4 GB band`).
+- **Kino Tajribasi Group**:
+  - `Ko'rish tarixi va davom ettirish` (`Oxirgi tomosha: "Oppenheimer"`).
+  - `Video va audio sifati` (`Standart: 4K HDR • Dolby Atmos • 60 fps`) with quality selection modal.
+  - `Kadr Eco (Trafik tejash)` with custom animated 3D pure glass droplet toggle switch (`GlassSwitch`).
+  - `Til va subtitr sozlamalari` (`O'zbekcha PRO dublyaj • Subtitr: O'rta`).
+- **Oila va Xavfsizlik Group**:
+  - `Bolalar xavfsiz rejimi` with `PIN` glass badge and animated 3D glass toggle switch.
+  - `Ulangan qurilmalar` (`3 ta qurilma faol (Samsung TV, iPhone 15, iPad)`).
+- **Tizim va Xizmat Group**:
+  - `Ilova keshi va vaqtinchalik fayllar` with interactive `Tozalash` glass button that triggers haptic feedback, updates state to `Toza ✓`, and clears cache to `0 KB`.
+  - `24/7 Qo'llab-quvvatlash xizmati` with `ONLINE` badge and direct Telegram link to `@kadr_support_bot`.
+  - `Kadr ilova versiyasi` (`v4.2.0-liquid (Sapphire Glass Edition)`) with `Yangilangan` pill.
+- **Akkauntdan Xavfsiz Chiqish**:
+  - Glass card with soft red translucent accent (`rgba(239, 68, 68, 0.08)`, border `rgba(255, 180, 171, 0.35)`), logout confirmation alert, and token wipe.
+- **Zero Raw Emojis**: 100% `@expo/vector-icons` (`Ionicons`).
+
+
 
