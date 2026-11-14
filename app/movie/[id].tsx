@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KadrBrand } from '../../src/components/KadrLogo';
+
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { apiClient } from '../../src/api/client';
@@ -27,6 +27,7 @@ import { Skeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
 import { Episode, Movie } from '../../src/types';
 import { colors, radii, spacing } from '../../src/theme/tokens';
+import { localArt } from '../../assets/art';
 import { z } from 'zod';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -84,13 +85,80 @@ const DUNE_CAST: CastMember[] = [
   },
 ];
 
+const DUNE_EPISODES = [
+  {
+    number: 1,
+    title: '1-Qism (Boshlanish)',
+    runtime: '42:15',
+    sub: 'BEPUL • 1080p',
+    isCurrent: true,
+    isLocked: false,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuA4GCRMW80d-YY_Oya7TscW9z8snRKpurgjplGPzJaQ50G7j2ng1ZdxpE4T7j-JA7_8_u0ucUyOuP06hNniYBXpK1CjcwOxQMr1sdaGqVY1aBMLt0RSgBr6BjdmTonhdSOjwAWTnyzVunOduipJZrQrbsefIq1PSGZzKhCzjhUbm1rtI6nHDZSPrvzJVPy8DXrqbAzziYzrjDEAG3M9ak9P9Qy5e_VISwxmfxjQAIwH',
+  },
+  {
+    number: 2,
+    title: '2-Qism (Jang maydoni)',
+    runtime: '48:00',
+    sub: 'BEPUL • 1080p',
+    isCurrent: false,
+    isLocked: false,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDLeAHVVM-h1sbCXdKTKHzl0s1s2zYDL8sJ5NoJQaWKFy4elndXbNin5t85rVNMeUM0FZnML2A2Cvg4TFUlUbh8BHHiDvrwj4gA9aYLHmXlUpSR91OotJFVWe11NqyEgZQdJltvmYDm0KCGZx3yJ2RfQGgLU-xuB4_hwGLscB09t76UZ0JLxueEY8sg3_KM_DrHifLwcQEmYrZOYWF2V95yjeA1x83Rk0QpLoIb78jV',
+  },
+  {
+    number: 3,
+    title: '3-Qism (Qum qurtlari)',
+    runtime: '51:30',
+    sub: 'BEPUL • 1080p',
+    isCurrent: false,
+    isLocked: false,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuD6pV21rbQ8VhYMXRAxOP2y3Bd-s-5dNSFKxA2yvsaGsZs4nSS-l0aCUhX0npMkuXrML1EBR26Xo2-fhnEqJhvScNQRLKzGyOYWxuatMdIyjk0oqR2sNt5RK5RQ2KAvDQXgR5Ygtm7P40afQ2Z0KImb6IigiD3e3yzfzvuX4CCk_HnlJjlR_cCJYZYQpf9MpKPVCpyWs19O58KIG72B-Iz6Oiqi_IjIt5gDuTj6WmSp',
+  },
+  {
+    number: 4,
+    title: '4-Qism (Hukmdor)',
+    runtime: '55:10',
+    sub: 'Kadr Premium',
+    isCurrent: false,
+    isLocked: true,
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuA4GCRMW80d-YY_Oya7TscW9z8snRKpurgjplGPzJaQ50G7j2ng1ZdxpE4T7j-JA7_8_u0ucUyOuP06hNniYBXpK1CjcwOxQMr1sdaGqVY1aBMLt0RSgBr6BjdmTonhdSOjwAWTnyzVunOduipJZrQrbsefIq1PSGZzKhCzjhUbm1rtI6nHDZSPrvzJVPy8DXrqbAzziYzrjDEAG3M9ak9P9Qy5e_VISwxmfxjQAIwH',
+  },
+];
+
+const DUNE_TRAILERS = [
+  {
+    id: 't1',
+    badge: 'Rasmiy Treyler 4K',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuA4GCRMW80d-YY_Oya7TscW9z8snRKpurgjplGPzJaQ50G7j2ng1ZdxpE4T7j-JA7_8_u0ucUyOuP06hNniYBXpK1CjcwOxQMr1sdaGqVY1aBMLt0RSgBr6BjdmTonhdSOjwAWTnyzVunOduipJZrQrbsefIq1PSGZzKhCzjhUbm1rtI6nHDZSPrvzJVPy8DXrqbAzziYzrjDEAG3M9ak9P9Qy5e_VISwxmfxjQAIwH',
+    hasPlay: true,
+  },
+  {
+    id: 't2',
+    badge: 'Kadr 1',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDLeAHVVM-h1sbCXdKTKHzl0s1s2zYDL8sJ5NoJQaWKFy4elndXbNin5t85rVNMeUM0FZnML2A2Cvg4TFUlUbh8BHHiDvrwj4gA9aYLHmXlUpSR91OotJFVWe11NqyEgZQdJltvmYDm0KCGZx3yJ2RfQGgLU-xuB4_hwGLscB09t76UZ0JLxueEY8sg3_KM_DrHifLwcQEmYrZOYWF2V95yjeA1x83Rk0QpLoIb78jV',
+    hasPlay: false,
+  },
+  {
+    id: 't3',
+    badge: 'Kadr 2',
+    image:
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuD6pV21rbQ8VhYMXRAxOP2y3Bd-s-5dNSFKxA2yvsaGsZs4nSS-l0aCUhX0npMkuXrML1EBR26Xo2-fhnEqJhvScNQRLKzGyOYWxuatMdIyjk0oqR2sNt5RK5RQ2KAvDQXgR5Ygtm7P40afQ2Z0KImb6IigiD3e3yzfzvuX4CCk_HnlJjlR_cCJYZYQpf9MpKPVCpyWs19O58KIG72B-Iz6Oiqi_IjIt5gDuTj6WmSp',
+    hasPlay: false,
+  },
+];
+
 const CURATED_SIMILAR_MOVIES = [
   {
     id: 'kadr-blade-runner-2049',
-    title: "Pichoq tig'ida 2049",
+    title: "Blade Runner 2049",
     year: 2017,
-    subtitle: '2017 \u2022 Fantastika',
-    rating: 8.0,
+    subtitle: '2017 • Fantastika',
+    rating: 8.8,
     poster:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuAf3W5cWf6j9Xvq2wtcbHO6s2FS-f2IoOPj1mfRNgJVatwTgcPUmuFViM7eq5U7WZfDPYse61xnu511JXecuEoukba2vhI_2B3BSyxbza8gZjb34xdr2MsD0BDNyJYaWw_adTv3XX2YKWfKO_Vh-mT6-ASoegJ8OSrnFjhoDhi7uUVf6Nhw42tYfbiMBtfN0S2LszFsASL9z2Fz_dvGXaeonYE5Kn3p1wZoqQkMs9Cn',
   },
@@ -98,19 +166,19 @@ const CURATED_SIMILAR_MOVIES = [
     id: 'kadr-interstellar',
     title: 'Interstellar',
     year: 2014,
-    subtitle: '2014 \u2022 Kosmos',
-    rating: 8.7,
+    subtitle: '2014 • Kosmos',
+    rating: 8.9,
     poster:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCJU6FclM6tKAE1VSVM1h48Mh5s13LpSKmLxYzCk9FmRbI54O0UNmbYVAfekndLdTAe__toXzyTP3ZQCYYjfmRtrwvDnwD7aJZccFIy6Ehwsfe_IDR2Cnre7p07K8J2A-Z5HYn9vnGK2paQC_fJ0Eu1VktHFoqTWHdSGoYIaiBTz15dsKeeRL0VlTpDqqbQxNbLSLw9U80H1y9Il3ds02wO8e08no0MH1jZ0u6wtjQu',
   },
   {
-    id: 'kadr-star-wars',
-    title: 'Yulduzlar jangi',
-    year: 1980,
-    subtitle: '1980 \u2022 Saga',
-    rating: 8.4,
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    year: 2024,
+    subtitle: '2024 • Jangari',
+    rating: 8.6,
     poster:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAS1uWQOh0-nwknKfAeJOtToK6ukpqqPtz3e66WYo9YWL55ISZBT3c7-BR7Ma8XbzVCPj7i6pxzNvtNyuEnnVCc1_IsuVKUndfdSmTnStEkmZ1GLnpbIlGVFAzb4RFR-uQHQulZmsoihOoJzJZ7XKZactXe1ux536F-pfo93HIaTaBakl2kWREA2jx_QeOhr06JWV1Wnyp4ynVfzFrjmKzuEEOVRqUDvHnfpoRXTnkI',
+      'https://lh3.googleusercontent.com/aida-public/AB6AXuDLeAHVVM-h1sbCXdKTKHzl0s1s2zYDL8sJ5NoJQaWKFy4elndXbNin5t85rVNMeUM0FZnML2A2Cvg4TFUlUbh8BHHiDvrwj4gA9aYLHmXlUpSR91OotJFVWe11NqyEgZQdJltvmYDm0KCGZx3yJ2RfQGgLU-xuB4_hwGLscB09t76UZ0JLxueEY8sg3_KM_DrHifLwcQEmYrZOYWF2V95yjeA1x83Rk0QpLoIb78jV',
   },
 ];
 
@@ -127,15 +195,17 @@ export default function MovieDetailScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
   const movieId = params.id || 'kadr-dune2';
 
-  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
-  const watchlist = useAppStore(s => s.watchlist);
+  const toggleFavorite = useAppStore(s => s.toggleFavorite);
+  const favorites = useAppStore(s => s.favorites);
   const addDownload = useAppStore(s => s.addDownload);
   const downloads = useAppStore(s => s.downloads);
   const user = useAppStore(s => s.user);
-  const activeProfile = useAppStore(s => s.activeProfile);
 
-  const [activeTab, setActiveTab] = useState<'syujet' | 'aktyorlar' | 'oxshash'>('syujet');
-  const [selectedSeason, setSelectedSeason] = useState(1);
+  // Interactive local states
+  const [likesCount, setLikesCount] = useState(128);
+  const [dislikesCount, setDislikesCount] = useState(13);
+  const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
+  const [ecoMode, setEcoMode] = useState(true);
 
   // Fetch movie details
   const { data, isLoading, isError, refetch } = useQuery({
@@ -143,14 +213,14 @@ export default function MovieDetailScreen() {
     queryFn: async () => apiClient(`/movies/${movieId}`, MovieDetailResponseSchema),
   });
 
-  // Fetch similar recommendations
+  // Fetch recommendations
   const { data: recData } = useQuery({
     queryKey: ['recommendations', movieId],
     queryFn: async () => apiClient(`/recommendations/${movieId}`, RecommendationsResponseSchema),
   });
 
   const movie: Movie | undefined = data?.movie;
-  const isInWatchlist = movie ? watchlist.includes(movie.id) : false;
+  const isFavorite = movie ? favorites.includes(movie.id) : false;
   const isDownloaded = movie
     ? downloads.some(d => d.movieId === movie.id && d.status === 'completed')
     : false;
@@ -175,9 +245,7 @@ export default function MovieDetailScreen() {
 
     try {
       Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    } catch {}
 
     router.push({
       pathname: '/watch/[id]',
@@ -188,14 +256,38 @@ export default function MovieDetailScreen() {
     });
   };
 
-  const handleToggleWatchlist = () => {
+  const handleToggleFav = () => {
     if (!movie) return;
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {
-      // fallback
+    } catch {}
+    toggleFavorite(movie.id);
+  };
+
+  const handleVote = (type: 'up' | 'down') => {
+    try {
+      Haptics.selectionAsync();
+    } catch {}
+
+    if (type === 'up') {
+      if (userVote === 'up') {
+        setUserVote(null);
+        setLikesCount(c => c - 1);
+      } else {
+        if (userVote === 'down') setDislikesCount(c => c - 1);
+        setUserVote('up');
+        setLikesCount(c => c + 1);
+      }
+    } else {
+      if (userVote === 'down') {
+        setUserVote(null);
+        setDislikesCount(c => c - 1);
+      } else {
+        if (userVote === 'up') setLikesCount(c => c - 1);
+        setUserVote('down');
+        setDislikesCount(c => c + 1);
+      }
     }
-    toggleWatchlist(movie.id);
   };
 
   const handleDownload = () => {
@@ -215,9 +307,7 @@ export default function MovieDetailScreen() {
 
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {
-      // fallback
-    }
+    } catch {}
 
     addDownload({
       id: `dl-${movie.id}`,
@@ -245,16 +335,14 @@ export default function MovieDetailScreen() {
       await Share.share({
         message: `Kadr ilovasida "${movie.title}" filmini 4K sifatda tomosha qiling! https://kadr.uz/movie/${movie.id}`,
       });
-    } catch {
-      // fallback
-    }
+    } catch {}
   };
 
   if (isLoading) {
     return (
       <LiquidWallpaper>
         <View style={[styles.container, { paddingTop: insets.top }]}>
-          <Skeleton width="100%" height={260} />
+          <Skeleton width="100%" height={380} />
           <View style={{ padding: spacing.md, gap: 12 }}>
             <Skeleton width="70%" height={28} />
             <Skeleton width="40%" height={16} />
@@ -275,16 +363,16 @@ export default function MovieDetailScreen() {
     );
   }
 
-  const currentSeason = movie.seasons?.find(s => s.seasonNumber === selectedSeason);
   const featuredActor: CastMember = DUNE_CAST[0]!;
-  const otherActors = DUNE_CAST.slice(1);
+  const supportingActors: CastMember[] = DUNE_CAST.slice(1, 5);
+
   const similarList =
     recData?.recommendations && recData.recommendations.length > 0
       ? recData.recommendations.slice(0, 3).map(r => ({
           id: r.id,
           title: r.title,
           year: r.year,
-          subtitle: `${r.year} \u2022 ${r.genres[0] || 'Kino'}`,
+          subtitle: `${r.year} • ${r.genres[0] || 'Kino'}`,
           rating: r.rating,
           poster: r.posterBg,
         }))
@@ -293,520 +381,605 @@ export default function MovieDetailScreen() {
   return (
     <LiquidWallpaper>
       <View style={styles.container}>
-        {/* Sticky Header Bar: Fixed Top Glass Bar */}
-        <View style={[styles.header, { paddingTop: insets.top + spacing.xs }]}>
-          <View style={styles.headerLeft}>
-            <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-              accessible={true}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.back', 'Orqaga')}
-              style={styles.backBtn}
-            >
-              <Ionicons name="arrow-back" size={22} color={colors.onSurface} />
-            </Pressable>
-            <KadrBrand size={32} />
-          </View>
-
-          <View style={styles.headerRight}>
-            <View style={styles.headerBadgePill}>
-              <Text style={styles.headerBadgeText}>TAFSILOTLAR</Text>
-            </View>
-            <Pressable
-              onPress={() => router.push('/(auth)/profiles')}
-              accessible={true}
-              accessibilityRole="button"
-              accessibilityLabel="Profil"
-              style={styles.avatarBtn}
-            >
-              <Ionicons
-                name={activeProfile?.isKids ? 'happy' : 'person'}
-                size={16}
-                color={colors.cyan}
-              />
-            </Pressable>
-          </View>
-        </View>
-
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: insets.bottom + 80 },
+            { paddingBottom: insets.bottom + 90 },
           ]}
         >
-          {/* Hero Video Preview Player Frame with Curved Liquid Glass Surface */}
-          <View style={styles.heroContainer}>
+          {/* 1. HERO VIDEO VIEWPORT AREA */}
+          <View style={styles.heroViewport}>
             <Image
-              source={{ uri: movie.backdropBg || movie.posterBg }}
+              source={
+                movie.backdropBg
+                  ? { uri: movie.backdropBg }
+                  : localArt['trailer-gladiator2'] || localArt['poster-dune2']
+              }
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               transition={300}
             />
 
-            {/* Vignette & Ambient Gradient */}
+            {/* Cinematic Gradient Vignettes */}
             <LinearGradient
               colors={[
-                'rgba(10, 14, 26, 0.25)',
-                'rgba(10, 14, 26, 0.40)',
-                '#0A0E1A',
+                'rgba(0, 0, 0, 0.70)',
+                'transparent',
+                'rgba(5, 11, 22, 0.75)',
+                '#050b16',
               ]}
+              locations={[0, 0.35, 0.75, 1]}
               style={StyleSheet.absoluteFill}
             />
 
-            {/* Top Floating Playback Metadata Tags */}
-            <View style={styles.heroTopRow}>
-              <GlassSurface variant="pill" blur={true} style={styles.previewTagPill}>
-                <View style={styles.pulseDot} />
-                <Text style={styles.previewTagText}>TREYLER PREVIEW</Text>
-              </GlassSurface>
+            {/* Top Navigation Row */}
+            <View style={[styles.heroNavRow, { paddingTop: insets.top + 8 }]}>
+              {/* Back Button */}
+              <Pressable
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+                accessibilityRole="button"
+                accessibilityLabel="Orqaga"
+                style={styles.circleGlassBtn}
+              >
+                <Ionicons name="arrow-back" size={22} color="#ffffff" />
+              </Pressable>
 
-              <GlassSurface variant="pill" blur={true} style={styles.durationPill}>
-                <Ionicons name="time-outline" size={12} color={colors.onSurfaceVariant} />
-                <Text style={styles.durationPillText}>
-                  {formatRuntimeFull(movie.runtime)}
-                </Text>
-              </GlassSurface>
+              {/* Favorite Button */}
+              <Pressable
+                onPress={handleToggleFav}
+                accessibilityRole="button"
+                accessibilityLabel="Sevimlilar"
+                style={styles.circleGlassBtn}
+              >
+                <Ionicons
+                  name={isFavorite ? 'heart' : 'heart-outline'}
+                  size={20}
+                  color={isFavorite ? '#FF7597' : '#ffffff'}
+                />
+              </Pressable>
             </View>
 
             {/* Center Radiant Glass Play Trigger */}
             <Pressable
               onPress={() => handleWatch()}
-              accessible={true}
               accessibilityRole="button"
-              accessibilityLabel="Treylerni tomosha qilish"
-              style={styles.centerPlayBtn}
+              accessibilityLabel="Ijro etish"
+              style={styles.centerPlayBtnWrap}
             >
-              <LinearGradient
-                colors={['#4CD7F6', '#06B6D4', '#FFB95F']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.centerPlayGradient}
-              >
-                <Ionicons
-                  name="play"
-                  size={30}
-                  color="#003640"
-                  style={{ marginLeft: 3 }}
-                />
-              </LinearGradient>
-            </Pressable>
-
-            {/* Bottom Resolution Micro-Badge */}
-            <View style={styles.heroBottomRow}>
-              <GlassSurface variant="pill" blur={true} style={styles.resolutionBadge}>
-                <Text style={styles.resolutionText}>4K ULTRA HD</Text>
-              </GlassSurface>
-            </View>
-          </View>
-
-          {/* Title & Core Film Metadata Header */}
-          <View style={styles.metaSection}>
-            <View style={styles.premiereTagRow}>
-              <Ionicons name="flame" size={15} color={colors.amber} />
-              <Text style={styles.premiereTagText}>
-                PREMERA {movie.year}
-              </Text>
-            </View>
-
-            <Text style={styles.titleText}>{movie.title}</Text>
-
-            {/* Formats & Specifications Pills */}
-            <View style={styles.specsRow}>
-              <GlassSurface variant="pill" blur={false} style={styles.specPill}>
-                <Text style={styles.specPillTextLight}>{movie.ageRating}</Text>
-              </GlassSurface>
-              <GlassSurface variant="pill" blur={false} style={styles.specPill}>
-                <Text style={styles.specPillTextCyan}>4K HDR</Text>
-              </GlassSurface>
-              <GlassSurface variant="pill" blur={false} style={styles.specPill}>
-                <Text style={styles.specPillTextAmber}>Dolby Atmos</Text>
-              </GlassSurface>
-              <GlassSurface variant="pill" blur={false} style={styles.specPillDublyaj}>
-                <Ionicons
-                  name="language"
-                  size={12}
-                  color={colors.cyan}
-                  style={{ marginRight: 4 }}
-                />
-                <Text style={styles.specPillTextDublyaj}>O'zbekcha dublyaj</Text>
-              </GlassSurface>
-              <Text style={styles.genreDotText}>
-                {`\u2022 ${movie.genres.map(g => (g === 'action' ? 'Jangari' : g === 'drama' ? 'Fantastika, Drama' : g)).join(', ')}`}
-              </Text>
-            </View>
-
-            {/* Dual Ratings Bento Split */}
-            <View style={styles.ratingsRow}>
-              {/* IMDb Card */}
-              <GlassSurface
-                variant="card"
-                radius={radii.card}
-                blur={false}
-                style={styles.ratingCard}
-                contentStyle={styles.ratingCardInner}
-              >
-                <View style={styles.ratingIconBox}>
-                  <Text style={styles.imdbBoxText}>IMDb</Text>
-                </View>
-                <View>
-                  <View style={styles.ratingValueRow}>
-                    <Text style={styles.ratingValueText}>
-                      {movie.rating ? (movie.rating >= 8.6 ? '8.6' : movie.rating.toFixed(1)) : '8.6'}
-                    </Text>
-                    <Ionicons
-                      name="star"
-                      size={13}
-                      color={colors.amber}
-                      style={{ marginLeft: 3 }}
-                    />
-                  </View>
-                  <Text style={styles.ratingSubText}>184k sharhlar</Text>
-                </View>
-              </GlassSurface>
-
-              {/* Kadr Exclusive Card */}
-              <GlassSurface
-                variant="card"
-                radius={radii.card}
-                blur={false}
-                style={styles.ratingCard}
-                contentStyle={styles.ratingCardInner}
-              >
-                <View style={styles.kadrIconBox}>
-                  <Ionicons name="sparkles" size={16} color={colors.cyan} />
-                </View>
-                <View>
-                  <View style={styles.ratingValueRow}>
-                    <Text style={[styles.ratingValueText, { color: colors.cyan }]}>
-                      9.2
-                    </Text>
-                    <Text style={styles.ratingMaxText}>/ 10</Text>
-                  </View>
-                  <Text style={styles.ratingSubText}>Kadr reytingi</Text>
-                </View>
-              </GlassSurface>
-            </View>
-          </View>
-
-          {/* Primary Call to Action & Action Matrix */}
-          <View style={styles.actionsSection}>
-            {/* Big Radiant Gradient Button */}
-            <Pressable
-              onPress={() => handleWatch()}
-              accessible={true}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.watch', 'Tomosha qilish')}
-              style={styles.primaryWatchBtn}
-            >
-              <LinearGradient
-                colors={['#4CD7F6', '#06B6D4', '#FFB95F']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.primaryWatchGradient}
-              >
-                <Ionicons
-                  name="play-circle"
-                  size={24}
-                  color="#003640"
-                  style={{ marginRight: 8 }}
-                />
-                <Text style={styles.primaryWatchText}>Tomosha qilish</Text>
-              </LinearGradient>
-            </Pressable>
-
-            {/* Secondary 4 Circular Actions Grid with Glass Surfaces */}
-            <View style={styles.secondaryActionsRow}>
-              {/* Trailer */}
-              <Pressable
-                onPress={() => handleWatch()}
-                style={styles.secondaryActionBtn}
-              >
-                <GlassSurface variant="pill" blur={false} style={styles.actionCircle}>
-                  <Ionicons name="play-outline" size={20} color={colors.onSurface} />
-                </GlassSurface>
-                <Text style={styles.actionLabel}>Treyler</Text>
-              </Pressable>
-
-              {/* Bookmark / Saqlash */}
-              <Pressable
-                onPress={handleToggleWatchlist}
-                style={styles.secondaryActionBtn}
-              >
-                <GlassSurface
-                  variant={isInWatchlist ? 'active' : 'pill'}
-                  blur={false}
-                  style={styles.actionCircle}
+              <View style={styles.centerPlayGlassRing}>
+                <LinearGradient
+                  colors={['#4cd7f6', '#06b6d4']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.centerPlayGradientCircle}
                 >
                   <Ionicons
-                    name={isInWatchlist ? 'bookmark' : 'bookmark-outline'}
-                    size={20}
-                    color={isInWatchlist ? colors.amber : colors.onSurface}
+                    name="play"
+                    size={28}
+                    color="#050811"
+                    style={{ marginLeft: 3 }}
                   />
-                </GlassSurface>
-                <Text
-                  style={[
-                    styles.actionLabel,
-                    isInWatchlist && { color: colors.amber, fontWeight: '700' },
-                  ]}
-                >
-                  {isInWatchlist ? 'Saqlandi' : 'Saqlash'}
-                </Text>
-              </Pressable>
+                </LinearGradient>
+              </View>
+            </Pressable>
 
-              {/* Download / Yuklash */}
-              <Pressable
-                onPress={handleDownload}
-                style={styles.secondaryActionBtn}
-              >
-                <GlassSurface
-                  variant={isDownloaded ? 'active' : 'pill'}
-                  blur={false}
-                  style={styles.actionCircle}
-                >
-                  <Ionicons
-                    name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
-                    size={20}
-                    color={isDownloaded ? colors.cyan : colors.onSurface}
-                  />
-                </GlassSurface>
-                <Text
-                  style={[
-                    styles.actionLabel,
-                    isDownloaded && { color: colors.cyan, fontWeight: '700' },
-                  ]}
-                >
-                  {isDownloaded ? 'Yuklangan' : 'Yuklash'}
-                </Text>
-              </Pressable>
+            {/* Bottom Overlapping Poster & Narrative Metadata */}
+            <View style={styles.heroBottomMetaRow}>
+              {/* Poster Thumbnail (2:3 aspect) */}
+              <View style={styles.posterCardWrap}>
+                <Image
+                  source={
+                    movie.posterBg
+                      ? { uri: movie.posterBg }
+                      : localArt['poster-dune2'] || localArt['wallpaper-dune']
+                  }
+                  style={styles.posterCardImage}
+                  contentFit="cover"
+                  transition={250}
+                />
+                <View style={styles.badge4k}>
+                  <Text style={styles.badge4kText}>4K</Text>
+                </View>
+                <View style={styles.badge1080p}>
+                  <Text style={styles.badge1080pText}>1080p</Text>
+                </View>
+              </View>
 
-              {/* Share / Ulashish */}
-              <Pressable
-                onPress={handleShare}
-                style={styles.secondaryActionBtn}
-              >
-                <GlassSurface variant="pill" blur={false} style={styles.actionCircle}>
-                  <Ionicons name="share-social-outline" size={20} color={colors.onSurface} />
-                </GlassSurface>
-                <Text style={styles.actionLabel}>Ulashish</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          {/* TV Series Seasons & Episodes Picker (if series) */}
-          {movie.seasons && movie.seasons.length > 0 && (
-            <View style={styles.seriesSection}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-                {movie.seasons.map(s => (
-                  <Pressable
-                    key={s.seasonNumber}
-                    onPress={() => setSelectedSeason(s.seasonNumber)}
-                    style={{ marginRight: 8 }}
-                  >
-                    <GlassSurface
-                      variant={selectedSeason === s.seasonNumber ? 'active' : 'pill'}
-                      radius={radii.full}
-                      blur={false}
-                      style={styles.seasonTab}
-                    >
-                      <Text
-                        style={[
-                          styles.seasonTabText,
-                          selectedSeason === s.seasonNumber && styles.seasonTabTextActive,
-                        ]}
-                      >
-                        {s.seasonNumber}-mavsum
-                      </Text>
-                    </GlassSurface>
-                  </Pressable>
-                ))}
-              </ScrollView>
-
-              {currentSeason?.episodes.map(ep => (
-                <Pressable
-                  key={ep.episodeNumber}
-                  onPress={() => handleWatch(ep)}
-                  style={{ marginBottom: 8 }}
-                >
-                  <GlassSurface
-                    variant="card"
-                    radius={radii.card}
-                    blur={false}
-                    style={styles.episodeCard}
-                    contentStyle={styles.episodeCardInner}
-                  >
-                    <View style={styles.episodeThumb}>
-                      <Ionicons name="play" size={16} color={colors.cyan} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.episodeTitle} numberOfLines={1}>
-                        {ep.episodeNumber}. {ep.title}
-                      </Text>
-                      <Text style={styles.episodeRuntime}>{ep.runtime} daqiqa</Text>
-                    </View>
-                  </GlassSurface>
-                </Pressable>
-              ))}
-            </View>
-          )}
-
-          {/* Segmented Navigation Tabs */}
-          <View style={styles.tabsSection}>
-            <GlassSurface
-              variant="card"
-              radius={radii.full}
-              blur={false}
-              style={styles.tabsContainer}
-              contentStyle={styles.tabsInner}
-            >
-              {(['syujet', 'aktyorlar', 'oxshash'] as const).map(tabKey => {
-                const isActive = activeTab === tabKey;
-                const label =
-                  tabKey === 'syujet'
-                    ? 'Syujet'
-                    : tabKey === 'aktyorlar'
-                    ? 'Aktyorlar'
-                    : "O'xshash";
-                return (
-                  <Pressable
-                    key={tabKey}
-                    onPress={() => setActiveTab(tabKey)}
-                    style={[styles.tabBtn, isActive && styles.tabBtnActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.tabBtnText,
-                        isActive && styles.tabBtnTextActive,
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </GlassSurface>
-          </View>
-
-          {/* Tab Content: Syujet (Plot & Technical Dossier) */}
-          {(activeTab === 'syujet' || activeTab === 'aktyorlar' || activeTab === 'oxshash') && (
-            <View style={styles.tabContentContainer}>
-              <GlassSurface
-                variant="card"
-                radius={radii.card}
-                blur={false}
-                style={styles.plotCard}
-                contentStyle={styles.plotCardInner}
-              >
-                <View style={styles.plotHeaderRow}>
-                  <Text style={styles.plotHeaderTitle}>QISQACHA MAZMUN</Text>
-                  <Text style={styles.plotHeaderSub}>
-                    {movie.id === 'kadr-dune2'
-                      ? 'Frank Herbert asari asosida'
-                      : `${movie.director} asari`}
+              {/* Title & Technical Attributes Column */}
+              <View style={styles.heroMetaCol}>
+                <View style={styles.filmTagRow}>
+                  <View style={styles.filmPill}>
+                    <Text style={styles.filmPillText}>FILM</Text>
+                  </View>
+                  <Text style={styles.originalTitleText} numberOfLines={1}>
+                    {movie.originalTitle || 'Dune: Part Two'}
                   </Text>
                 </View>
 
-                <Text style={styles.plotBodyText}>{movie.description}</Text>
+                <Text style={styles.movieMainTitle} numberOfLines={1}>
+                  {movie.title || 'Dune: 2-Qism'}
+                </Text>
 
-                {/* Key Film Specs Bento Line */}
-                <View style={styles.specsBentoRow}>
-                  <GlassSurface variant="pill" blur={false} style={styles.specBox}>
-                    <Text style={styles.specBoxLabel}>Rejissyor</Text>
-                    <Text style={styles.specBoxValue}>{movie.director}</Text>
-                  </GlassSurface>
-
-                  <GlassSurface variant="pill" blur={false} style={styles.specBox}>
-                    <Text style={styles.specBoxLabel}>Mamlakat & Til</Text>
-                    <Text style={styles.specBoxValue}>
-                      {`AQSH \u2022 Inglizcha`}
+                <View style={styles.metaLinesStack}>
+                  <View style={styles.metaLineItem}>
+                    <Text style={styles.metaLabelText}>Tili:</Text>
+                    <Text style={styles.metaValueCyanText} numberOfLines={1}>
+                      O‘zbek tilida (Dublyaj PRO)
                     </Text>
-                  </GlassSurface>
+                  </View>
+
+                  <View style={styles.metaLineItem}>
+                    <Text style={styles.metaLabelText}>Yili:</Text>
+                    <Text style={styles.metaValueWhiteText}>{movie.year || 2024}</Text>
+                    <Text style={styles.metaDotText}>•</Text>
+                    <Text style={styles.metaLabelText}>Davlati:</Text>
+                    <Text style={styles.metaValueWhiteText}>AQSH</Text>
+                  </View>
+
+                  <View style={styles.metaLineItem}>
+                    <Text style={styles.metaLabelText}>Rejissyor:</Text>
+                    <Text style={styles.metaValueWhiteText} numberOfLines={1}>
+                      {movie.director || 'Deni Vilnyov (Denis Villeneuve)'}
+                    </Text>
+                  </View>
                 </View>
-              </GlassSurface>
-            </View>
-          )}
-
-          {/* Section: Bosh rollarda (Cast) */}
-          <View style={styles.castSection}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.sectionTitleLeft}>
-                <LinearGradient
-                  colors={[colors.cyan, colors.cyanContainer]}
-                  style={styles.sectionIndicatorBar}
-                />
-                <Text style={styles.sectionTitleText}>Bosh rollarda</Text>
               </View>
-              <Text style={styles.sectionSubText}>14 ijodkor</Text>
+            </View>
+          </View>
+
+          {/* 2. QUICK ACTION PILL CAROUSEL & STATS BAR */}
+          <View style={styles.quickActionsStrip}>
+            {/* Stats Row */}
+            <View style={styles.quickStatsRow}>
+              <View style={styles.quickStatsLeft}>
+                {/* Like */}
+                <Pressable
+                  onPress={() => handleVote('up')}
+                  style={styles.thumbStatItem}
+                >
+                  <Ionicons
+                    name={userVote === 'up' ? 'thumbs-up' : 'thumbs-up-outline'}
+                    size={17}
+                    color={userVote === 'up' ? colors.cyan : '#ffffff'}
+                  />
+                  <Text style={styles.thumbStatText}>{likesCount}</Text>
+                </Pressable>
+
+                {/* Dislike */}
+                <Pressable
+                  onPress={() => handleVote('down')}
+                  style={styles.thumbStatItem}
+                >
+                  <Ionicons
+                    name={userVote === 'down' ? 'thumbs-down' : 'thumbs-down-outline'}
+                    size={17}
+                    color={userVote === 'down' ? colors.amber : 'rgba(255, 255, 255, 0.50)'}
+                  />
+                  <Text style={styles.thumbStatTextMuted}>{dislikesCount}</Text>
+                </Pressable>
+
+                <View style={styles.verticalStatsDivider} />
+
+                {/* IMDb Rating */}
+                <View style={styles.imdbStatItem}>
+                  <Ionicons name="star" size={15} color="#FFB95F" />
+                  <Text style={styles.imdbValueText}>
+                    {movie.rating ? (movie.rating >= 8.8 ? '8.8' : movie.rating.toFixed(1)) : '8.8'}
+                  </Text>
+                  <Text style={styles.imdbMaxText}>/10 IMDb</Text>
+                </View>
+              </View>
+
+              {/* Runtime */}
+              <View style={styles.runtimeStatItem}>
+                <Ionicons name="time-outline" size={15} color="rgba(255, 255, 255, 0.60)" />
+                <Text style={styles.runtimeStatText}>
+                  {formatRuntimeFull(movie.runtime || 166)}
+                </Text>
+              </View>
             </View>
 
-            {/* Featured Actor Arch Card */}
-            <View style={styles.featuredActorContainer}>
-              <View style={styles.actorArchBorder}>
-                <View style={styles.actorArchInner}>
+            {/* Action Buttons Row */}
+            <View style={styles.mainActionsButtonsRow}>
+              {/* Primary Tomosha Qilish CTA */}
+              <Pressable
+                onPress={() => handleWatch()}
+                style={styles.primaryCtaBtn}
+              >
+                <LinearGradient
+                  colors={['#4cd7f6', '#ffb95f']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.primaryCtaGradient}
+                >
+                  <Ionicons name="play" size={19} color="#050811" />
+                  <Text style={styles.primaryCtaText}>TOMOSHA QILISH</Text>
+                </LinearGradient>
+              </Pressable>
+
+              {/* Download Button */}
+              <Pressable
+                onPress={handleDownload}
+                style={styles.squareGlassActionBtn}
+                accessibilityLabel="Yuklab olish"
+              >
+                <Ionicons
+                  name={isDownloaded ? 'checkmark-circle' : 'download-outline'}
+                  size={21}
+                  color={colors.cyan}
+                />
+              </Pressable>
+
+              {/* Share Button */}
+              <Pressable
+                onPress={handleShare}
+                style={styles.squareGlassActionBtnNeutral}
+                accessibilityLabel="Ulashish"
+              >
+                <Ionicons name="share-social-outline" size={20} color="#ffffff" />
+              </Pressable>
+            </View>
+          </View>
+
+          {/* 3. DETAILS INFO TAGS (GENRES & COUNTRY) */}
+          <View style={styles.detailsInfoTagsWrap}>
+            <Text style={styles.genrePrefixLabel}>Janri:</Text>
+            <View style={styles.genreTagCyan}>
+              <Text style={styles.genreTagCyanText}>Ilmiy-fantastik</Text>
+            </View>
+            <View style={styles.genreTagWhite}>
+              <Text style={styles.genreTagWhiteText}>Jangari</Text>
+            </View>
+            <View style={styles.genreTagWhite}>
+              <Text style={styles.genreTagWhiteText}>Sarguzasht</Text>
+            </View>
+            <Text style={styles.countryPrefixLabel}>Davlati:</Text>
+            <Text style={styles.countryValueText}>AQSH</Text>
+          </View>
+
+          {/* 4. FASLLAR VA QISMLAR (SEASONS & EPISODES) */}
+          <GlassSurface
+            variant="card"
+            radius={radii.card}
+            style={styles.sectionGlassCard}
+            contentStyle={styles.sectionCardPadding}
+          >
+            <View style={styles.sectionCardHeader}>
+              <View style={styles.sectionCardHeaderLeft}>
+                <Text style={styles.sectionCardTitle}>Fasllar va Qismlar</Text>
+                <View style={styles.activeSeasonPill}>
+                  <Text style={styles.activeSeasonText}>1-Fasl faol</Text>
+                </View>
+              </View>
+              <Text style={styles.sectionCardSubCount}>4 qism</Text>
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.episodesRail}
+            >
+              {DUNE_EPISODES.map(ep => (
+                <Pressable
+                  key={ep.number}
+                  onPress={() => {
+                    if (ep.isLocked) {
+                      Alert.alert(
+                        'Premium Obuna',
+                        'Ushbu qismni tomosha qilish uchun Premium obunani faollashtiring.',
+                        [
+                          { text: 'Bekor qilish', style: 'cancel' },
+                          { text: 'Tariflar', onPress: () => router.push('/plans') },
+                        ]
+                      );
+                    } else {
+                      handleWatch();
+                    }
+                  }}
+                  style={styles.episodeCardItem}
+                >
+                  <View
+                    style={[
+                      styles.episodeThumbWrap,
+                      ep.isCurrent && styles.episodeThumbActive,
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: ep.image }}
+                      style={styles.episodeThumbImage}
+                      contentFit="cover"
+                    />
+
+                    {/* Dark gradient overlay */}
+                    <View style={styles.episodeThumbOverlay} />
+
+                    {/* Center Icon Orb */}
+                    {ep.isLocked ? (
+                      <View style={styles.episodeLockCenter}>
+                        <Ionicons name="lock-closed" size={17} color="#FFB95F" />
+                        <Text style={styles.episodeLockText}>OBUNA</Text>
+                      </View>
+                    ) : (
+                      <View
+                        style={[
+                          styles.episodePlayOrb,
+                          ep.isCurrent && styles.episodePlayOrbCurrent,
+                        ]}
+                      >
+                        <Ionicons
+                          name="play"
+                          size={15}
+                          color={ep.isCurrent ? '#050811' : '#ffffff'}
+                          style={{ marginLeft: 2 }}
+                        />
+                      </View>
+                    )}
+
+                    {ep.isCurrent && (
+                      <View style={styles.currentBadgeTop}>
+                        <Text style={styles.currentBadgeText}>HOZIRGI</Text>
+                      </View>
+                    )}
+
+                    <View style={styles.durationBadgeBottom}>
+                      <Text style={styles.durationBadgeText}>{ep.runtime}</Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.episodeTitleText,
+                      ep.isCurrent && styles.episodeTitleActive,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {ep.title}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.episodeSubText,
+                      ep.isLocked && styles.episodeSubLocked,
+                    ]}
+                  >
+                    {ep.sub}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </GlassSurface>
+
+          {/* 5. FILM HAQIDA QISQACHA (SYNOPSIS) */}
+          <GlassSurface
+            variant="card"
+            radius={radii.card}
+            style={styles.sectionGlassCard}
+            contentStyle={styles.sectionCardPadding}
+          >
+            <Text style={styles.synopsisHeaderLabel}>FILM HAQIDA QISQACHA:</Text>
+            <Text style={styles.synopsisBodyText}>
+              {movie.description ||
+                'Pol Atreydes Chani va Fremenlar bilan birlashib, oilasini yo‘q qilgan fitnachilardan qasos olish yo‘liga tushadi. Butun olam taqdirini qutqarish uchun u shaxsiy his-tuyg‘ulari va dahshatli kelajak bashorati o‘rtasida qiyin tanlov qilishiga to‘g‘ri keladi.'}
+            </Text>
+            <View style={styles.synopsisFooterRow}>
+              <Text style={styles.synopsisFooterLabel}>Rejissyor:</Text>
+              <Text style={styles.synopsisFooterValue}>
+                {movie.director || 'Deni Vilnyov (Denis Villeneuve)'}
+              </Text>
+            </View>
+          </GlassSurface>
+
+          {/* 6. BOSH ROLLARDA (CAST SPOTLIGHT SECTION - EXACT BLUEPRINT MATCHING image_025826.jpg) */}
+          <GlassSurface
+            variant="card"
+            radius={radii.card}
+            style={styles.sectionGlassCard}
+            contentStyle={styles.sectionCardPadding}
+          >
+            {/* Header: Vertical Cyan Bar + "Bosh rollarda" + "14 ijodkor" */}
+            <View style={styles.castSectionHeader}>
+              <View style={styles.castTitleWrap}>
+                <View style={styles.verticalGlowingPill} />
+                <Text style={styles.castSectionTitle}>Bosh rollarda</Text>
+              </View>
+              <Text style={styles.castCountLabel}>14 ijodkor</Text>
+            </View>
+
+            {/* Center Featured Lead Actor Arch Dome Spotlight */}
+            <View style={styles.leadActorSpotlightWrap}>
+              {/* Glowing Cathedral Arch Dome */}
+              <View style={styles.leadArchGlowContainer}>
+                <View style={styles.leadArchInnerFrame}>
                   <Image
                     source={{ uri: featuredActor.imageUrl }}
-                    style={styles.actorArchImage}
+                    style={styles.leadArchImage}
                     contentFit="cover"
+                    priority="high"
                     transition={250}
                   />
                 </View>
               </View>
-              <Text style={styles.featuredActorName}>{featuredActor.name}</Text>
-              <Text style={styles.featuredActorRole}>{featuredActor.role}</Text>
+
+              {/* Centered Actor & Character Name */}
+              <Text style={styles.leadActorNameText}>{featuredActor.name}</Text>
+              <Text style={styles.leadActorRoleText}>{featuredActor.role}</Text>
             </View>
 
-            {/* Horizontal Actor Carousel */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.actorCarousel}
-            >
-              {otherActors.map(actor => (
-                <View key={actor.id} style={styles.actorCarouselItem}>
-                  <View style={styles.actorThumbCircle}>
+            {/* Bottom Row: 4 Supporting Actors in Equal Horizontal Columns */}
+            <View style={styles.supportingCastRow}>
+              {supportingActors.map(actor => (
+                <View key={actor.id} style={styles.supportingCastCol}>
+                  <View style={styles.supportingAvatarRing}>
                     <Image
                       source={{ uri: actor.imageUrl }}
-                      style={styles.actorThumbImg}
+                      style={styles.supportingAvatarImage}
                       contentFit="cover"
                       transition={200}
                     />
                   </View>
-                  <Text style={styles.actorCarouselName} numberOfLines={1}>
+                  <Text style={styles.supportingActorName} numberOfLines={1}>
                     {actor.name}
                   </Text>
-                  <Text style={styles.actorCarouselRole} numberOfLines={1}>
+                  <Text style={styles.supportingActorRole} numberOfLines={1}>
                     {actor.role}
                   </Text>
                 </View>
               ))}
-            </ScrollView>
-          </View>
+            </View>
+          </GlassSurface>
 
-          {/* Section: O'xshash kinolar (Related Movies) */}
-          <View style={styles.similarSection}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.sectionTitleLeft}>
-                <LinearGradient
-                  colors={[colors.amber, colors.cyan]}
-                  style={styles.sectionIndicatorBar}
-                />
-                <Text style={styles.sectionTitleText}>O'xshash kinolar</Text>
+          {/* 7. LAVHALAR VA TREYLERLAR (TRAILERS & STILLS) */}
+          <GlassSurface
+            variant="card"
+            radius={radii.card}
+            style={styles.sectionGlassCard}
+            contentStyle={styles.sectionCardPadding}
+          >
+            <View style={styles.sectionCardHeader}>
+              <View style={styles.sectionCardHeaderLeft}>
+                <Ionicons name="film-outline" size={17} color="#FFB95F" />
+                <Text style={styles.sectionCardTitle}>Lavhalar va Treylerlar</Text>
               </View>
+              <Text style={styles.sectionCardSubCount}>4 ta</Text>
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.trailersRail}
+            >
+              {DUNE_TRAILERS.map(item => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => handleWatch()}
+                  style={[
+                    styles.trailerCardItem,
+                    item.hasPlay ? styles.trailerCardItemWide : styles.trailerCardItemNormal,
+                  ]}
+                >
+                  <Image
+                    source={{ uri: item.image }}
+                    style={styles.trailerCardImage}
+                    contentFit="cover"
+                  />
+                  <View style={styles.trailerCardOverlay} />
+
+                  {item.hasPlay && (
+                    <View style={styles.trailerPlayOrb}>
+                      <Ionicons
+                        name="play"
+                        size={17}
+                        color="#050811"
+                        style={{ marginLeft: 2 }}
+                      />
+                    </View>
+                  )}
+
+                  <View style={styles.trailerBadgeTag}>
+                    <Text style={styles.trailerBadgeText}>{item.badge}</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </GlassSurface>
+
+          {/* 8. SMART PLEYER SOZLAMALARI */}
+          <GlassSurface
+            variant="card"
+            radius={radii.card}
+            style={styles.sectionGlassCard}
+            contentStyle={styles.sectionCardPadding}
+          >
+            <View style={styles.sectionCardHeader}>
+              <View style={styles.sectionCardHeaderLeft}>
+                <Ionicons name="options-outline" size={17} color={colors.cyan} />
+                <Text style={styles.sectionCardTitle}>Smart Pleyer Sozlamalari</Text>
+              </View>
+              <Text style={styles.sectionCardSubCount}>v2.4 Pro</Text>
+            </View>
+
+            {/* Kadr Eco Toggle Row */}
+            <View style={styles.smartRowItem}>
+              <View style={styles.smartRowLeft}>
+                <View style={styles.smartIconOrbCyan}>
+                  <Ionicons name="leaf-outline" size={16} color={colors.cyan} />
+                </View>
+                <View>
+                  <Text style={styles.smartRowTitle}>Kadr Eco Rejimi</Text>
+                  <Text style={styles.smartRowSub}>Trafikni 45% tejamkor sarflash</Text>
+                </View>
+              </View>
+
               <Pressable
-                onPress={() => router.push('/(tabs)/search')}
-                style={styles.similarLink}
+                onPress={() => {
+                  try {
+                    Haptics.selectionAsync();
+                  } catch {}
+                  setEcoMode(!ecoMode);
+                }}
+                style={styles.ecoToggleTrack}
               >
-                <Text style={styles.similarLinkText}>Barchasi</Text>
-                <Ionicons
-                  name="chevron-forward"
-                  size={14}
-                  color={colors.cyan}
-                  style={{ marginLeft: 2 }}
-                />
+                <View
+                  style={[
+                    styles.ecoTogglePill,
+                    ecoMode ? styles.ecoToggleOn : styles.ecoToggleOff,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.ecoToggleThumb,
+                      ecoMode ? styles.ecoThumbOn : styles.ecoThumbOff,
+                    ]}
+                  />
+                </View>
               </Pressable>
             </View>
 
-            {/* 3-Column Movie Poster Grid with Liquid Glass cards */}
+            {/* 2 Bento Columns: Oflayn kesh & Birga ko'rish */}
+            <View style={styles.smartBentoGrid}>
+              {/* Oflayn kesh */}
+              <View style={styles.smartBentoCol}>
+                <View style={styles.smartIconOrbCyan}>
+                  <Ionicons name="cloud-download-outline" size={16} color={colors.cyan} />
+                </View>
+                <View>
+                  <Text style={styles.smartBentoTitle}>Oflayn kesh</Text>
+                  <Text style={styles.smartBentoSubCyan}>68% tayyor</Text>
+                </View>
+              </View>
+
+              {/* Birga ko'rish */}
+              <Pressable
+                onPress={() => router.push('/party')}
+                style={styles.smartBentoCol}
+              >
+                <View style={styles.smartIconOrbAmber}>
+                  <Ionicons name="people-outline" size={16} color="#FFB95F" />
+                </View>
+                <View>
+                  <Text style={styles.smartBentoTitle}>Birga ko‘rish</Text>
+                  <Text style={styles.smartBentoSubAmber}>Xona ochish</Text>
+                </View>
+              </Pressable>
+            </View>
+          </GlassSurface>
+
+          {/* 9. O'XSHASH KINOLAR (SIMILAR MOVIES) */}
+          <View style={styles.similarSectionWrap}>
+            <View style={styles.similarSectionHeader}>
+              <View style={styles.castTitleWrap}>
+                <View style={[styles.verticalGlowingPill, { backgroundColor: '#FFB95F' }]} />
+                <Text style={styles.castSectionTitle}>O'xshash kinolar</Text>
+              </View>
+              <Pressable
+                onPress={() => router.push('/(tabs)/search')}
+                style={styles.seeAllLink}
+              >
+                <Text style={styles.seeAllLinkText}>Barchasi</Text>
+                <Ionicons name="chevron-forward" size={13} color={colors.cyan} />
+              </Pressable>
+            </View>
+
             <View style={styles.similarGrid}>
               {similarList.map(item => (
                 <Pressable
@@ -814,9 +987,7 @@ export default function MovieDetailScreen() {
                   onPress={() => {
                     try {
                       Haptics.selectionAsync();
-                    } catch {
-                      // fallback
-                    }
+                    } catch {}
                     router.push({
                       pathname: '/movie/[id]',
                       params: { id: item.id },
@@ -827,24 +998,18 @@ export default function MovieDetailScreen() {
                   <GlassSurface
                     variant="card"
                     radius={radii.card}
-                    blur={false}
-                    style={styles.similarCardGlass}
-                    contentStyle={styles.similarCardInner}
+                    style={styles.similarGlass}
+                    contentStyle={styles.similarInner}
                   >
                     <View style={styles.similarPosterWrap}>
                       <Image
                         source={{ uri: item.poster }}
-                        style={styles.similarPoster}
+                        style={styles.similarPosterImage}
                         contentFit="cover"
                         transition={200}
                       />
                       <View style={styles.similarRatingBadge}>
-                        <Ionicons
-                          name="star"
-                          size={10}
-                          color={colors.amber}
-                          style={{ marginRight: 2 }}
-                        />
+                        <Ionicons name="star" size={10} color="#FFB95F" />
                         <Text style={styles.similarRatingText}>
                           {item.rating.toFixed(1)}
                         </Text>
@@ -853,7 +1018,7 @@ export default function MovieDetailScreen() {
                     <Text style={styles.similarTitleText} numberOfLines={1}>
                       {item.title}
                     </Text>
-                    <Text style={styles.similarSubtitleText} numberOfLines={1}>
+                    <Text style={styles.similarSubText} numberOfLines={1}>
                       {item.subtitle}
                     </Text>
                   </GlassSurface>
@@ -871,601 +1036,876 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  // Sticky Top Header
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xs,
-    zIndex: 10,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  backBtn: {
-    padding: 6,
-    marginRight: 2,
-    borderRadius: 9999,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  headerBadgePill: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(76, 215, 246, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
-  },
-  headerBadgeText: {
-    color: colors.cyan,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  avatarBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
   scrollContent: {
-    paddingBottom: spacing.xxl,
+    paddingBottom: 40,
   },
-  // Hero Section
-  heroContainer: {
+  // 1. Hero Viewport
+  heroViewport: {
     position: 'relative',
     width: '100%',
-    height: 240,
-    overflow: 'hidden',
-  },
-  heroTopRow: {
-    position: 'absolute',
-    top: spacing.sm,
-    left: spacing.md,
-    right: spacing.md,
-    flexDirection: 'row',
+    height: 388,
     justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 4,
   },
-  previewTagPill: {
+  heroNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.full,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    zIndex: 10,
   },
-  pulseDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: colors.cyan,
-  },
-  previewTagText: {
-    color: colors.onSurface,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  durationPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-  },
-  durationPillText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  centerPlayBtn: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginTop: -30,
-    marginLeft: -30,
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+  circleGlassBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.40)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.6,
-    shadowRadius: 18,
-    elevation: 8,
+  },
+  centerPlayBtnWrap: {
+    position: 'absolute',
+    top: '38%',
+    left: '50%',
+    marginLeft: -33,
+    marginTop: -33,
     zIndex: 5,
   },
-  centerPlayGradient: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+  centerPlayGlassRing: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#4cd7f6',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.65,
+    shadowRadius: 24,
+    elevation: 8,
   },
-  heroBottomRow: {
-    position: 'absolute',
-    bottom: spacing.xs,
-    right: spacing.md,
-    zIndex: 4,
-  },
-  resolutionBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radii.sm,
-  },
-  resolutionText: {
-    color: colors.primaryFixed,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  // Title & Metadata Section
-  metaSection: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.sm,
-  },
-  premiereTagRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginBottom: 4,
-  },
-  premiereTagText: {
-    color: colors.amber,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  titleText: {
-    color: colors.onSurface,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: 8,
-  },
-  specsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 12,
-  },
-  specPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 6,
-  },
-  specPillTextLight: {
-    color: colors.onSurface,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  specPillTextCyan: {
-    color: colors.cyan,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  specPillTextAmber: {
-    color: colors.amber,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  specPillDublyaj: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 6,
-  },
-  specPillTextDublyaj: {
-    color: colors.cyan,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  genreDotText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 12,
-  },
-  // Dual Ratings Bento Split
-  ratingsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 2,
-  },
-  ratingCard: {
-    flex: 1,
-    borderRadius: radii.card,
-  },
-  ratingCardInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 10,
-  },
-  ratingIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 185, 95, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 185, 95, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imdbBoxText: {
-    color: colors.amber,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  kadrIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ratingValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  ratingValueText: {
-    color: colors.onSurface,
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  ratingMaxText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 12,
-    fontWeight: '600',
-    marginLeft: 3,
-  },
-  ratingSubText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-    marginTop: 1,
-  },
-  // Actions Section
-  actionsSection: {
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  primaryWatchBtn: {
-    width: '100%',
-    height: 52,
-    borderRadius: radii.control,
-    overflow: 'hidden',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    elevation: 6,
-    marginBottom: spacing.md,
-  },
-  primaryWatchGradient: {
-    width: '100%',
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryWatchText: {
-    color: '#003640',
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  secondaryActionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  secondaryActionBtn: {
-    alignItems: 'center',
-    gap: 6,
-  },
-  actionCircle: {
+  centerPlayGradientCircle: {
     width: 48,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  actionLabel: {
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  // Series Section
-  seriesSection: {
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
-  },
-  seasonTab: {
+  heroBottomMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: radii.full,
+    paddingBottom: 14,
+    gap: 14,
+    zIndex: 4,
   },
-  seasonTabText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 12,
-    fontWeight: '600',
+  posterCardWrap: {
+    width: 96,
+    height: 144,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    position: 'relative',
+    backgroundColor: '#050b16',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.55,
+    shadowRadius: 16,
+    elevation: 8,
   },
-  seasonTabTextActive: {
-    color: '#003640',
+  posterCardImage: {
+    width: '100%',
+    height: '100%',
+  },
+  badge4k: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#fbbf24',
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 4,
+  },
+  badge4kText: {
+    fontSize: 8.5,
     fontWeight: '800',
+    color: '#050b16',
   },
-  episodeCard: {
-    borderRadius: radii.card,
+  badge1080p: {
+    position: 'absolute',
+    bottom: 6,
+    right: 6,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 4,
   },
-  episodeCardInner: {
+  badge1080pText: {
+    fontSize: 8.5,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  heroMetaCol: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingBottom: 2,
+  },
+  filmTagRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
+    gap: 6,
+    marginBottom: 4,
+  },
+  filmPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+    borderRadius: 9999,
+    backgroundColor: 'rgba(76, 215, 246, 0.20)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 215, 246, 0.40)',
+  },
+  filmPillText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: '#4cd7f6',
+    letterSpacing: 0.5,
+  },
+  originalTitleText: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.60)',
+    fontWeight: '500',
+  },
+  movieMainTitle: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#ffffff',
+    letterSpacing: -0.3,
+    marginBottom: 6,
+  },
+  metaLinesStack: {
+    gap: 2,
+  },
+  metaLineItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  metaLabelText: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.55)',
+  },
+  metaValueCyanText: {
+    fontSize: 11,
+    color: '#4cd7f6',
+    fontWeight: '600',
+    flex: 1,
+  },
+  metaValueWhiteText: {
+    fontSize: 11,
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+  metaDotText: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.40)',
+  },
+  // 2. Quick Action Strip & Stats
+  quickActionsStrip: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 12,
+    borderBottomWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  quickStatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 2,
+  },
+  quickStatsLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
   },
-  episodeThumb: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  episodeTitle: {
-    color: colors.onSurface,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  episodeRuntime: {
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  // Segmented Tabs
-  tabsSection: {
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  tabsContainer: {
-    borderRadius: radii.full,
-  },
-  tabsInner: {
+  thumbStatItem: {
     flexDirection: 'row',
-    padding: 3,
+    alignItems: 'center',
+    gap: 5,
+  },
+  thumbStatText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  thumbStatTextMuted: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.50)',
+  },
+  verticalStatsDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+  },
+  imdbStatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
   },
-  tabBtn: {
+  imdbValueText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  imdbMaxText: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.50)',
+  },
+  runtimeStatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  runtimeStatText: {
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.65)',
+    fontWeight: '500',
+  },
+  mainActionsButtonsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  primaryCtaBtn: {
     flex: 1,
-    paddingVertical: 7,
-    borderRadius: radii.full,
+    height: 48,
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#4cd7f6',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.40,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  primaryCtaGradient: {
+    width: '100%',
+    height: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  primaryCtaText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: '#050811',
+    letterSpacing: 0.6,
+  },
+  squareGlassActionBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(6, 182, 212, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 215, 246, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabBtnActive: {
-    backgroundColor: colors.cyan,
+  squareGlassActionBtnNeutral: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tabBtnText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 13,
+  // 3. Details Info Tags
+  detailsInfoTagsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+    gap: 7,
+  },
+  genrePrefixLabel: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.55)',
+  },
+  genreTagCyan: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 7,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 215, 246, 0.35)',
+  },
+  genreTagCyanText: {
+    fontSize: 11,
     fontWeight: '600',
+    color: '#4cd7f6',
   },
-  tabBtnTextActive: {
-    color: '#003640',
-    fontWeight: '700',
+  genreTagWhite: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 7,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
   },
-  // Syujet Tab Content
-  tabContentContainer: {
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
+  genreTagWhiteText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#ffffff',
   },
-  plotCard: {
-    borderRadius: radii.card,
+  countryPrefixLabel: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.55)',
+    marginLeft: 4,
   },
-  plotCardInner: {
+  countryValueText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+  // Reusable Section Glass Card
+  sectionGlassCard: {
+    marginHorizontal: 16,
+    marginTop: 12,
+  },
+  sectionCardPadding: {
     padding: 14,
-    gap: 10,
-  },
-  plotHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  plotHeaderTitle: {
-    color: colors.cyan,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  plotHeaderSub: {
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-  },
-  plotBodyText: {
-    color: colors.onSurface,
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  specsBentoRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  specBox: {
-    flex: 1,
-    borderRadius: 10,
-    padding: 10,
-  },
-  specBoxLabel: {
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-  },
-  specBoxValue: {
-    color: colors.onSurface,
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  // Cast Section
-  castSection: {
-    marginTop: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.xs,
-  },
-  sectionTitleLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sectionIndicatorBar: {
-    width: 4,
-    height: 16,
-    borderRadius: 2,
-  },
-  sectionTitleText: {
-    color: colors.onSurface,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  sectionSubText: {
-    color: colors.onSurfaceVariant,
-    fontSize: 12,
-  },
-  featuredActorContainer: {
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-  },
-  actorArchBorder: {
-    width: 220,
-    height: 220,
-    borderTopLeftRadius: 110,
-    borderTopRightRadius: 110,
-    borderBottomLeftRadius: 110,
-    borderWidth: 2,
-    borderColor: 'rgba(76, 215, 246, 0.45)',
-    padding: 3,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-  },
-  actorArchInner: {
-    width: '100%',
-    height: '100%',
-    borderTopLeftRadius: 106,
-    borderTopRightRadius: 106,
-    borderBottomLeftRadius: 106,
-    overflow: 'hidden',
-  },
-  actorArchImage: {
-    width: '100%',
-    height: '100%',
-  },
-  featuredActorName: {
-    color: colors.onSurface,
-    fontSize: 15,
-    fontWeight: '700',
-    marginTop: 8,
-  },
-  featuredActorRole: {
-    color: colors.onSurfaceVariant,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  actorCarousel: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
     gap: 12,
   },
-  actorCarouselItem: {
+  sectionCardHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
-    width: 80,
+    justifyContent: 'space-between',
   },
-  actorThumbCircle: {
+  sectionCardHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sectionCardTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  activeSeasonPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 9999,
+    backgroundColor: 'rgba(76, 215, 246, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 215, 246, 0.35)',
+  },
+  activeSeasonText: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    color: '#4cd7f6',
+  },
+  sectionCardSubCount: {
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.55)',
+  },
+  // 4. Episodes Rail
+  episodesRail: {
+    gap: 10,
+    paddingBottom: 2,
+  },
+  episodeCardItem: {
+    width: 144,
+    gap: 4,
+  },
+  episodeThumbWrap: {
+    width: 144,
+    height: 82,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050b16',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  episodeThumbActive: {
+    borderColor: 'rgba(76, 215, 246, 0.70)',
+    shadowColor: '#4cd7f6',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  episodeThumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+  episodeThumbOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.30)',
+  },
+  episodePlayOrb: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    marginLeft: -14,
+    marginTop: -14,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.30)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  episodePlayOrbCurrent: {
+    backgroundColor: '#4cd7f6',
+  },
+  episodeLockCenter: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  episodeLockText: {
+    fontSize: 8.5,
+    fontWeight: '800',
+    color: '#FFB95F',
+  },
+  currentBadgeTop: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 3.5,
+    backgroundColor: '#4cd7f6',
+  },
+  currentBadgeText: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: '#050811',
+  },
+  durationBadgeBottom: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 3.5,
+    backgroundColor: 'rgba(0, 0, 0, 0.70)',
+  },
+  durationBadgeText: {
+    fontSize: 8.5,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+  episodeTitleText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#ffffff',
+    marginTop: 2,
+  },
+  episodeTitleActive: {
+    color: '#4cd7f6',
+    fontWeight: '700',
+  },
+  episodeSubText: {
+    fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.50)',
+  },
+  episodeSubLocked: {
+    color: 'rgba(255, 185, 95, 0.85)',
+  },
+  // 5. Synopsis
+  synopsisHeaderLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#4cd7f6',
+    letterSpacing: 0.8,
+  },
+  synopsisBodyText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: 'rgba(255, 255, 255, 0.80)',
+  },
+  synopsisFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  synopsisFooterLabel: {
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.55)',
+  },
+  synopsisFooterValue: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+  // 6. "Bosh rollarda" Redesigned Section (matching image_025826.jpg)
+  castSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  castTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  verticalGlowingPill: {
+    width: 3.5,
+    height: 18,
+    borderRadius: 2,
+    backgroundColor: '#4cd7f6',
+    shadowColor: '#4cd7f6',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.75,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  castSectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  castCountLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.65)',
+  },
+  leadActorSpotlightWrap: {
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  leadArchGlowContainer: {
+    width: 194,
+    height: 216,
+    borderTopLeftRadius: 97,
+    borderTopRightRadius: 97,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    borderWidth: 1.5,
+    borderColor: 'rgba(76, 215, 246, 0.75)',
+    padding: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    shadowColor: '#4cd7f6',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.55,
+    shadowRadius: 18,
+    elevation: 8,
+  },
+  leadArchInnerFrame: {
+    width: '100%',
+    height: '100%',
+    borderTopLeftRadius: 94,
+    borderTopRightRadius: 94,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
+    overflow: 'hidden',
+  },
+  leadArchImage: {
+    width: '100%',
+    height: '100%',
+  },
+  leadActorNameText: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#ffffff',
+    letterSpacing: -0.2,
+    marginTop: 12,
+    textAlign: 'center',
+  },
+  leadActorRoleText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: 'rgba(213, 228, 247, 0.85)',
+    marginTop: 3,
+    textAlign: 'center',
+  },
+  supportingCastRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    gap: 6,
+  },
+  supportingCastCol: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  supportingAvatarRing: {
     width: 58,
     height: 58,
     borderRadius: 29,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
     overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  actorThumbImg: {
+  supportingAvatarImage: {
     width: '100%',
     height: '100%',
   },
-  actorCarouselName: {
-    color: colors.onSurface,
+  supportingActorName: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
+    color: '#ffffff',
     marginTop: 6,
     textAlign: 'center',
     width: '100%',
   },
-  actorCarouselRole: {
-    color: colors.onSurfaceVariant,
+  supportingActorRole: {
     fontSize: 10,
+    color: 'rgba(255, 255, 255, 0.60)',
     marginTop: 1,
     textAlign: 'center',
     width: '100%',
   },
-  // Similar Section
-  similarSection: {
-    marginTop: spacing.xs,
-    paddingBottom: spacing.lg,
+  // 7. Trailers & Stills
+  trailersRail: {
+    gap: 10,
+    paddingBottom: 2,
   },
-  similarLink: {
+  trailerCardItem: {
+    height: 92,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050b16',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  trailerCardItemWide: {
+    width: 172,
+  },
+  trailerCardItemNormal: {
+    width: 140,
+  },
+  trailerCardImage: {
+    width: '100%',
+    height: '100%',
+  },
+  trailerCardOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.25)',
+  },
+  trailerPlayOrb: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    marginLeft: -16,
+    marginTop: -16,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(76, 215, 246, 0.90)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  trailerBadgeTag: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
+    backgroundColor: 'rgba(5, 11, 22, 0.80)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  trailerBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  // 8. Smart Player Settings
+  smartRowItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
   },
-  similarLinkText: {
-    color: colors.cyan,
-    fontSize: 13,
+  smartRowLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  smartIconOrbCyan: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: 'rgba(76, 215, 246, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(76, 215, 246, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smartIconOrbAmber: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 185, 95, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 185, 95, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smartRowTitle: {
+    fontSize: 12.5,
     fontWeight: '700',
+    color: '#ffffff',
+  },
+  smartRowSub: {
+    fontSize: 10.5,
+    color: 'rgba(255, 255, 255, 0.55)',
+    marginTop: 1,
+  },
+  ecoToggleTrack: {
+    padding: 2,
+  },
+  ecoTogglePill: {
+    width: 44,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: 'center',
+    padding: 2,
+  },
+  ecoToggleOn: {
+    backgroundColor: 'rgba(76, 215, 246, 0.85)',
+    borderColor: '#4cd7f6',
+  },
+  ecoToggleOff: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  ecoToggleThumb: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  ecoThumbOn: {
+    alignSelf: 'flex-end',
+  },
+  ecoThumbOff: {
+    alignSelf: 'flex-start',
+  },
+  smartBentoGrid: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  smartBentoCol: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+  },
+  smartBentoTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  smartBentoSubCyan: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#4cd7f6',
+    marginTop: 1,
+  },
+  smartBentoSubAmber: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#FFB95F',
+    marginTop: 1,
+  },
+  // 9. Similar Movies
+  similarSectionWrap: {
+    paddingHorizontal: 16,
+    marginTop: 14,
+    gap: 10,
+  },
+  similarSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  seeAllLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  seeAllLinkText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#4cd7f6',
   },
   similarGrid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.xs,
     gap: 8,
   },
   similarCard: {
     width: (SCREEN_WIDTH - 32 - 16) / 3,
   },
-  similarCardGlass: {
-    borderRadius: radii.card,
+  similarGlass: {
+    width: '100%',
   },
-  similarCardInner: {
+  similarInner: {
     padding: 6,
+    gap: 4,
   },
   similarPosterWrap: {
     position: 'relative',
@@ -1473,9 +1913,9 @@ const styles = StyleSheet.create({
     aspectRatio: 2 / 3,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: colors.surfaceContainer,
+    backgroundColor: '#050b16',
   },
-  similarPoster: {
+  similarPosterImage: {
     width: '100%',
     height: '100%',
   },
@@ -1485,28 +1925,26 @@ const styles = StyleSheet.create({
     right: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 26, 0.85)',
+    gap: 2,
+    backgroundColor: 'rgba(5, 11, 22, 0.85)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
     borderRadius: 4,
     paddingHorizontal: 4,
     paddingVertical: 1,
-    zIndex: 2,
   },
   similarRatingText: {
-    color: colors.onSurface,
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: '700',
+    color: '#ffffff',
   },
   similarTitleText: {
-    color: colors.onSurface,
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 6,
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#ffffff',
   },
-  similarSubtitleText: {
-    color: colors.onSurfaceVariant,
+  similarSubText: {
     fontSize: 10,
-    marginTop: 2,
+    color: 'rgba(255, 255, 255, 0.55)',
   },
 });

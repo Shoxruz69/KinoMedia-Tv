@@ -149,5 +149,39 @@ This document tracks all design and implementation decisions made in accordance 
   - Glass card with soft red translucent accent (`rgba(239, 68, 68, 0.08)`, border `rgba(255, 180, 171, 0.35)`), logout confirmation alert, and token wipe.
 - **Zero Raw Emojis**: 100% `@expo/vector-icons` (`Ionicons`).
 
+## 12. Player & Movie Detail Screen with Redesigned "Bosh rollarda" Cast Spotlight (Stitch Package 14 & Blueprint image_025826.jpg)
+- **Unified Screen Architecture (`app/movie/[id].tsx`)**:
+  - Implemented the complete Player / Movie Watch screen from Stitch package 14 (`stitch_kadr_cinema_streaming_app (14).zip`) in pure colorless see-through Crystal Liquid Glass.
+- **Hero Video Viewport (`heroViewport`)**:
+  - Full-width 388dp cinematic hero with multi-stop dark vignette gradient overlays (`from-black/70 via-transparent to-slate-950`).
+  - Top floating glass navigation row: 40dp spherical glass back button with `arrow-back`, and 40dp spherical favorites toggle with `heart-outline` / `heart` (`#FF7597`).
+  - Center 66dp radiant glass play trigger: outer refractive glass droplet ring with cyan blur aura, and inner 48dp cyan gradient circle with dark play icon.
+  - Bottom overlapping poster card (96x144, 2:3 ratio) with 4K gold tag and 1080p dark glass tag, paired with narrative title `Dune: 2-Qism`, `FILM` badge, original title `Dune: Part Two`, dubbing meta (`O‘zbek tilida (Dublyaj PRO)`), year, country, and director.
+- **Quick Actions & Interactive Stats Bar**:
+  - Dynamic like and dislike counters with interactive state and tactile haptics.
+  - IMDb rating badge (`★ 8.8 / 10 IMDb`) and runtime counter (`2 soat 46 daqiqa`).
+  - Primary `TOMOSHA QILISH` CTA button in radiant gradient, paired with 48dp rounded-2xl glass Download and Share buttons.
+- **Fasllar va Qismlar (Seasons & Episodes)**:
+  - Horizontal scrollable episode cards with active cyan glow border on current episode (`HOZIRGI`), center play orbs, episode runtimes, and locked `OBUNA` indicator for premium episodes.
+- **Film haqida qisqacha (Synopsis)**:
+  - Specular glass card with plot summary and director attribution.
+- **"Bosh rollarda" (Cast Spotlight Section) — Exact image_025826.jpg Blueprint**:
+  - Header with vertical luminous glowing cyan indicator pill (`w-1 h-4.5 rounded-full bg-cyan-400`), title `"Bosh rollarda"`, and right-side count `"14 ijodkor"`.
+  - Center Lead Actor Spotlight:
+    - Large 194x216 Cathedral Arch / Inverted U-Dome frame (`borderTopLeftRadius: 97, borderTopRightRadius: 97, borderBottomLeftRadius: 28, borderBottomRightRadius: 28`).
+    - Luminous glowing cyan neon rim (`1.5px solid rgba(76, 215, 246, 0.75)` with `shadowColor: '#4cd7f6'`, `shadowRadius: 18`).
+    - High-fidelity portrait of Timothée Chalamet filling the arch.
+    - Centered typography: `"Timothée Chalamet"` (bold 18px white) and `"Pol Atreydes"` (cyan/slate 13.5px).
+  - Bottom Supporting Cast:
+    - 4 equal horizontal columns with 58dp circular avatars in glass rings:
+      1. Zendaya (`Chani`)
+      2. Rebecca Ferguson (`Ledi Jessica`)
+      3. Javier Bardem (`Stilgar`)
+      4. Austin Butler (`Feyd-Rauta`)
+- **Lavhalar va Treylerlar & Smart Player Settings**:
+  - Horizontal stills and 4K trailer cards.
+  - Smart player settings card with Kadr Eco toggle switch, Oflayn kesh progress, and Birga ko'rish room shortcut.
+
+
 
 
