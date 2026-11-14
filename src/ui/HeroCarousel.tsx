@@ -335,7 +335,7 @@ export function HeroCarousel({
 
               {/* Small Glass Ko'rish Pill */}
               <View style={styles.watchPill}>
-                <Ionicons name="play" size={13} color="#003640" />
+                <Ionicons name="play" size={13} color="#ffffff" />
                 <Text style={styles.watchPillText}>Ko'rish</Text>
               </View>
             </Pressable>
@@ -481,20 +481,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.38)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 9999,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
     elevation: 4,
   },
   watchPillText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#003640',
+    fontWeight: '700',
+    color: '#ffffff',
+    textShadowColor: 'rgba(0, 0, 0, 0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   pageIndicatorRow: {
     position: 'absolute',
@@ -513,11 +518,11 @@ const styles = StyleSheet.create({
   },
   capsuleDotActive: {
     width: 20,
-    backgroundColor: colors.cyan,
-    shadowColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.90)',
+    shadowColor: '#ffffff',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
+    shadowOpacity: 0.7,
+    shadowRadius: 5,
     elevation: 3,
   },
   capsuleDotInactive: {

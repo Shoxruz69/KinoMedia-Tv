@@ -18,7 +18,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../../src/theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TAB_BAR_INSET = 12;
@@ -37,8 +36,8 @@ const TABS: TabConfig[] = [
   {
     name: 'index',
     label: 'Asosiy',
-    activeIcon: 'film',
-    inactiveIcon: 'film-outline',
+    activeIcon: 'home',
+    inactiveIcon: 'home-outline',
   },
   {
     name: 'search',
@@ -55,8 +54,8 @@ const TABS: TabConfig[] = [
   {
     name: 'favorites',
     label: 'Sevimlilar',
-    activeIcon: 'bookmarks',
-    inactiveIcon: 'bookmarks-outline',
+    activeIcon: 'heart',
+    inactiveIcon: 'heart-outline',
   },
   {
     name: 'profile',
@@ -104,7 +103,7 @@ function FloatingGlassTabBar({ state, navigation }: any) {
     >
       {/* 1px Gradient Rim Container */}
       <LinearGradient
-        colors={['rgba(255, 255, 255, 0.40)', 'rgba(6, 182, 212, 0.20)']}
+        colors={['rgba(255, 255, 255, 0.30)', 'rgba(255, 255, 255, 0.10)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.rimGradient}
@@ -117,11 +116,11 @@ function FloatingGlassTabBar({ state, navigation }: any) {
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Deep Translucent Surface Tint */}
+          {/* Pure Colorless Translucent Surface Tint */}
           <LinearGradient
             colors={[
-              'rgba(15, 25, 45, 0.75)',
-              'rgba(10, 14, 26, 0.88)',
+              'rgba(255, 255, 255, 0.08)',
+              'rgba(255, 255, 255, 0.03)',
             ]}
             style={StyleSheet.absoluteFill}
           />
@@ -138,7 +137,7 @@ function FloatingGlassTabBar({ state, navigation }: any) {
             ]}
           >
             <LinearGradient
-              colors={['rgba(76, 215, 246, 0.28)', 'rgba(6, 182, 212, 0.12)']}
+              colors={['rgba(255, 255, 255, 0.22)', 'rgba(255, 255, 255, 0.06)']}
               style={StyleSheet.absoluteFill}
             />
           </Animated.View>
@@ -193,7 +192,7 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                     <Ionicons
                       name={isFocused ? tab.activeIcon : tab.inactiveIcon}
                       size={20}
-                      color={isFocused ? colors.cyan : colors.onSurfaceVariant}
+                      color={isFocused ? '#ffffff' : 'rgba(255, 255, 255, 0.65)'}
                     />
                     {tab.name === 'trailers' && (
                       <View style={styles.yangiBadge}>
@@ -282,13 +281,13 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 25,
     borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.55)',
+    borderColor: 'rgba(255, 255, 255, 0.45)',
     overflow: 'hidden',
-    shadowColor: '#06b6d4',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 4,
   },
   tabsRow: {
     flexDirection: 'row',
@@ -312,20 +311,17 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -6,
     right: -13,
-    backgroundColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 9999,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
-    elevation: 3,
   },
   yangiBadgeText: {
     fontSize: 7.5,
-    fontWeight: '900',
-    color: '#0a0e1a',
+    fontWeight: '800',
+    color: '#ffffff',
     letterSpacing: 0.4,
   },
   tabLabel: {
@@ -334,11 +330,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   tabLabelActive: {
-    color: colors.primaryFixed,
+    color: '#ffffff',
     fontWeight: '700',
   },
   tabLabelInactive: {
-    color: colors.onSurfaceVariant,
+    color: 'rgba(255, 255, 255, 0.65)',
     fontWeight: '500',
   },
 });

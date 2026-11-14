@@ -59,7 +59,7 @@ export default function FavoritesScreen() {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.headerIconWrap}>
-              <Ionicons name="bookmarks" size={18} color={colors.cyan} />
+              <Ionicons name="heart" size={18} color="#ffffff" />
             </View>
             <View>
               <Text style={styles.headerTitle}>Sevimlilar</Text>
@@ -86,7 +86,7 @@ export default function FavoritesScreen() {
                 style={styles.emptyIconCircle}
                 contentStyle={styles.emptyIconInner}
               >
-                <Ionicons name="bookmark-outline" size={36} color={colors.cyan} />
+                <Ionicons name="heart-outline" size={36} color="rgba(255, 255, 255, 0.85)" />
               </GlassSurface>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
               <Text style={styles.emptySub}>
@@ -94,10 +94,10 @@ export default function FavoritesScreen() {
               </Text>
               <Pressable
                 style={styles.browseButton}
-                onPress={() => router.push('/(tabs)/search')}
+                onPress={() => router.push('/(tabs)/search' as any)}
               >
                 <Text style={styles.browseButtonText}>Filmlarni ko'rish</Text>
-                <Ionicons name="arrow-forward" size={14} color="#003640" />
+                <Ionicons name="arrow-forward" size={14} color="#ffffff" />
               </Pressable>
             </View>
           ) : (
@@ -131,7 +131,7 @@ export default function FavoritesScreen() {
                         style={styles.removeBookmarkBtn}
                         onPress={() => toggleWatchlist(movie.id)}
                       >
-                        <Ionicons name="bookmark" size={14} color={colors.amber} />
+                        <Ionicons name="heart" size={14} color={colors.amber} />
                       </Pressable>
                       <View style={styles.ratingBadge}>
                         <Ionicons name="star" size={10} color={colors.amber} />
@@ -300,18 +300,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.38)',
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: radii.full,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
     elevation: 4,
   },
   browseButtonText: {
-    color: '#003640',
+    color: '#ffffff',
     fontSize: 13,
     fontWeight: '700',
   },

@@ -91,3 +91,29 @@ This document tracks all design and implementation decisions made in accordance 
 - **Glass Container Layout Polish (`app/(tabs)/search.tsx`)**:
   - Constrained search input container with `minHeight: 48, maxHeight: 52` and `overflow: 'hidden'`, completely preventing the arch dome distortion seen in earlier testing screenshots.
 
+## 10. Home Screen Cleanup, Unified Glass Movie Cards, Tab Navigation & Pure Colorless Liquid Glass Refactor
+- **Home Screen (`Asosiy`) Cleanup (`app/(tabs)/index.tsx`)**:
+  - Removed top-right circular profile avatar button from `<header>` (header now cleanly showcases only `<KadrBrand size={38} />`).
+  - Removed welcome greeting text (`"Xush kelibsiz, ... / Bugun qanday kino ko'rmoqchisiz?"`).
+  - Removed AI picker banner card (`"10 SONIYADA TANLASH / Menga kino tanla!"`).
+  - Removed horizontal mood/genre chips row (`"Barchasi"`, `"Kulgi"`, `"Jangari"`, etc.).
+  - Direct flow: Hero Parallax Carousel -> Davom ettirish -> Hozir trendda -> Yangi premyeralar -> Yuqori reytingli durdonalar -> Bolalar uchun.
+- **Unified Glass Movie Cards (`src/components/MovieCard.tsx`, `src/components/Row.tsx`)**:
+  - Refactored `MovieCard.tsx` into a unified crystal-clear `.liquid-glass` card (`width: 188`, `radii.card`, `p-2.5`, `gap: 10`).
+  - Inner poster container (`height: 236`, `borderRadius: 14`) with dark vignette gradient.
+  - Top action row: status badge (`PREMYERA`, `TOP 1`, etc. in `.liquid-glass`) and circular bookmark button.
+  - Bottom-left floating rating pill (`★ 8.8`).
+  - Narrative meta: bold title, `Year • Genre` subtitle, and two bottom translucent glass pills (`O'zbekcha` and `4K UHD` / `Dolby 5.1`).
+  - Automatically unifies `"Hozir trendda"`, `"Yangi premyeralar"`, `"Yuqori reytingli durdonalar"`, and `"Bolalar uchun"`.
+- **Bottom Navigation Updates (`app/(tabs)/_layout.tsx`)**:
+  - Tab 1 (Asosiy): Replaced clapperboard icon with House / Home icon (`home` / `home-outline`).
+  - Tab 4 (Sevimlilar): Replaced bookmark ribbon with Heart icon (`heart` / `heart-outline`).
+  - Tab 3 (Treylerlar): Replaced solid cyan "YANGI" badge with pure clear glass pill badge (`rgba(255, 255, 255, 0.14)`, border `rgba(255, 255, 255, 0.35)`, white text).
+  - Active Tab Capsule (`slidingLens`): Removed blue/cyan fill and border; now uses pure colorless glass lens (`rgba(255, 255, 255, 0.22)` to `0.06`, border `rgba(255, 255, 255, 0.45)`).
+- **Pure Colorless Crystal Liquid Glass ("Oynadek Shaffof")**:
+  - `GlassSurface.tsx`: Removed all cyan/blue background fills; updated to pure colorless low-alpha white gradients (`rgba(255, 255, 255, 0.08)` to `0.02` to `0.05`), white rims, and neutral shadows.
+  - `HeroCarousel.tsx`: Replaced solid cyan `"Ko'rish"` button with pure see-through crystal glass pill (`rgba(255, 255, 255, 0.14)` to `0.04`, border `rgba(255, 255, 255, 0.38)`, white play icon and text). Replaced cyan carousel dot with luminous white.
+  - `"Davom ettirish"`: Replaced cyan progress bar fill with luminous silver/white (`rgba(255, 255, 255, 0.85)`). Replaced play button icon with white.
+  - Top Headers: Pure see-through glass (`rgba(255, 255, 255, 0.05)`, border `rgba(255, 255, 255, 0.20)`).
+
+

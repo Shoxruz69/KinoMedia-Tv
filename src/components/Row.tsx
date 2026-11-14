@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Movie } from '../types';
 import { MovieCard } from './MovieCard';
-import { colors, spacing, typography } from '../theme/tokens';
+import { colors, spacing } from '../theme/tokens';
 
 export interface RowProps {
   title: string;
@@ -66,28 +66,30 @@ export function Row({
 
 const styles = StyleSheet.create({
   container: {
-    marginVertical: spacing.sm,
+    marginVertical: spacing.md,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.xs,
+    marginBottom: 10,
   },
   title: {
-    color: colors.text,
-    fontSize: typography.sizes.subtitle,
-    fontWeight: typography.fontWeights.bold,
+    color: '#ffffff',
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.2,
   },
   seeAll: {
-    color: colors.gold,
-    fontSize: typography.sizes.sub,
-    fontWeight: typography.fontWeights.semibold,
+    color: colors.cyan,
+    fontSize: 13,
+    fontWeight: '600',
   },
   scrollList: {
     paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
+    paddingRight: 4,
+    paddingVertical: 4,
   },
 });
 

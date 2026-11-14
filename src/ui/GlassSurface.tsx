@@ -98,46 +98,46 @@ export function GlassSurface({
   const isGlow = variant === 'glow';
   const effectiveRadius = isPill ? radii.full : radius;
 
-  // Ultra-Transparent Crystal Glass Gradients (Aether Liquid Refraction System)
+  // Pure Colorless Crystal-Clear Glass System (100% See-Through Liquid Glass)
+  // Cards, Containers, Modals:
   let bgGradientColors: readonly [string, string, ...string[]] = [
-    'rgba(255, 255, 255, 0.07)',
+    'rgba(255, 255, 255, 0.08)',
     'rgba(255, 255, 255, 0.02)',
-    'rgba(76, 215, 246, 0.03)',
+    'rgba(255, 255, 255, 0.05)',
   ];
   let rimColors: readonly [string, string, ...string[]] = [
-    'rgba(255, 255, 255, 0.35)',
-    'rgba(255, 255, 255, 0.15)',
+    'rgba(255, 255, 255, 0.25)',
+    'rgba(255, 255, 255, 0.10)',
   ];
 
   if (isActive) {
+    // Active Glass Lens (Active Tab Capsule, Selected States - NO BLUE FILL!)
     bgGradientColors = [
-      'rgba(76, 215, 246, 0.20)',
-      'rgba(255, 185, 95, 0.10)',
-      'rgba(76, 215, 246, 0.05)',
+      'rgba(255, 255, 255, 0.22)',
+      'rgba(255, 255, 255, 0.06)',
     ];
     rimColors = [
-      'rgba(76, 215, 246, 0.70)',
-      'rgba(255, 185, 95, 0.40)',
+      'rgba(255, 255, 255, 0.45)',
+      'rgba(255, 255, 255, 0.20)',
     ];
   } else if (isGlow) {
-    // Primary CTA: Luminous Transparent Glass Lens (NOT solid opaque)
+    // All Action Buttons ("Ko'rish", Action Pills, Icon Orbs) — Pure See-Through Glass
     bgGradientColors = [
-      'rgba(76, 215, 246, 0.24)',
-      'rgba(6, 182, 212, 0.16)',
-      'rgba(255, 185, 95, 0.20)',
+      'rgba(255, 255, 255, 0.14)',
+      'rgba(255, 255, 255, 0.04)',
     ];
     rimColors = [
-      'rgba(76, 215, 246, 0.75)',
-      'rgba(255, 185, 95, 0.45)',
+      'rgba(255, 255, 255, 0.38)',
+      'rgba(255, 255, 255, 0.15)',
     ];
   } else if (variant === 'elevated') {
     bgGradientColors = [
-      'rgba(255, 255, 255, 0.08)',
+      'rgba(255, 255, 255, 0.10)',
       'rgba(255, 255, 255, 0.03)',
     ];
     rimColors = [
-      'rgba(255, 255, 255, 0.40)',
-      'rgba(76, 215, 246, 0.20)',
+      'rgba(255, 255, 255, 0.30)',
+      'rgba(255, 255, 255, 0.12)',
     ];
   } else if (isSheet) {
     bgGradientColors = [
@@ -145,8 +145,8 @@ export function GlassSurface({
       'rgba(255, 255, 255, 0.03)',
     ];
     rimColors = [
-      'rgba(255, 255, 255, 0.42)',
-      'rgba(76, 215, 246, 0.22)',
+      'rgba(255, 255, 255, 0.32)',
+      'rgba(255, 255, 255, 0.12)',
     ];
   } else if (isPill) {
     bgGradientColors = [
@@ -154,8 +154,8 @@ export function GlassSurface({
       'rgba(255, 255, 255, 0.03)',
     ];
     rimColors = [
-      'rgba(255, 255, 255, 0.35)',
-      'rgba(255, 255, 255, 0.15)',
+      'rgba(255, 255, 255, 0.28)',
+      'rgba(255, 255, 255, 0.12)',
     ];
   }
 
@@ -320,18 +320,18 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   activeShadow: {
-    shadowColor: '#06b6d4',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 28,
-    elevation: 10,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.40,
+    shadowRadius: 24,
+    elevation: 8,
   },
   glowShadow: {
-    shadowColor: '#06b6d4',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.55,
-    shadowRadius: 30,
-    elevation: 12,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
+    shadowRadius: 20,
+    elevation: 8,
   },
   sheetShadow: {
     shadowColor: '#000000',

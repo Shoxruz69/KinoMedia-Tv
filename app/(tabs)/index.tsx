@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -17,29 +17,48 @@ import { KadrBrand } from '../../src/components/KadrLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { HeroCarousel } from '../../src/ui/HeroCarousel';
+import { MovieCard } from '../../src/components/MovieCard';
 import { Row } from '../../src/components/Row';
 import { RowSkeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
 import { apiClient } from '../../src/api/client';
 import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
-import { Genre } from '../../src/types';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 
-interface MoodOption {
-  key: Genre;
-  labelUz: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}
-
-const MOODS: MoodOption[] = [
-  { key: 'comedy', labelUz: 'Kulgi', icon: 'happy-outline' },
-  { key: 'action', labelUz: 'Jangari', icon: 'flash-outline' },
-  { key: 'horror', labelUz: 'Qo‘rqinch', icon: 'skull-outline' },
-  { key: 'romance', labelUz: 'Romantika', icon: 'heart-outline' },
-  { key: 'drama', labelUz: 'Drama', icon: 'film-outline' },
-  { key: 'animation', labelUz: 'Multfilm', icon: 'color-palette-outline' },
+// Static trending movies list matching Stitch specifications
+const TRENDING_MOVIES = [
+  {
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    year: 2024,
+    genres: ['Tarixiy', 'Jangari'],
+    rating: 8.9,
+    runtime: 148,
+    posterBg: '',
+    access: 'free' as const,
+  },
+  {
+    id: 'kadr-bladerunner2049',
+    title: 'Blade Runner 2049',
+    year: 2017,
+    genres: ['Kiberpank', 'Neo-noir'],
+    rating: 8.8,
+    runtime: 164,
+    posterBg: '',
+    access: 'free' as const,
+  },
+  {
+    id: 'kadr-dune2',
+    title: 'Dune: 2-Qism',
+    year: 2024,
+    genres: ['Fantastika', 'Drama'],
+    rating: 8.8,
+    runtime: 166,
+    posterBg: '',
+    access: 'free' as const,
+  },
 ];
 
 export default function HomeScreen() {
@@ -47,10 +66,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
   const activeProfile = useAppStore(s => s.activeProfile);
-  const watchlist = useAppStore(s => s.watchlist);
-  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
-
-  const [selectedMood, setSelectedMood] = useState<Genre | null>(null);
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['home', activeProfile?.maxAge],
@@ -72,34 +87,12 @@ export default function HomeScreen() {
     });
   };
 
-  const handleMoodSelect = (moodKey: Genre | null) => {
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
-    setSelectedMood(prev => (prev === moodKey ? null : moodKey));
-  };
-
   return (
     <LiquidWallpaper>
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Header: Fixed Top Glass Bar */}
+        {/* Header: Pure Liquid Glass Bar without right profile avatar */}
         <View style={styles.header}>
           <KadrBrand size={38} />
-
-          <Pressable
-            onPress={() => router.push('/(auth)/profiles')}
-            style={styles.profileAvatarOrb}
-            accessibilityRole="button"
-            accessibilityLabel="Profilni almashtirish"
-          >
-            <Ionicons
-              name={activeProfile?.isKids ? 'happy' : 'person'}
-              size={17}
-              color={colors.cyan}
-            />
-          </Pressable>
         </View>
 
         <ScrollView
@@ -119,126 +112,14 @@ export default function HomeScreen() {
             />
           }
         >
-          {/* 1. Hero Parallax Carousel of Section 6 (On Top) */}
+          {/* 1. Hero Parallax Carousel on Top */}
           <HeroCarousel onSlidePress={handleMoviePress} />
 
-          {/* 2. User Greeting Section */}
-          <View style={styles.greetingSection}>
-            <Text style={styles.greetingTitle}>
-              Xush kelibsiz, {activeProfile?.name || 'Kinochi'}
-            </Text>
-            <Text style={styles.greetingSubtitle}>
-              Bugun qanday kino ko‘rmoqchisiz?
-            </Text>
-          </View>
-
-          {/* 3. Signature Callout Glass Banner: "Menga kino tanla" */}
-          <Pressable
-            onPress={() => router.push('/pick')}
-            accessibilityRole="button"
-            accessibilityLabel="Menga kino tanla!"
-            style={({ pressed }) => [pressed && styles.cardPressed]}
-          >
-            <GlassSurface
-              variant="card"
-              radius={radii.card}
-              blur={true}
-              style={styles.bannerCard}
-              contentStyle={styles.bannerContent}
-            >
-              <View style={styles.bannerEyebrowRow}>
-                <View style={styles.aiTagPill}>
-                  <Ionicons name="sparkles" size={12} color={colors.cyan} />
-                  <Text style={styles.aiTagText}>10 SONIYADA TANLASH</Text>
-                </View>
-              </View>
-
-              <Text style={styles.bannerTitle}>Menga kino tanla!</Text>
-              <Text style={styles.bannerSubtitle}>
-                3 ta tezkor savol orqali ayni kayfiyatingizga mos filmni toping.
-              </Text>
-
-              <View style={styles.bannerActionRow}>
-                <View style={styles.glowPillBtn}>
-                  <Text style={styles.glowPillBtnText}>Boshlash</Text>
-                  <Ionicons name="arrow-forward" size={14} color="#003640" />
-                </View>
-              </View>
-            </GlassSurface>
-          </Pressable>
-
-          {/* 4. Mood Filter Chips - Pure Glass Capsules with Vector Icons */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.moodsScroll}
-          >
-            <Pressable
-              onPress={() => handleMoodSelect(null)}
-              style={styles.chipPressable}
-            >
-              <GlassSurface
-                variant={selectedMood === null ? 'active' : 'pill'}
-                radius={radii.full}
-                blur={false}
-                style={styles.chipGlass}
-                contentStyle={styles.chipInner}
-              >
-                <Ionicons
-                  name="grid-outline"
-                  size={14}
-                  color={selectedMood === null ? colors.cyanFixed : colors.onSurfaceVariant}
-                />
-                <Text
-                  style={[
-                    styles.chipText,
-                    selectedMood === null && styles.chipTextActive,
-                  ]}
-                >
-                  Barchasi
-                </Text>
-              </GlassSurface>
-            </Pressable>
-
-            {MOODS.map(m => {
-              const isSelected = selectedMood === m.key;
-              return (
-                <Pressable
-                  key={m.key}
-                  onPress={() => handleMoodSelect(m.key)}
-                  style={styles.chipPressable}
-                >
-                  <GlassSurface
-                    variant={isSelected ? 'active' : 'pill'}
-                    radius={radii.full}
-                    blur={false}
-                    style={styles.chipGlass}
-                    contentStyle={styles.chipInner}
-                  >
-                    <Ionicons
-                      name={m.icon}
-                      size={14}
-                      color={isSelected ? colors.cyanFixed : colors.onSurfaceVariant}
-                    />
-                    <Text
-                      style={[
-                        styles.chipText,
-                        isSelected && styles.chipTextActive,
-                      ]}
-                    >
-                      {m.labelUz}
-                    </Text>
-                  </GlassSurface>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {/* 5. Section: Davom ettirish (Continue Watching Glass Cards) */}
+          {/* 2. Section: Davom ettirish (Continue Watching Glass Cards) */}
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="time-outline" size={18} color={colors.cyan} />
+                <Ionicons name="time-outline" size={18} color="#ffffff" />
                 <Text style={styles.sectionTitle}>Davom ettirish</Text>
               </View>
               <Text style={styles.sectionMetaBadge}>2 ta film</Text>
@@ -248,6 +129,8 @@ export default function HomeScreen() {
               {/* Dune 2 */}
               <Pressable
                 onPress={() => handleMoviePress('kadr-dune2')}
+                accessibilityRole="button"
+                accessibilityLabel="Dune: 2-Qism davom ettirish"
               >
                 <GlassSurface
                   variant="card"
@@ -263,7 +146,7 @@ export default function HomeScreen() {
                       contentFit="cover"
                     />
                     <View style={styles.playOrb}>
-                      <Ionicons name="play" size={15} color={colors.cyan} />
+                      <Ionicons name="play" size={15} color="#ffffff" />
                     </View>
                   </View>
 
@@ -274,18 +157,18 @@ export default function HomeScreen() {
                           Dune: 2-Qism
                         </Text>
                         <View style={styles.cwBadgeRow}>
-                          <View style={styles.badgeCyan}>
-                            <Text style={styles.badgeTextCyan}>4K HDR</Text>
+                          <View style={styles.badgeGlass}>
+                            <Text style={styles.badgeTextGlass}>4K HDR</Text>
                           </View>
-                          <View style={styles.badgeAmber}>
-                            <Text style={styles.badgeTextAmber}>DOLBY</Text>
+                          <View style={styles.badgeGlass}>
+                            <Text style={styles.badgeTextGlass}>DOLBY</Text>
                           </View>
                         </View>
                       </View>
                       <Text style={styles.cwRemainingText}>1h 14m qoldi</Text>
                     </View>
 
-                    {/* Progress Rail */}
+                    {/* Luminous Silver/White Progress Rail */}
                     <View style={styles.cwProgressCol}>
                       <View style={styles.progressBarTrack}>
                         <View style={[styles.progressBarFill, { width: '68%' }]} />
@@ -302,6 +185,8 @@ export default function HomeScreen() {
               {/* Interstellar */}
               <Pressable
                 onPress={() => handleMoviePress('kadr-interstellar')}
+                accessibilityRole="button"
+                accessibilityLabel="Interstellar davom ettirish"
               >
                 <GlassSurface
                   variant="card"
@@ -317,7 +202,7 @@ export default function HomeScreen() {
                       contentFit="cover"
                     />
                     <View style={styles.playOrb}>
-                      <Ionicons name="play" size={15} color={colors.cyan} />
+                      <Ionicons name="play" size={15} color="#ffffff" />
                     </View>
                   </View>
 
@@ -328,15 +213,15 @@ export default function HomeScreen() {
                           Interstellar
                         </Text>
                         <View style={styles.cwBadgeRow}>
-                          <View style={styles.badgeCyan}>
-                            <Text style={styles.badgeTextCyan}>IMAX 70MM</Text>
+                          <View style={styles.badgeGlass}>
+                            <Text style={styles.badgeTextGlass}>IMAX 70MM</Text>
                           </View>
                         </View>
                       </View>
                       <Text style={styles.cwRemainingText}>45 daqiqa qoldi</Text>
                     </View>
 
-                    {/* Progress Rail */}
+                    {/* Luminous Silver/White Progress Rail */}
                     <View style={styles.cwProgressCol}>
                       <View style={styles.progressBarTrack}>
                         <View style={[styles.progressBarFill, { width: '82%' }]} />
@@ -352,19 +237,21 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* 6. Section: Hozir trendda (Trending Liquid Glass Rail) */}
+          {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="flame" size={18} color={colors.amber} />
+                <Ionicons name="flame" size={18} color="#ffffff" />
                 <Text style={styles.sectionTitle}>Hozir trendda</Text>
               </View>
               <Pressable
-                onPress={() => router.push('/(tabs)/search')}
+                onPress={() => router.push('/(tabs)/search' as any)}
                 style={styles.seeAllLink}
+                accessibilityRole="button"
+                accessibilityLabel="Hozir trendda barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color={colors.cyan} />
+                <Ionicons name="chevron-forward" size={14} color="#ffffff" />
               </Pressable>
             </View>
 
@@ -373,116 +260,19 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.trendingRail}
             >
-              {[
-                {
-                  id: 'kadr-gladiator2',
-                  title: 'Gladiator II',
-                  year: 2024,
-                  genre: 'Tarixiy, Jangari',
-                  rank: 'TOP 1',
-                  rating: 8.9,
-                  format: '4K UHD',
-                  artKey: 'poster-gladiator2' as const,
-                },
-                {
-                  id: 'kadr-bladerunner2049',
-                  title: 'Blade Runner 2049',
-                  year: 2017,
-                  genre: 'Kiberpank, Neo-noir',
-                  rank: 'TOP 2',
-                  rating: 8.8,
-                  format: 'Dolby 5.1',
-                  artKey: 'poster-bladerunner2049' as const,
-                },
-                {
-                  id: 'kadr-dune2',
-                  title: 'Dune: 2-Qism',
-                  year: 2024,
-                  genre: 'Fantastika, Drama',
-                  rank: 'TOP 3',
-                  rating: 8.8,
-                  format: 'IMAX 70mm',
-                  artKey: 'poster-dune2' as const,
-                },
-              ].map(film => {
-                const isSaved = watchlist.includes(film.id);
-                return (
-                  <Pressable
-                    key={film.id}
-                    onPress={() => handleMoviePress(film.id)}
-                  >
-                    <GlassSurface
-                      variant="card"
-                      radius={radii.card}
-                      blur={false}
-                      style={styles.trendingCard}
-                      contentStyle={styles.trendingCardInner}
-                    >
-                      <View style={styles.trendingPosterWrap}>
-                        <Image
-                          source={localArt[film.artKey]}
-                          style={styles.trendingPosterImg}
-                          contentFit="cover"
-                        />
-                        <View style={styles.trendingPosterScrim} />
-
-                        {/* Top Rank Badge & Bookmark */}
-                        <View style={styles.cardTopRow}>
-                          <View style={styles.rankPillBadge}>
-                            <Text style={styles.rankPillText}>{film.rank}</Text>
-                          </View>
-                          <Pressable
-                            onPress={() => {
-                              try {
-                                Haptics.selectionAsync();
-                              } catch {
-                                // fallback
-                              }
-                              toggleWatchlist(film.id);
-                            }}
-                            style={styles.cardBookmarkOrb}
-                          >
-                            <Ionicons
-                              name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                              size={13}
-                              color={isSaved ? colors.amber : '#ffffff'}
-                            />
-                          </Pressable>
-                        </View>
-
-                        {/* Rating Overlay */}
-                        <View style={styles.cardRatingBadge}>
-                          <Ionicons name="star" size={11} color={colors.amber} />
-                          <Text style={styles.cardRatingText}>
-                            {film.rating.toFixed(1)}
-                          </Text>
-                        </View>
-                      </View>
-
-                      <View style={styles.trendingInfoCol}>
-                        <Text style={styles.trendingTitle} numberOfLines={1}>
-                          {film.title}
-                        </Text>
-                        <Text style={styles.trendingMeta} numberOfLines={1}>
-                          {`${film.year} \u2022 ${film.genre}`}
-                        </Text>
-                        <View style={styles.trendingBadgesRow}>
-                          <View style={styles.badgeCyan}>
-                            <Text style={styles.badgeTextCyan}>O'zbekcha</Text>
-                          </View>
-                          <View style={styles.badgeGlass}>
-                            <Text style={styles.badgeTextGlass}>{film.format}</Text>
-                          </View>
-                        </View>
-                      </View>
-                    </GlassSurface>
-                  </Pressable>
-                );
-              })}
+              {TRENDING_MOVIES.map((film, index) => (
+                <MovieCard
+                  key={film.id}
+                  movie={film}
+                  onPress={() => handleMoviePress(film.id)}
+                  rank={`TOP ${index + 1}`}
+                  formatTag={index === 0 ? '4K UHD' : index === 1 ? 'Dolby 5.1' : 'IMAX 70mm'}
+                />
+              ))}
             </ScrollView>
           </View>
 
-          {/* Catalog Rows (Loading, Error or Dynamic Feed) */}
+          {/* 4. Catalog Rows: Yangi premyeralar & Yuqori reytingli durdonalar */}
           {isLoading ? (
             <View style={styles.loaderWrap}>
               <RowSkeleton />
@@ -492,14 +282,6 @@ export default function HomeScreen() {
             <ErrorState onRetry={refetch} />
           ) : (
             <>
-              {selectedMood && data?.moods[selectedMood] && (
-                <Row
-                  title={MOODS.find(m => m.key === selectedMood)?.labelUz || 'Tanlangan'}
-                  movies={data.moods[selectedMood] || []}
-                  onMoviePress={movie => handleMoviePress(movie.id)}
-                />
-              )}
-
               {data?.newReleases && data.newReleases.length > 0 && (
                 <Row
                   title="Yangi premyeralar"
@@ -536,154 +318,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    height: 60,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    backgroundColor: 'rgba(7, 10, 19, 0.40)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.15)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.20)',
     zIndex: 50,
-  },
-  profileAvatarOrb: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.4)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
   },
   scrollContent: {
     paddingBottom: 40,
   },
-  greetingSection: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
-  },
-  greetingTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: -0.3,
-  },
-  greetingSubtitle: {
-    fontSize: 13,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  bannerCard: {
-    position: 'relative',
-    marginHorizontal: spacing.md,
-    marginTop: spacing.xs,
-    marginBottom: spacing.md,
-  },
-  bannerContent: {
-    padding: spacing.md,
-  },
-  cardPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.98 }],
-  },
-  bannerEyebrowRow: {
-    flexDirection: 'row',
-    marginBottom: 6,
-  },
-  aiTagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
-  },
-  aiTagText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.cyan,
-    letterSpacing: 0.8,
-  },
-  bannerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#ffffff',
-    marginBottom: 4,
-  },
-  bannerSubtitle: {
-    fontSize: 13,
-    color: colors.onSurfaceVariant,
-    lineHeight: 18,
-    marginBottom: spacing.sm,
-  },
-  bannerActionRow: {
-    flexDirection: 'row',
-  },
-  glowPillBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.cyan,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: radii.full,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.6,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  glowPillBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#003640',
-  },
-  moodsScroll: {
-    paddingHorizontal: spacing.md,
-    gap: 8,
-    paddingBottom: spacing.sm,
-  },
-  chipPressable: {
-    overflow: 'visible',
-  },
-  chipGlass: {
-    borderRadius: radii.full,
-  },
-  chipInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.onSurfaceVariant,
-  },
-  chipTextActive: {
-    color: colors.primaryFixed,
-    fontWeight: '700',
-  },
   sectionWrap: {
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.md,
+    marginVertical: spacing.md,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    paddingHorizontal: spacing.md,
+    marginBottom: 10,
   },
   sectionTitleRow: {
     flexDirection: 'row',
@@ -692,45 +347,52 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#ffffff',
     letterSpacing: -0.2,
   },
   sectionMetaBadge: {
     fontSize: 11,
-    color: colors.onSurfaceVariant,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.70)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   seeAllLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 3,
   },
   seeAllText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.cyan,
+    color: '#ffffff',
   },
   continueWatchingStack: {
-    gap: 12,
+    paddingHorizontal: spacing.md,
+    gap: 10,
   },
   cwCard: {
+    width: '100%',
     borderRadius: radii.card,
   },
   cwCardInner: {
     flexDirection: 'row',
-    alignItems: 'center',
     padding: 10,
     gap: 12,
+    alignItems: 'center',
   },
   cwThumbWrap: {
-    width: 108,
+    width: 105,
     height: 76,
-    borderRadius: 14,
+    borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: colors.surfaceContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: 'rgba(15, 19, 31, 0.60)',
   },
   cwThumbImage: {
     width: '100%',
@@ -738,19 +400,22 @@ const styles = StyleSheet.create({
   },
   playOrb: {
     position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -16 }, { translateY: -16 }],
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(15, 25, 45, 0.75)',
-    borderWidth: 1.5,
-    borderColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.40)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 4,
     paddingLeft: 2,
   },
   cwInfoCol: {
@@ -779,30 +444,10 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 3,
   },
-  badgeCyan: {
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 4,
-  },
-  badgeTextCyan: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.cyan,
-  },
-  badgeAmber: {
-    backgroundColor: 'rgba(255, 185, 95, 0.15)',
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 4,
-  },
-  badgeTextAmber: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.amber,
-  },
   badgeGlass: {
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 4,
@@ -810,12 +455,12 @@ const styles = StyleSheet.create({
   badgeTextGlass: {
     fontSize: 9,
     fontWeight: '600',
-    color: colors.onSurfaceVariant,
+    color: '#ffffff',
   },
   cwRemainingText: {
     fontSize: 10,
     fontWeight: '600',
-    color: colors.amber,
+    color: 'rgba(255, 255, 255, 0.85)',
   },
   cwProgressCol: {
     gap: 3,
@@ -823,12 +468,12 @@ const styles = StyleSheet.create({
   progressBarTrack: {
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: colors.cyan,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 2.5,
   },
   progressLabelsRow: {
@@ -838,7 +483,7 @@ const styles = StyleSheet.create({
   },
   progressPercentText: {
     fontSize: 10,
-    color: colors.onSurfaceVariant,
+    color: 'rgba(255, 255, 255, 0.70)',
   },
   restartBtnText: {
     fontSize: 10,
@@ -846,106 +491,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   trendingRail: {
-    gap: 12,
+    paddingLeft: spacing.md,
+    paddingRight: 4,
     paddingVertical: 4,
-  },
-  trendingCard: {
-    width: 184,
-    borderRadius: radii.card,
-  },
-  trendingCardInner: {
-    padding: 10,
-  },
-  trendingPosterWrap: {
-    width: '100%',
-    height: 230,
-    borderRadius: 16,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: colors.surfaceContainer,
-  },
-  trendingPosterImg: {
-    width: '100%',
-    height: '100%',
-  },
-  trendingPosterScrim: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(10, 14, 26, 0.25)',
-  },
-  cardTopRow: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    right: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  rankPillBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 185, 95, 0.25)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 185, 95, 0.5)',
-  },
-  rankPillText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: colors.amber,
-  },
-  cardBookmarkOrb: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(15, 25, 45, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardRatingBadge: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(15, 25, 45, 0.85)',
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-  },
-  cardRatingText: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  trendingInfoCol: {
-    paddingTop: 8,
-    paddingHorizontal: 2,
-    gap: 2,
-  },
-  trendingTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  trendingMeta: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-  },
-  trendingBadgesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
   },
   loaderWrap: {
     paddingTop: spacing.md,
