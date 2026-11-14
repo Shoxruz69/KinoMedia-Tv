@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import * as Crypto from 'expo-crypto';
+import { digestStringSha256 } from '../../src/utils/crypto';
 import { Button } from '../../src/components/Button';
 import { useAppStore } from '../../src/store';
 import { Profile } from '../../src/types';
@@ -60,10 +60,7 @@ export default function ProfilesScreen() {
   const handleVerifyPin = async () => {
     if (!selectedProfileForPin || !selectedProfileForPin.pinHash) return;
 
-    const hash = await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.SHA256,
-      enteredPin
-    );
+    const hash = await digestStringSha256(enteredPin);
 
     if (hash === selectedProfileForPin.pinHash) {
       const p = selectedProfileForPin;
@@ -80,10 +77,7 @@ export default function ProfilesScreen() {
 
     let pinHash: string | undefined;
     if (pin.trim()) {
-      pinHash = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        pin.trim()
-      );
+      pinHash = await digestStringSha256(pin.trim());
     }
 
     try {
