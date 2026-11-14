@@ -11,16 +11,19 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { localArt } from '../../assets/art';
+import { useAppStore } from '../store';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface LiquidWallpaperProps {
   customImageUri?: string;
+  customArtKey?: keyof typeof localArt;
   children?: React.ReactNode;
 }
 
-export function LiquidWallpaper({ customImageUri, children }: LiquidWallpaperProps) {
+export function LiquidWallpaper({ customImageUri, customArtKey, children }: LiquidWallpaperProps) {
   const [reduceMotion, setReduceMotion] = useState(false);
+  const selectedWallpaper = useAppStore(s => s.selectedWallpaper);
 
   // Drift shared values for the three chromatic orbs
   const driftX1 = useSharedValue(0);
@@ -101,19 +104,26 @@ export function LiquidWallpaper({ customImageUri, children }: LiquidWallpaperPro
       {/* 1. Underlying Liquid Cosmic Wallpaper */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Image
-          source={customImageUri ? { uri: customImageUri } : localArt['background-cosmic']}
+          source={
+            customImageUri
+              ? { uri: customImageUri }
+              : customArtKey
+              ? localArt[customArtKey]
+              : (localArt[selectedWallpaper as keyof typeof localArt] || localArt['wallpaper-interstellar'] || localArt['background-cosmic'])
+          }
           style={styles.backgroundImage}
           contentFit="cover"
           priority="high"
         />
 
-        {/* 2. Darkening vertical gradient (40%/30%/60% alpha) */}
+        {/* 2. Lightened darkening vertical gradient for ultra-transparent glass */}
         <LinearGradient
           colors={[
             'rgba(10, 14, 26, 0.40)',
-            'rgba(10, 14, 26, 0.30)',
-            'rgba(10, 14, 26, 0.60)',
+            'rgba(10, 14, 26, 0.18)',
+            'rgba(10, 14, 26, 0.65)',
           ]}
+          locations={[0, 0.35, 1]}
           style={StyleSheet.absoluteFill}
         />
 

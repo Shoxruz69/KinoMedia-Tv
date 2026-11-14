@@ -98,45 +98,64 @@ export function GlassSurface({
   const isGlow = variant === 'glow';
   const effectiveRadius = isPill ? radii.full : radius;
 
-  // Background tint gradients
+  // Ultra-Transparent Crystal Glass Gradients (Aether Liquid Refraction System)
   let bgGradientColors: readonly [string, string, ...string[]] = [
-    'rgba(255, 255, 255, 0.09)',
+    'rgba(255, 255, 255, 0.07)',
     'rgba(255, 255, 255, 0.02)',
+    'rgba(76, 215, 246, 0.03)',
   ];
   let rimColors: readonly [string, string, ...string[]] = [
-    'rgba(255, 255, 255, 0.40)',
-    'rgba(6, 182, 212, 0.20)',
+    'rgba(255, 255, 255, 0.35)',
+    'rgba(255, 255, 255, 0.15)',
   ];
 
   if (isActive) {
     bgGradientColors = [
-      'rgba(76, 215, 246, 0.25)',
-      'rgba(15, 23, 42, 0.70)',
+      'rgba(76, 215, 246, 0.20)',
+      'rgba(255, 185, 95, 0.10)',
+      'rgba(76, 215, 246, 0.05)',
     ];
     rimColors = [
-      'rgba(76, 215, 246, 0.65)',
-      'rgba(255, 185, 95, 0.35)',
+      'rgba(76, 215, 246, 0.70)',
+      'rgba(255, 185, 95, 0.40)',
     ];
   } else if (isGlow) {
-    bgGradientColors = ['#4cd7f6', '#06b6d4', '#ffb95f'];
-    rimColors = ['rgba(255, 255, 255, 0.7)', 'rgba(255, 185, 95, 0.4)'];
-  } else if (variant === 'elevated') {
+    // Primary CTA: Luminous Transparent Glass Lens (NOT solid opaque)
     bgGradientColors = [
-      'rgba(255, 255, 255, 0.12)',
-      'rgba(255, 255, 255, 0.04)',
+      'rgba(76, 215, 246, 0.24)',
+      'rgba(6, 182, 212, 0.16)',
+      'rgba(255, 185, 95, 0.20)',
     ];
     rimColors = [
-      'rgba(255, 255, 255, 0.45)',
-      'rgba(6, 182, 212, 0.25)',
+      'rgba(76, 215, 246, 0.75)',
+      'rgba(255, 185, 95, 0.45)',
+    ];
+  } else if (variant === 'elevated') {
+    bgGradientColors = [
+      'rgba(255, 255, 255, 0.08)',
+      'rgba(255, 255, 255, 0.03)',
+    ];
+    rimColors = [
+      'rgba(255, 255, 255, 0.40)',
+      'rgba(76, 215, 246, 0.20)',
     ];
   } else if (isSheet) {
     bgGradientColors = [
-      'rgba(255, 255, 255, 0.12)',
-      'rgba(15, 25, 45, 0.85)',
+      'rgba(255, 255, 255, 0.10)',
+      'rgba(255, 255, 255, 0.03)',
     ];
     rimColors = [
-      'rgba(255, 255, 255, 0.50)',
-      'rgba(6, 182, 212, 0.30)',
+      'rgba(255, 255, 255, 0.42)',
+      'rgba(76, 215, 246, 0.22)',
+    ];
+  } else if (isPill) {
+    bgGradientColors = [
+      'rgba(255, 255, 255, 0.10)',
+      'rgba(255, 255, 255, 0.03)',
+    ];
+    rimColors = [
+      'rgba(255, 255, 255, 0.35)',
+      'rgba(255, 255, 255, 0.15)',
     ];
   }
 
@@ -209,19 +228,17 @@ export function GlassSurface({
           />
 
           {/* Layer D: Specular Highlight (Top-lit crest & line) */}
-          {!isGlow && (
-            <>
-              {/* Top Highlight Specular Crest */}
-              <LinearGradient
-                colors={['rgba(255, 255, 255, 0.35)', 'transparent']}
-                start={{ x: 0.5, y: 0 }}
-                end={{ x: 0.5, y: 1 }}
-                style={styles.specularCrest}
-              />
-              {/* Ultra-fine 1dp Inner Top Line */}
-              <View style={styles.specularTopLine} />
-            </>
-          )}
+          <LinearGradient
+            colors={[
+              isGlow || isActive ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.45)',
+              'transparent',
+            ]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={styles.specularCrest}
+          />
+          {/* Ultra-fine 1dp Inner Top Line */}
+          <View style={styles.specularTopLine} />
 
           {/* Layer F: Children Content */}
           <View

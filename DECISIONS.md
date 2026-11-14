@@ -68,7 +68,26 @@ This document tracks all design and implementation decisions made in accordance 
   - **Dock Badge**: Added vibrant `YANGI` pill badge to the `Treylerlar` tab on the floating glass dock.
   - **Zero Raw Emojis**: 100% `@expo/vector-icons` (`Ionicons`).
 
-
-
-
+## 9. Onboarding Auth & Interactive Wallpaper Picker in Ultra-Transparent Liquid Glass
+- **Registration & OTP Auth (`app/(auth)/phone.tsx`)**:
+  - Replaced dark opaque surfaces with see-through crystal optical glass (`rgba(255, 255, 255, 0.04)` to `0.08`, zero opaque dark blocks).
+  - Phone capsule with `UZ +998` pill and checkmark orb.
+  - 6-digit glass refractive OTP boxes with animated cursor, countdown timer, and haptic keyboard input.
+  - Luminous transparent glass lens CTA ("Tasdiqlash va Davom etish") with specular top reflection and cyan glow aura.
+  - 1-click Telegram login pill with Telegram icon and cyan glass styling.
+  - Seamless route transition to `/(auth)/wallpaper`.
+- **Wallpaper & Theme Picker (`app/(auth)/wallpaper.tsx`)**:
+  - Complete implementation of Stitch Package 2 ("Ilova uchun fon tanlash").
+  - 6 cinema wallpapers with local offline asset caching (`wallpaper-interstellar`, `wallpaper-dune`, `wallpaper-bladerunner`, `wallpaper-gladiator`, `wallpaper-oppenheimer`, `wallpaper-matrix`).
+  - Active selection card: 3:4 preview, glowing cyan refractive rim (`rgba(76, 215, 246, 0.70)`), top-right cyan checkmark orb, and top-left "Hozir tanlandi ✨" glass badge.
+  - Live reactive wallpaper persistence: Tapping any card immediately changes `selectedWallpaper` in `useAppStore`, `AsyncStorage`, and `localStorage`, instantly re-rendering `LiquidWallpaper` in real-time across the app.
+  - OLED optimization specular notice card with glass icon.
+  - Primary CTA lens: dynamic text `'{title}' fonida boshlash 🚀`, luminous transparent glass lens with top specular reflection, loading spinner, and transition to `/(tabs)`.
+  - Secondary CTA pill: "Keyinroq tanlash (Standart fon)" in transparent crystal glass.
+- **Global Theme Persistence & Profile Integration**:
+  - `src/store/index.ts`: added `selectedWallpaper` with automatic storage synchronization.
+  - `src/ui/LiquidWallpaper.tsx`: reactive store subscription and lightened gradient scrim so wallpapers shine through all floating liquid glass surfaces.
+  - `app/(tabs)/profile.tsx`: added "Ilova kino foni" menu item allowing users to revisit and change wallpapers from Profile at any time.
+- **Glass Container Layout Polish (`app/(tabs)/search.tsx`)**:
+  - Constrained search input container with `minHeight: 48, maxHeight: 52` and `overflow: 'hidden'`, completely preventing the arch dome distortion seen in earlier testing screenshots.
 

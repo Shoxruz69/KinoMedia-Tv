@@ -77,6 +77,15 @@ export default function ProfileScreen() {
       onPress: () => router.push('/(auth)/profiles'),
     },
     {
+      id: 'wallpaper',
+      title: 'Ilova kino foni',
+      subtitle: 'Liquid Glass fonini o‘zgartirish',
+      iconName: 'image-outline' as const,
+      iconColor: colors.cyan,
+      badge: 'FON',
+      onPress: () => router.push('/(auth)/wallpaper' as any),
+    },
+    {
       id: 'settings',
       title: 'Sozlamalar va shaffoflik',
       subtitle: 'Til, sifat, bildirishnomalar',

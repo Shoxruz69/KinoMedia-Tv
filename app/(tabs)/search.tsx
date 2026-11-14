@@ -753,10 +753,13 @@ const styles = StyleSheet.create({
   },
   searchGlassPill: {
     width: '100%',
+    minHeight: 48,
+    maxHeight: 52,
     position: 'relative',
     borderRadius: radii.full,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.18)',
+    overflow: 'hidden',
   },
   searchGlassPillFocused: {
     borderColor: colors.primaryContainer,

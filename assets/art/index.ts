@@ -11,6 +11,12 @@ export const localArt = {
   'trailer-gladiator2': require('./trailer-gladiator2.jpg'),
   'poster-dune2': require('./poster-dune2.jpg'),
   'poster-bladerunner2049': require('./poster-bladerunner2049.jpg'),
+  'wallpaper-interstellar': require('./wallpaper-interstellar.jpg'),
+  'wallpaper-dune': require('./wallpaper-dune.jpg'),
+  'wallpaper-bladerunner': require('./wallpaper-bladerunner.jpg'),
+  'wallpaper-gladiator': require('./wallpaper-gladiator.jpg'),
+  'wallpaper-oppenheimer': require('./wallpaper-oppenheimer.jpg'),
+  'wallpaper-matrix': require('./wallpaper-matrix.jpg'),
 } as const;
 
 export type LocalArtKey = keyof typeof localArt;

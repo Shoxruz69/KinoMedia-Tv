@@ -16,6 +16,7 @@ export default function AuthLayout() {
       <Stack.Screen name="otp" />
       <Stack.Screen name="telegram" />
       <Stack.Screen name="profiles" />
+      <Stack.Screen name="wallpaper" />
     </Stack>
   );
 }

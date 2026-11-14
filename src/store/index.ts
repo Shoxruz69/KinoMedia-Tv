@@ -48,10 +48,14 @@ interface AppState {
   // Settings
   settings: AppSettings;
 
+  // Selected ambient wallpaper
+  selectedWallpaper: string;
+
   // Actions
   setUser: (user: User | null) => void;
   setProfiles: (profiles: Profile[]) => void;
   setActiveProfile: (profile: Profile | null) => void;
+  setSelectedWallpaper: (key: string) => void;
   toggleWatchlist: (movieId: string) => void;
   toggleFavorite: (movieId: string) => void;
   addDownload: (item: DownloadItem) => void;
@@ -81,8 +85,19 @@ export const useAppStore = create<AppState>()(
         notificationsEnabled: true,
         watchlistReminders: true,
       },
+      selectedWallpaper: 'wallpaper-interstellar',
 
       setUser: user => set({ user }),
+      setSelectedWallpaper: key => {
+        set({ selectedWallpaper: key });
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('kadr_selected_wallpaper', key);
+          }
+        } catch {
+          // ignore web storage error
+        }
+      },
       setProfiles: profiles => {
         const currentActive = get().activeProfile;
         const stillExists = profiles.find(p => p.id === currentActive?.id);
