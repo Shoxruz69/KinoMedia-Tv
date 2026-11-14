@@ -150,24 +150,6 @@ export default function SettingsScreen() {
         <View style={styles.groupCard}>
           <View style={styles.rowItem}>
             <View style={styles.rowLeft}>
-              <Ionicons name="cellular-outline" size={20} color={tokens.colors.gold} />
-              <View>
-                <Text style={styles.rowLabel}>Trafik tejash rejimi</Text>
-                <Text style={styles.rowSub}>Sifatni 720p/480p gacha cheklaydi</Text>
-              </View>
-            </View>
-            <Switch
-              value={settings.dataSaver}
-              onValueChange={val => updateSettings({ dataSaver: val })}
-              trackColor={{ false: tokens.colors.background, true: tokens.colors.gold }}
-              thumbColor={tokens.colors.textPrimary}
-            />
-          </View>
-
-          <View style={styles.separator} />
-
-          <View style={styles.rowItem}>
-            <View style={styles.rowLeft}>
               <Ionicons name="play-skip-forward-outline" size={20} color={tokens.colors.gold} />
               <View>
                 <Text style={styles.rowLabel}>Keyingi qismni avto-ijro</Text>
@@ -201,24 +183,6 @@ export default function SettingsScreen() {
               thumbColor={tokens.colors.textPrimary}
             />
           </View>
-        </View>
-
-        {/* Section: Xavfsizlik va PIN */}
-        <Text style={styles.sectionHeader}>Xavfsizlik</Text>
-        <View style={styles.groupCard}>
-          <TouchableOpacity
-            style={styles.rowItem}
-            onPress={() => setPinModalVisible(true)}
-          >
-            <View style={styles.rowLeft}>
-              <Ionicons name="lock-closed-outline" size={20} color={tokens.colors.gold} />
-              <View>
-                <Text style={styles.rowLabel}>Bolalar profili PIN-kodi</Text>
-                <Text style={styles.rowSub}>Cheklovlarni boshqarish uchun</Text>
-              </View>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={tokens.colors.textMuted} />
-          </TouchableOpacity>
         </View>
 
         {/* Section: Hisob ma'lumotlari & Xavfli hudud */}

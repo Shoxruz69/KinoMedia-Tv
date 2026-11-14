@@ -182,6 +182,31 @@ This document tracks all design and implementation decisions made in accordance 
   - Horizontal stills and 4K trailer cards.
   - Smart player settings card with Kadr Eco toggle switch, Oflayn kesh progress, and Birga ko'rish room shortcut.
 
+## 13. Profile Navigation Fix & Pure Colorless Crystal Liquid Glass Sheets System
+- **Profile Redirection Bug Completely Resolved**:
+  - Eliminated all catch-all `router.push('/settings')` calls from `app/(tabs)/profile.tsx` that previously hijacked profile rows and redirected users to the old dark settings screen.
+  - Replaced all profile actions with dedicated in-place modal sheets (`GlassSurface variant="sheet"`) and direct tab navigation.
+- **Removed Retired Items**:
+  - Completely deleted `"Kadr Eco (Trafik tejash)"` row and its toggle from the `KINO TAJRIBASI` section.
+  - Completely deleted `"Bolalar xavfsiz rejimi [PIN]"` row and its toggle from the `QURILMALAR VA XAVFSIZLIK` section.
+  - Cleaned `app/settings.tsx`: Removed `"Trafik tejash rejimi"` and `"Bolalar profili PIN-kodi"` rows and unused states.
+- **Top 3 Stat Cards Navigation**:
+  - `148 s / Tomosha vaqti`: Opens the dedicated `"Ko'rish tarixi"` Liquid Glass bottom sheet.
+  - `18 ta / Sevimlilar`: Routes cleanly to `/(tabs)/favorites`.
+  - `4.8 GB / Oflayn xotira`: Opens the dedicated `"Oflayn yuklanmalar"` Liquid Glass bottom sheet.
+- **Dedicated Interactive Liquid Glass Sheets**:
+  - **Ko'rish tarixi (`history`)**: Lists active viewing history (*Oppenheimer*, *Dune: 2-Qism*, *Interstellar*) with progress bars, direct movie watch player launch triggers, and `"Tarixni tozalash"` action.
+  - **Oflayn yuklanmalar (`downloads`)**: Lists downloaded titles (*Dune: 2-Qism* — 2.6 GB, *Interstellar* — 2.2 GB) with direct offline playback triggers, per-item delete buttons, live storage calculation, and `"Barcha yuklanmalarni tozalash"` action.
+  - **Video va audio sifati (`quality`)**: Interactive selection for Video (4K HDR, 1080p, 720p, Avtomatik), Audio (Dolby Atmos, 5.1 Surround, Stereo), and Frame Rate (60 fps, 24 fps) which live-updates the Profile row subtitle.
+  - **Til va subtitr sozlamalari (`language`)**: Interactive selection for app/dubbing language, subtitle language, and subtitle font size (Kichik, O'rta, Katta) with live subtitle sync.
+  - **Ulangan qurilmalar (`devices`)**: Real device session management (*Samsung QLED TV 4K*, *iPhone 15 Pro*, *iPad Air*) with "Joriy qurilma" tag, per-device "Chiqarish" buttons, and "Barcha boshqa qurilmalardan chiqish" action.
+  - **Akkauntdan xavfsiz chiqish (`logout`)**: Crystal glass modal dialog with warning orb, cancellation, and secure token wipe and redirection.
+  - **Bildirishnomalar (`notifications`)**: Glass sheet displaying notifications, premiere alerts, and PRO privileges.
+- **Tactile Feedback & Zero Emojis**:
+  - Haptic feedback across all selections, sheet dismissals, and deletions.
+  - 100% `@expo/vector-icons` (`Ionicons`), zero raw emojis.
+
+
 
 
 
