@@ -1,6 +1,7 @@
 import {
   computeHeroParallax,
   computeCinemaWindowParallax,
+  computeBookPageFlip,
 } from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
@@ -78,5 +79,51 @@ describe('computeCinemaWindowParallax', () => {
     expect(res.incomingTitleTranslateY).toBe(0);
     expect(res.outgoingTitleOpacity).toBe(0);
     expect(res.outgoingTitleTranslateY).toBe(-6);
+  });
+});
+
+describe('computeBookPageFlip', () => {
+  it('computes forward page-turn initial state (progress = 0, dir = 1)', () => {
+    const res = computeBookPageFlip(0, 1);
+    expect(res.currentPageRotateY).toBe(0);
+    expect(res.nextPageRotateY).toBe(0);
+    expect(res.currentPageScale).toBe(1);
+    expect(res.nextPageScale).toBeCloseTo(0.985);
+    expect(res.currentShadeOpacity).toBe(0);
+    expect(res.nextShadeOpacity).toBeCloseTo(0.65);
+    expect(res.isCurrentLeaf).toBe(true);
+  });
+
+  it('computes forward page-turn completed state (progress = 1, dir = 1)', () => {
+    const res = computeBookPageFlip(1, 1);
+    expect(res.currentPageRotateY).toBe(-108);
+    expect(res.nextPageRotateY).toBe(0);
+    expect(res.currentPageScale).toBe(1);
+    expect(res.nextPageScale).toBe(1);
+    expect(res.currentShadeOpacity).toBeCloseTo(0.85);
+    expect(res.nextShadeOpacity).toBe(0);
+    expect(res.isCurrentLeaf).toBe(true);
+  });
+
+  it('computes backward page-turn initial state (progress = 0, dir = -1)', () => {
+    const res = computeBookPageFlip(0, -1);
+    expect(res.currentPageRotateY).toBe(0);
+    expect(res.nextPageRotateY).toBe(-108);
+    expect(res.currentPageScale).toBe(1);
+    expect(res.nextPageScale).toBe(1);
+    expect(res.currentShadeOpacity).toBe(0);
+    expect(res.nextShadeOpacity).toBeCloseTo(0.85);
+    expect(res.isCurrentLeaf).toBe(false);
+  });
+
+  it('computes backward page-turn completed state (progress = 1, dir = -1)', () => {
+    const res = computeBookPageFlip(1, -1);
+    expect(res.currentPageRotateY).toBe(0);
+    expect(res.nextPageRotateY).toBe(0);
+    expect(res.currentPageScale).toBeCloseTo(0.985);
+    expect(res.nextPageScale).toBe(1);
+    expect(res.currentShadeOpacity).toBeCloseTo(0.55);
+    expect(res.nextShadeOpacity).toBe(0);
+    expect(res.isCurrentLeaf).toBe(false);
   });
 });

@@ -314,6 +314,23 @@ This document tracks all design and implementation decisions made in accordance 
   - Tapping heart button triggers spring pop, updates Zustand store (`watchlist` & `favorites` simultaneously), and removes the card from `Sevimlilar` with zero latency.
   - Updated `MovieCardSkeleton` (`src/components/Skeleton.tsx`) to match the self-contained 120x182 card without redundant bottom text skeletons.
 
+## 23. Full-Width Edge-to-Edge Hero Banner & Realistic 3D Book Page-Flip Physics ("Kitob Betidek Ochilib O'tsin")
+- **Full-Width Edge-to-Edge Layout (`src/ui/HeroCarousel.tsx`)**:
+  - Removed all outer horizontal margins/padding (`marginHorizontal: 0`, `paddingHorizontal: 0`). The Hero Banner extends **100% full-width (`width: SCREEN_WIDTH`)**, touching both the left and right screen borders with zero empty side gaps.
+  - Preserved **24px rounded corners (`borderRadius: 24`, `overflow: 'hidden'`)**, ensuring the banner container maintains its signature curved corners above the fold.
+  - Slide content contains strictly two elements: high-res widescreen artwork + dark bottom gradient scrim + centered bold movie title (`fontSize: 21`, `fontWeight: '800'`).
+- **Tactile 3D Book Page-Flip Physics (`src/ui/HeroCarousel.tsx` & `src/ui/heroCarouselMath.ts`)**:
+  - Left Spine Pivot: Every turning page anchors to the left edge using Reanimated 3D transform matrices (`perspective: 1400`, `translateX: -HALF_WIDTH`, `rotateY`, `translateX: HALF_WIDTH`).
+  - Forward Page Turn (`dir = 1`):
+    - Current page (top layer, `zIndex: 20`): lifts and folds smoothly to the left (`rotateY: 0deg -> -108deg`, `640ms`, `Easing.bezier(0.22, 1, 0.36, 1)`), disappearing past vertical (`angle <= -90deg`).
+    - Dynamic fold shading & paper crease highlight (`LinearGradient` with opacity `p * 0.85`) and casting a soft book leaf shadow (`18px 0 38px rgba(0,0,0,0.75)`).
+    - Next page underneath (`zIndex: 10`): waits flat underneath and gently scales up (`scale: 0.985 -> 1.0`) as its dimming shadow lifts (`opacity: 0.65 -> 0`).
+  - Backward Page Turn (`dir = -1`):
+    - Previous page (top layer, `zIndex: 20`): unfolds smoothly from the left spine (`rotateY: -108deg -> 0deg`).
+    - Current page underneath (`zIndex: 10`): recedes slightly (`scale: 1.0 -> 0.985`, shadow `0 -> 0.55`).
+  - Interactive Finger-Drag: Follows finger drag 1:1 in real time, with smooth deceleration snap on release.
+  - Auto-play: Auto-turns every 4.5 seconds (pausing while touched/dragged). Tapping opens the movie detail screen.
+
 
 
 

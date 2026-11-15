@@ -21,13 +21,18 @@ export interface CinemaWindowParallaxTransform {
   outgoingTitleTranslateY: number;
 }
 
+export interface BookPageFlipTransform {
+  currentPageRotateY: number;
+  nextPageRotateY: number;
+  currentPageScale: number;
+  nextPageScale: number;
+  currentShadeOpacity: number;
+  nextShadeOpacity: number;
+  isCurrentLeaf: boolean;
+}
+
 /**
- * Computes exact 3D depth-curtain parallax push transform:
- * - incoming translateX = (1 - p) * W
- * - outgoing translateX = -p * 0.3 * W
- * - outgoing scale = 1 - p * 0.06 (3D depth recession down to 0.94)
- * - scrim opacity = p * 0.45
- * - title crossfade & translateY
+ * Computes exact 3D depth-curtain parallax push transform
  */
 export function computeHeroParallax(
   progress: number,
@@ -46,11 +51,7 @@ export function computeHeroParallax(
 }
 
 /**
- * Computes clean Cinema Window Parallax (Dual-Layer Filmstrip Glide):
- * - Zero blue borders or neon glow
- * - Outer card translation with subtle depth recession (scale 1 -> 0.95)
- * - Inner 4K image counter-shift (±14%-18%) creating window depth
- * - Synchronized title glide (translateY 6 -> 0, opacity 0.35 -> 1)
+ * Computes clean Cinema Window Parallax (Dual-Layer Filmstrip Glide)
  */
 export function computeCinemaWindowParallax(
   progress: number,
@@ -71,5 +72,41 @@ export function computeCinemaWindowParallax(
     incomingTitleTranslateY: (1 - p) * 6,
     outgoingTitleOpacity: 1 - p,
     outgoingTitleTranslateY: p === 0 ? 0 : -p * 6,
+  };
+}
+
+/**
+ * Computes realistic 3D Book Page-Flip Physics:
+ * - perspective 1400 anchored to left spine
+ * - forward: current page rotateY 0 -> -108deg, next page scale 0.985 -> 1.0
+ * - backward: previous page rotateY -108deg -> 0deg, current page scale 1.0 -> 0.985
+ * - dynamic fold shading & paper crease highlights
+ */
+export function computeBookPageFlip(
+  progress: number,
+  dir: 1 | -1 = 1
+): BookPageFlipTransform {
+  const p = Math.max(0, Math.min(1, progress));
+
+  if (dir > 0) {
+    return {
+      currentPageRotateY: p === 0 ? 0 : -p * 108,
+      nextPageRotateY: 0,
+      currentPageScale: 1,
+      nextPageScale: 0.985 + p * 0.015,
+      currentShadeOpacity: p * 0.85,
+      nextShadeOpacity: 0.65 * (1 - p),
+      isCurrentLeaf: true,
+    };
+  }
+
+  return {
+    currentPageRotateY: 0,
+    nextPageRotateY: p === 1 ? 0 : -108 * (1 - p),
+    currentPageScale: 1 - p * 0.015,
+    nextPageScale: 1,
+    currentShadeOpacity: p * 0.55,
+    nextShadeOpacity: 0.85 * (1 - p),
+    isCurrentLeaf: false,
   };
 }
