@@ -299,20 +299,20 @@ This document tracks all design and implementation decisions made in accordance 
 - **Global CSS Overrides**: Injected CSS variables and `.liquid-glass` solid dark overrides into root HTML files.
 - **Preservation of Functionality**: All animations, carousels, custom video controls, modals, and data hooks remain 100% operational with zero regressions.
 
-## 21. Removal of Cyan/Blue Light-Edge & Implementation of Clean "Cinema Window Parallax" Hero Transition
-- **Zero Blue / Cyan Light or Glowing Edges (`src/ui/HeroCarousel.tsx`)**:
-  - Completely deleted the `.is-incoming` cyan border (`border-left: 1.5px solid rgba(26, 210, 243, ...)`), the `cyanLaserEdge` overlay bar, and all cyan/blue `box-shadow` glows.
-  - Slide frames are now 100% clean, natural, and borderless (`borderWidth: 0`), utilizing only a subtle, natural dark cinema depth shadow (`shadowColor: '#000000'`, `shadowOffset: { width: -14, height: 0 }`, `shadowOpacity: 0.65`, `shadowRadius: 32`) on the top incoming frame.
-- **Dual-Layer "Cinema Window Parallax" Engine (`src/ui/HeroCarousel.tsx` & `src/ui/heroCarouselMath.ts`)**:
-  - Outer Slide Container: Translates across the screen with an Apple-grade deceleration curve (`Easing.bezier(0.25, 1, 0.5, 1)`, `550ms`).
-  - Inner 4K Image Parallax (`116%` width, `left: -8%`):
-    - Incoming image: Translates counter-directionally `(dir > 0 ? -1 : 1) * width * 0.14 * (1 - p)` with subtle settling scale `1 + (1 - p) * 0.03 -> 1.0`.
-    - Outgoing image: Translates `(dir > 0 ? 1 : -1) * width * 0.12 * p`.
-    - This internal camera pan creates authentic 3D window depth where the artwork moves within the card frame without ever exposing gaps or edges.
-  - Outgoing Slide Depth Recession: Recedes smoothly (`scale: 1 -> 0.95`, `translateX: -width * 0.28 * p`) under a soft dark cinema scrim (`opacity: p * 0.45` `#080C12`).
-  - Synchronized Title Glide: Title gently glides upward (`translateY: 6px -> 0px`, `opacity: 0.35 -> 1`) as the incoming slide settles.
-  - Gentle Breath Motion: Stationary active slide artwork breathes slowly (`scale: 1.0 -> 1.045` over 5.0s ease-out).
-  - Timing & Auto-Loop: Loops seamlessly across 5 featured titles, auto-advancing every 4.2 seconds (pausing while touched/dragged), with 1:1 real-time finger tracking and smooth release snap.
+## 22. Move Movie Title INSIDE Poster Card & Unify "Sevimlilar" (Favorites) Grid
+- **Unified MovieCard Self-Contained Geometry (`src/components/MovieCard.tsx`)**:
+  - Relocated movie title and rating badge **strictly INSIDE the bottom of the card**, eliminating all outer wrapper labels and text below the card.
+  - Card dimensions: `120px` width, `182px` height, `borderRadius: 16` (`rounded-2xl`), `overflow: 'hidden'`, background `#131922`, 1px border `rgba(255, 255, 255, 0.10)`.
+  - Added strong bottom dark gradient scrim: `linear-gradient(to top, rgba(8,12,18,0.96) 0%, rgba(8,12,18,0.78) 40%, rgba(8,12,18,0.40) 68%, transparent 100%)` (height: 110px) guaranteeing 100% legibility on any bright or dark poster artwork.
+  - Stacked bottom elements:
+    1. Movie title: 2-line clamp (`numberOfLines={2}`), `fontSize: 12`, `fontWeight: '700'`, `color: '#FFFFFF'`, `lineHeight: 15`, drop shadow `0 1px 3px rgba(0,0,0,0.95)`.
+    2. Rating badge: `marginTop: 4`, solid dark background `rgba(8, 12, 18, 0.85)`, gold star `#F5B041`, `fontSize: 10`, `fontWeight: '700'`.
+  - Improved contrast on top-left **`OBUNA` / `BEPUL`** badge: solid dark backing `rgba(8, 12, 18, 0.85)` with amber `#F5B041` / cyan `#1AD2F3` border and text.
+- **Unification of "Sevimlilar" (Favorites) Screen (`app/(tabs)/favorites.tsx`)**:
+  - Replaced outdated custom card markup and outer wrapper boxes in `Sevimlilar` with the exact same unified `MovieCard` component used across `Asosiy`, `Search`, and `Detail`.
+  - Rendered favorites in a clean 3-column responsive grid (`CARD_WIDTH = Math.floor((SCREEN_WIDTH - 32 - 20) / 3)`, `CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52)`).
+  - Tapping heart button triggers spring pop, updates Zustand store (`watchlist` & `favorites` simultaneously), and removes the card from `Sevimlilar` with zero latency.
+  - Updated `MovieCardSkeleton` (`src/components/Skeleton.tsx`) to match the self-contained 120x182 card without redundant bottom text skeletons.
 
 
 

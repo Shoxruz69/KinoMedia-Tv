@@ -7,24 +7,29 @@ import {
   Pressable,
   Dimensions,
 } from 'react-native';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
+import { MovieCard } from '../../src/components/MovieCard';
 import { apiClient } from '../../src/api/client';
 import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { Movie } from '../../src/types';
-import { localArt } from '../../assets/art';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CARD_WIDTH = (SCREEN_WIDTH - 44) / 2;
+const GRID_PADDING = 16;
+const GRID_GAP = 10;
+const GRID_COLS = 3;
+const CARD_WIDTH = Math.floor(
+  (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS
+);
+const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52);
 
-const STATIC_FAVORITES_POOL: Movie[] = [
+const STATIC_FAVORITES_POOL: (Movie & { isFree?: boolean; tier?: string })[] = [
   {
     id: 'kadr-gladiator2',
     title: 'Gladiator II',
@@ -36,6 +41,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'premium',
+    isFree: false,
+    tier: 'OBUNA',
     originalTitle: 'Gladiator II',
     type: 'movie',
     ageRating: '16+',
@@ -60,6 +67,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'free',
+    isFree: true,
+    tier: 'BEPUL',
     originalTitle: 'Blade Runner 2049',
     type: 'movie',
     ageRating: '16+',
@@ -84,6 +93,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'premium',
+    isFree: false,
+    tier: 'OBUNA',
     originalTitle: 'Dune: Part Two',
     type: 'movie',
     ageRating: '12+',
@@ -108,6 +119,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'premium',
+    isFree: false,
+    tier: 'OBUNA',
     originalTitle: 'Oppenheimer',
     type: 'movie',
     ageRating: '16+',
@@ -132,6 +145,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'free',
+    isFree: true,
+    tier: 'BEPUL',
     originalTitle: 'Inception',
     type: 'movie',
     ageRating: '12+',
@@ -156,6 +171,8 @@ const STATIC_FAVORITES_POOL: Movie[] = [
     backdropBg: '',
     accentColor: '#1AD2F3',
     access: 'premium',
+    isFree: false,
+    tier: 'OBUNA',
     originalTitle: 'Interstellar',
     type: 'movie',
     ageRating: '12+',
@@ -176,7 +193,6 @@ export default function FavoritesScreen() {
   const insets = useSafeAreaInsets();
   const watchlist = useAppStore(s => s.watchlist);
   const favorites = useAppStore(s => s.favorites);
-  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
 
   const { data } = useQuery({
     queryKey: ['home'],
@@ -186,13 +202,15 @@ export default function FavoritesScreen() {
   const allMovies: Movie[] = React.useMemo(() => {
     const pool = [
       ...STATIC_FAVORITES_POOL,
-      ...(data ? [
-        ...data.trending,
-        ...data.newReleases,
-        ...data.topRated,
-        ...data.kids,
-        ...Object.values(data.moods).flat(),
-      ] : []),
+      ...(data
+        ? [
+            ...data.trending,
+            ...data.newReleases,
+            ...data.topRated,
+            ...data.kids,
+            ...Object.values(data.moods).flat(),
+          ]
+        : []),
     ];
     const unique = new Map<string, Movie>();
     pool.forEach(m => unique.set(m.id, m as any));
@@ -203,32 +221,6 @@ export default function FavoritesScreen() {
     const activeIds = new Set([...watchlist, ...favorites]);
     return allMovies.filter(m => activeIds.has(m.id));
   }, [allMovies, watchlist, favorites]);
-
-  const getPosterSource = (movie: Movie) => {
-    if (movie.posterBg && movie.posterBg.startsWith('http')) {
-      return { uri: movie.posterBg };
-    }
-    const t = movie.title?.toLowerCase() || '';
-    if (movie.id === 'kadr-gladiator2' || t.includes('gladiator')) {
-      return localArt['poster-gladiator2'];
-    }
-    if (movie.id === 'kadr-bladerunner2049' || t.includes('blade runner')) {
-      return localArt['poster-bladerunner2049'];
-    }
-    if (movie.id === 'kadr-dune2' || t.includes('dune')) {
-      return localArt['poster-dune2'];
-    }
-    if (movie.id === 'kadr-interstellar' || t.includes('interstellar')) {
-      return localArt['wallpaper-interstellar'];
-    }
-    if (movie.id === 'kadr-oppenheimer' || t.includes('oppenheimer')) {
-      return localArt['wallpaper-oppenheimer'];
-    }
-    if (movie.id === 'kadr-inception' || t.includes('inception')) {
-      return localArt['genre-scifi'];
-    }
-    return localArt['genre-action'];
-  };
 
   return (
     <LiquidWallpaper>
@@ -264,11 +256,16 @@ export default function FavoritesScreen() {
                 style={styles.emptyIconCircle}
                 contentStyle={styles.emptyIconInner}
               >
-                <Ionicons name="heart-outline" size={36} color="rgba(255, 255, 255, 0.85)" />
+                <Ionicons
+                  name="heart-outline"
+                  size={36}
+                  color="rgba(255, 255, 255, 0.85)"
+                />
               </GlassSurface>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
               <Text style={styles.emptySub}>
-                O'zingizga yoqqan kinolarni saqlash uchun karta burchagidagi yurakcha (♥) belgisini bosing.
+                O'zingizga yoqqan kinolarni saqlash uchun karta burchagidagi
+                yurakcha (♥) belgisini bosing.
               </Text>
               <Pressable
                 style={styles.browseButton}
@@ -281,47 +278,19 @@ export default function FavoritesScreen() {
           ) : (
             <View style={styles.grid}>
               {savedMovies.map(movie => (
-                <Pressable
+                <MovieCard
                   key={movie.id}
-                  style={styles.cardPressable}
+                  movie={movie}
+                  width={CARD_WIDTH}
+                  height={CARD_HEIGHT}
+                  style={{ marginRight: 0 }}
                   onPress={() =>
                     router.push({
                       pathname: '/movie/[id]',
                       params: { id: movie.id },
                     })
                   }
-                >
-                  <GlassSurface
-                    variant="card"
-                    radius={16}
-                    blur={false}
-                    style={styles.card}
-                    contentStyle={styles.cardInner}
-                  >
-                    <View style={styles.posterWrap}>
-                      <Image
-                        source={getPosterSource(movie)}
-                        style={styles.poster}
-                        contentFit="cover"
-                        transition={200}
-                      />
-                      <Pressable
-                        style={styles.removeBookmarkBtn}
-                        onPress={() => toggleWatchlist(movie.id)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      >
-                        <Ionicons name="heart" size={15} color="#FF4D6D" />
-                      </Pressable>
-                      <View style={styles.ratingBadge}>
-                        <Ionicons name="star" size={10} color="#F5B041" />
-                        <Text style={styles.ratingText}>{movie.rating.toFixed(1)}</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.movieTitle} numberOfLines={1}>
-                      {movie.title}
-                    </Text>
-                  </GlassSurface>
-                </Pressable>
+                />
               ))}
             </View>
           )}
@@ -371,76 +340,13 @@ const styles = StyleSheet.create({
     color: colors.onSurfaceVariant,
   },
   scrollContent: {
-    padding: spacing.md,
+    paddingVertical: spacing.md,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-  },
-  cardPressable: {
-    width: CARD_WIDTH,
-  },
-  card: {
-    borderRadius: radii.card,
-  },
-  cardInner: {
-    padding: 8,
-  },
-  posterWrap: {
-    width: '100%',
-    height: CARD_WIDTH * 1.45,
-    borderRadius: 14,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: colors.surfaceContainer,
-  },
-  poster: {
-    width: '100%',
-    height: '100%',
-  },
-  removeBookmarkBtn: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(15, 19, 31, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ratingBadge: {
-    position: 'absolute',
-    bottom: 6,
-    left: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(15, 19, 31, 0.75)',
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  ratingText: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  movieTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#ffffff',
-    marginTop: 8,
-  },
-  movieMeta: {
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
+    gap: GRID_GAP,
+    paddingHorizontal: GRID_PADDING,
   },
   emptyWrap: {
     alignItems: 'center',

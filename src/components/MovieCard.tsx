@@ -25,6 +25,7 @@ export interface MovieCardProps {
     genres?: string[] | Genre[];
     access?: 'free' | 'premium' | 'subscription';
     isFree?: boolean;
+    tier?: string;
     runtime?: number;
     [key: string]: any;
   };
@@ -42,7 +43,7 @@ export function MovieCard({
   movie,
   onPress,
   width = 120,
-  height = 176,
+  height = 182,
   progressPercent,
   style,
 }: MovieCardProps) {
@@ -59,11 +60,13 @@ export function MovieCard({
   const isFree =
     movie.isFree !== undefined
       ? movie.isFree
-      : movie.access === 'free' || movie.badge?.toLowerCase() === 'bepul';
+      : movie.access === 'free' ||
+        movie.tier === 'BEPUL' ||
+        movie.badge?.toLowerCase() === 'bepul';
 
   const handlePress = () => {
     try {
-      Haptics.selectionAsync();
+      void Haptics.selectionAsync();
     } catch {
       // fallback
     }
@@ -73,7 +76,7 @@ export function MovieCard({
   const handleFavorite = (e: any) => {
     e?.stopPropagation?.();
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
       // fallback
     }
@@ -141,90 +144,95 @@ export function MovieCard({
     <Pressable
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={`${movie.title}, reyting ${movie.rating}`}
+      accessibilityLabel={`${movie.title}, reyting ${movie.rating || 8.8}`}
       style={({ pressed }) => [
         styles.outerCard,
-        { width },
+        { width, height },
         pressed && styles.pressed,
         style,
       ]}
     >
-      {/* 1. Poster Box (aspect-[2/3], rounded-2xl, border 1px solid rgba(255,255,255,0.10)) */}
-      <View style={[styles.posterBox, { height }]}>
-        <Image
-          source={getPosterSource()}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          priority="high"
-          transition={200}
-          onError={() => setImageError(true)}
-        />
+      {/* 1. Full-Bleed Poster Image */}
+      <Image
+        source={getPosterSource()}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        priority="high"
+        transition={200}
+        onError={() => setImageError(true)}
+      />
 
-        {/* Clean bottom dark gradient scrim */}
-        <LinearGradient
-          colors={['transparent', 'rgba(8, 12, 18, 0.35)', 'rgba(8, 12, 18, 0.90)']}
-          locations={[0.55, 0.75, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
+      {/* 2. Strong Bottom Dark Gradient Scrim for Legibility */}
+      <LinearGradient
+        colors={[
+          'transparent',
+          'rgba(8, 12, 18, 0.40)',
+          'rgba(8, 12, 18, 0.78)',
+          'rgba(8, 12, 18, 0.96)',
+        ]}
+        locations={[0, 0.32, 0.68, 1]}
+        style={styles.bottomGradientScrim}
+        pointerEvents="none"
+      />
 
-        {/* 1. Top-Left: Obuna / Bepul Access Badge */}
-        <View
+      {/* 3. Top-Left: High-Contrast OBUNA / BEPUL Badge */}
+      <View
+        style={[
+          styles.accessBadge,
+          isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
+        ]}
+      >
+        <Text
           style={[
-            styles.accessBadge,
-            isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
+            styles.accessBadgeText,
+            isFree ? styles.accessTextFree : styles.accessTextSub,
           ]}
         >
-          <Text
-            style={[
-              styles.accessBadgeText,
-              isFree ? styles.accessTextFree : styles.accessTextSub,
-            ]}
-          >
-            {isFree ? 'BEPUL' : 'OBUNA'}
-          </Text>
-        </View>
-
-        {/* 2. Top-Right: Favorite Heart Button (Adds to Sevimlilar!) */}
-        <Pressable
-          onPress={handleFavorite}
-          style={styles.heartButton}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          accessibilityRole="button"
-          accessibilityLabel={isSaved ? "Sevimlilardan o'chirish" : "Sevimlilarga qo'shish"}
-        >
-          <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-            <Ionicons
-              name={isSaved ? 'heart' : 'heart-outline'}
-              size={15}
-              color={isSaved ? '#FF4D6D' : 'rgba(255, 255, 255, 0.90)'}
-            />
-          </Animated.View>
-        </Pressable>
-
-        {/* 3. Bottom-Left: Rating Pill (Matches Reference Image 2: ★ 8.9) */}
-        <View style={styles.ratingPill}>
-          <Ionicons name="star" size={11} color="#F5B041" />
-          <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
-        </View>
-
-        {/* Optional Progress Bar (for Continue Watching) */}
-        {typeof progressPercent === 'number' && progressPercent > 0 && (
-          <View style={styles.progressBarTrack}>
-            <View
-              style={[
-                styles.progressBarFill,
-                { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
-              ]}
-            />
-          </View>
-        )}
+          {isFree ? 'BEPUL' : 'OBUNA'}
+        </Text>
       </View>
 
-      {/* 4. Compact Movie Title Directly Underneath (Clean single line, no year/genres/tags) */}
-      <Text style={styles.movieTitle} numberOfLines={1}>
-        {movie.title}
-      </Text>
+      {/* 4. Top-Right: Favorite Heart Button (Adds to / Removes from Sevimlilar) */}
+      <Pressable
+        onPress={handleFavorite}
+        style={styles.heartButton}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isSaved ? "Sevimlilardan o'chirish" : "Sevimlilarga qo'shish"
+        }
+      >
+        <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+          <Ionicons
+            name={isSaved ? 'heart' : 'heart-outline'}
+            size={15}
+            color={isSaved ? '#FF4D6D' : 'rgba(255, 255, 255, 0.90)'}
+          />
+        </Animated.View>
+      </Pressable>
+
+      {/* 5. Bottom INSIDE Card: Movie Title + Rating Badge (ZERO text outside!) */}
+      <View style={styles.bottomInfoWrap} pointerEvents="none">
+        <Text style={styles.movieTitle} numberOfLines={2}>
+          {movie.title}
+        </Text>
+        <View style={styles.ratingBadge}>
+          <Ionicons name="star" size={10} color="#F5B041" />
+          <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
+        </View>
+      </View>
+
+      {/* Optional Progress Bar (for Continue Watching Rail) */}
+      {typeof progressPercent === 'number' && progressPercent > 0 && (
+        <View style={styles.progressBarTrack}>
+          <View
+            style={[
+              styles.progressBarFill,
+              { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
+            ]}
+          />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -232,14 +240,6 @@ export function MovieCard({
 const styles = StyleSheet.create({
   outerCard: {
     marginRight: 10,
-    flexDirection: 'column',
-  },
-  pressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.98 }],
-  },
-  posterBox: {
-    width: '100%',
     borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
@@ -252,6 +252,17 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
+  pressed: {
+    opacity: 0.90,
+    transform: [{ scale: 0.98 }],
+  },
+  bottomGradientScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 110,
+  },
   accessBadge: {
     position: 'absolute',
     top: 8,
@@ -260,14 +271,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2.5,
     borderRadius: 6,
     borderWidth: 1,
+    backgroundColor: 'rgba(8, 12, 18, 0.85)',
     zIndex: 10,
   },
   accessBadgeSub: {
-    backgroundColor: 'rgba(245, 176, 65, 0.20)',
     borderColor: 'rgba(245, 176, 65, 0.55)',
   },
   accessBadgeFree: {
-    backgroundColor: 'rgba(26, 210, 243, 0.20)',
     borderColor: 'rgba(26, 210, 243, 0.55)',
   },
   accessBadgeText: {
@@ -289,32 +299,49 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(8, 12, 18, 0.65)',
+    backgroundColor: 'rgba(8, 12, 18, 0.80)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
   },
-  ratingPill: {
+  bottomInfoWrap: {
     position: 'absolute',
     bottom: 8,
     left: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(8, 12, 18, 0.80)',
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 2.5,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    right: 8,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
     zIndex: 10,
   },
-  ratingText: {
-    color: '#ffffff',
-    fontSize: 11,
+  movieTitle: {
+    fontSize: 12,
     fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 15,
+    letterSpacing: -0.1,
+    textShadowColor: 'rgba(0, 0, 0, 0.95)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  ratingBadge: {
+    marginTop: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3.5,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(8, 12, 18, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+  },
+  ratingText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+    lineHeight: 12,
   },
   progressBarTrack: {
     position: 'absolute',
@@ -328,14 +355,5 @@ const styles = StyleSheet.create({
   progressBarFill: {
     height: '100%',
     backgroundColor: '#1AD2F3',
-  },
-  movieTitle: {
-    marginTop: 6,
-    paddingHorizontal: 2,
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#ffffff',
-    lineHeight: 16,
-    letterSpacing: -0.1,
   },
 });
