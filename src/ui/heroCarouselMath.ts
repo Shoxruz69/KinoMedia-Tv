@@ -21,14 +21,34 @@ export interface CinemaWindowParallaxTransform {
   outgoingTitleTranslateY: number;
 }
 
-export interface BookPageFlipTransform {
-  currentPageRotateY: number;
-  nextPageRotateY: number;
-  currentPageScale: number;
-  nextPageScale: number;
-  currentShadeOpacity: number;
-  nextShadeOpacity: number;
-  isCurrentLeaf: boolean;
+export interface CurtainSliderTransform {
+  incomingTranslateX: number;
+  outgoingTranslateX: number;
+  scrimOpacity: number;
+  incomingZIndex: number;
+  outgoingZIndex: number;
+}
+
+/**
+ * Computes exact bulletproof Horizontal Curtain Slider transform:
+ * - Forward (dir = 1): incoming from right (width -> 0), outgoing slips left (0 -> -0.32 * width)
+ * - Backward (dir = -1): incoming from left (-width -> 0), outgoing slips right (0 -> 0.32 * width)
+ * - Outgoing scrim lifts smoothly from 0 -> 0.45
+ * - Zero rotateY, zero perspective distortion, zero image/title desync
+ */
+export function computeCurtainSlider(
+  progress: number,
+  width: number,
+  dir: 1 | -1 = 1
+): CurtainSliderTransform {
+  const p = Math.max(0, Math.min(1, progress));
+  return {
+    incomingTranslateX: p === 1 ? 0 : (dir > 0 ? (1 - p) * width : -(1 - p) * width),
+    outgoingTranslateX: p === 0 ? 0 : (dir > 0 ? -p * 0.32 * width : p * 0.32 * width),
+    scrimOpacity: p * 0.45,
+    incomingZIndex: 20,
+    outgoingZIndex: 10,
+  };
 }
 
 /**
@@ -73,6 +93,16 @@ export function computeCinemaWindowParallax(
     outgoingTitleOpacity: 1 - p,
     outgoingTitleTranslateY: p === 0 ? 0 : -p * 6,
   };
+}
+
+export interface BookPageFlipTransform {
+  currentPageRotateY: number;
+  nextPageRotateY: number;
+  currentPageScale: number;
+  nextPageScale: number;
+  currentShadeOpacity: number;
+  nextShadeOpacity: number;
+  isCurrentLeaf: boolean;
 }
 
 /**

@@ -2,6 +2,7 @@ import {
   computeHeroParallax,
   computeCinemaWindowParallax,
   computeBookPageFlip,
+  computeCurtainSlider,
 } from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
@@ -125,5 +126,57 @@ describe('computeBookPageFlip', () => {
     expect(res.currentShadeOpacity).toBeCloseTo(0.55);
     expect(res.nextShadeOpacity).toBe(0);
     expect(res.isCurrentLeaf).toBe(false);
+  });
+});
+
+describe('computeCurtainSlider', () => {
+  const width = 360;
+
+  it('computes forward swipe initial state (progress = 0, dir = 1)', () => {
+    const res = computeCurtainSlider(0, width, 1);
+    expect(res.incomingTranslateX).toBe(360);
+    expect(res.outgoingTranslateX).toBe(0);
+    expect(res.scrimOpacity).toBe(0);
+    expect(res.incomingZIndex).toBe(20);
+    expect(res.outgoingZIndex).toBe(10);
+  });
+
+  it('computes forward swipe completed state (progress = 1, dir = 1)', () => {
+    const res = computeCurtainSlider(1, width, 1);
+    expect(res.incomingTranslateX).toBe(0);
+    expect(res.outgoingTranslateX).toBeCloseTo(-115.2); // -1 * 0.32 * 360
+    expect(res.scrimOpacity).toBeCloseTo(0.45);
+    expect(res.incomingZIndex).toBe(20);
+    expect(res.outgoingZIndex).toBe(10);
+  });
+
+  it('computes backward swipe initial state (progress = 0, dir = -1)', () => {
+    const res = computeCurtainSlider(0, width, -1);
+    expect(res.incomingTranslateX).toBe(-360);
+    expect(res.outgoingTranslateX).toBe(0);
+    expect(res.scrimOpacity).toBe(0);
+    expect(res.incomingZIndex).toBe(20);
+    expect(res.outgoingZIndex).toBe(10);
+  });
+
+  it('computes backward swipe completed state (progress = 1, dir = -1)', () => {
+    const res = computeCurtainSlider(1, width, -1);
+    expect(res.incomingTranslateX).toBe(0);
+    expect(res.outgoingTranslateX).toBeCloseTo(115.2); // 1 * 0.32 * 360
+    expect(res.scrimOpacity).toBeCloseTo(0.45);
+    expect(res.incomingZIndex).toBe(20);
+    expect(res.outgoingZIndex).toBe(10);
+  });
+
+  it('clamps values correctly outside [0, 1]', () => {
+    const resMin = computeCurtainSlider(-0.5, width, 1);
+    expect(resMin.incomingTranslateX).toBe(360);
+    expect(resMin.outgoingTranslateX).toBe(0);
+    expect(resMin.scrimOpacity).toBe(0);
+
+    const resMax = computeCurtainSlider(1.5, width, 1);
+    expect(resMax.incomingTranslateX).toBe(0);
+    expect(resMax.outgoingTranslateX).toBeCloseTo(-115.2);
+    expect(resMax.scrimOpacity).toBeCloseTo(0.45);
   });
 });

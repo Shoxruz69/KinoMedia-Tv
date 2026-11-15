@@ -329,14 +329,68 @@ This document tracks all design and implementation decisions made in accordance 
     - Previous page (top layer, `zIndex: 20`): unfolds smoothly from the left spine (`rotateY: -108deg -> 0deg`).
     - Current page underneath (`zIndex: 10`): recedes slightly (`scale: 1.0 -> 0.985`, shadow `0 -> 0.55`).
   - Interactive Finger-Drag: Follows finger drag 1:1 in real time, with smooth deceleration snap on release.
-  - Auto-play: Auto-turns every 4.5 seconds (pausing while touched/dragged). Tapping opens the movie detail screen.
-
-
-
-
-
-
-
-
+  - Auto-play: Auto-turns every 4.5 seconds (pausing while touched/dragged). Tapping opens the movie detail screen.## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
+- **Elimination of rotateY Squashing & Jitter**:
+  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
+- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
+  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
+  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
+- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
+  - **Swiping Left (Next Slide, `dir = 1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
+    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Swiping Right (Previous Slide, `dir = -1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
+    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
+- **Singleton Timer Management & Strict Gesture Locks**:
+  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
+  - Single timeout instance restarted only after transition settles and finger is released.
+  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
+- **Interactive Prototype & Math Verification**:
+  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
+  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
+## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
+- **Elimination of rotateY Squashing & Jitter**:
+  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
+- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
+  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
+  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
+- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
+  - **Swiping Left (Next Slide, `dir = 1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
+    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Swiping Right (Previous Slide, `dir = -1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
+    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
+- **Singleton Timer Management & Strict Gesture Locks**:
+  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
+  - Single timeout instance restarted only after transition settles and finger is released.
+  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
+- **Interactive Prototype & Math Verification**:
+  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
+  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
+## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
+- **Elimination of rotateY Squashing & Jitter**:
+  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
+- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
+  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
+  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
+- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
+  - **Swiping Left (Next Slide, `dir = 1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
+    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Swiping Right (Previous Slide, `dir = -1`)**:
+    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
+    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
+  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
+- **Singleton Timer Management & Strict Gesture Locks**:
+  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
+  - Single timeout instance restarted only after transition settles and finger is released.
+  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
+- **Interactive Prototype & Math Verification**:
+  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
+  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
 
 

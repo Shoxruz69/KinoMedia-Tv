@@ -140,53 +140,36 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
 <div class="box"><span class="n">8</span><h3>Aqlli qulayliklar</h3><p>Intro o‘tkazish, uxlash taymeri, “oxirgi 10 soniya” orqaga tugmasi.</p></div>
 </div>
 
-<h2>Full-Width Edge-to-Edge Hero Banner & 3D Book Page-Flip Transition</h2>
+<h2>Clean & Silky Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)</h2>
 <style>
-/* 3D Book Page-Flip Styles */
-.book-page-slide {
+.kadr-hero-slide {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 24px;
   overflow: hidden;
-  transform-origin: left center;
-  transform-style: preserve-3d;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform, opacity;
 }
 
-/* Realistic Book Spine Shadow & Page Crease Light */
-.book-page-slide.is-turning-leaf {
-  box-shadow: 18px 0 38px rgba(0, 0, 0, 0.75);
-}
-
-.page-fold-shading {
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(255, 255, 255, 0.14) 14%,
-    rgba(0, 0, 0, 0.05) 45%,
-    rgba(0, 0, 0, 0.45) 100%
-  );
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.kadr-hero-slide.is-top-curtain {
+  box-shadow: 0 0 32px rgba(0, 0, 0, 0.75);
 }
 </style>
 
-<!-- Full-Width Edge-to-Edge Hero Banner (Zero Side Margins, Preserved 24px Rounded Corners) -->
+<!-- Full-Width Edge-to-Edge Hero Banner (Zero Side Margins, 24px Rounded Corners, Silky Bidirectional Slider) -->
 <section style="width:100%; padding-top:8px; padding-bottom:4px; margin:0;">
   <div
-    id="kadrHeroBookCarousel"
+    id="kadrHeroSlider"
     class="select-none touch-pan-y cursor-pointer"
-    style="position:relative; width:100%; height:240px; border-radius:24px; overflow:hidden; background-color:#080C12; border-top:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.1); box-shadow:0 14px 34px rgba(0,0,0,0.65); perspective:1400px; user-select:none;"
+    style="position:relative; width:100%; height:236px; border-radius:24px; overflow:hidden; background-color:#080C12; border-top:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.1); box-shadow:0 14px 34px rgba(0,0,0,0.65); touch-action: pan-y; user-select:none; cursor:pointer;"
   >
-    <!-- Page 1 -->
-    <div class="book-page-slide" data-movie-id="kadr-gladiator2">
-      <img src="assets/art/wallpaper-gladiator.jpg" alt="Gladiator II" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
-      <div class="page-fold-shading" style="position:absolute; inset:0; pointer-events:none;"></div>
-      <div style="position:absolute; inset:0; top:auto; height:110px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
+    <!-- Slide 1: Gladiator II -->
+    <div class="kadr-hero-slide" data-movie-id="kadr-gladiator2">
+      <img src="assets/art/wallpaper-gladiator.jpg" alt="Gladiator II" draggable="false" style="width:100%; height:100%; object-fit:cover; object-position:center; pointer-events:none;" />
+      <div class="slide-scrim" style="position:absolute; inset:0; background-color:#080C12; opacity:0; pointer-events:none;"></div>
+      <div style="position:absolute; inset:0; top:auto; height:112px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
       <div style="position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none;">
         <h2 style="font-size:21px; font-weight:800; color:#ffffff; letter-spacing:0.8px; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.9); margin:0;">
           Gladiator II
@@ -194,11 +177,11 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
       </div>
     </div>
 
-    <!-- Page 2 -->
-    <div class="book-page-slide" data-movie-id="kadr-dune2">
-      <img src="assets/art/wallpaper-dune.jpg" alt="Dune: 2-Qism" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
-      <div class="page-fold-shading" style="position:absolute; inset:0; pointer-events:none;"></div>
-      <div style="position:absolute; inset:0; top:auto; height:110px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
+    <!-- Slide 2: Dune: 2-Qism -->
+    <div class="kadr-hero-slide" data-movie-id="kadr-dune2">
+      <img src="assets/art/wallpaper-dune.jpg" alt="Dune: 2-Qism" draggable="false" style="width:100%; height:100%; object-fit:cover; object-position:center; pointer-events:none;" />
+      <div class="slide-scrim" style="position:absolute; inset:0; background-color:#080C12; opacity:0; pointer-events:none;"></div>
+      <div style="position:absolute; inset:0; top:auto; height:112px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
       <div style="position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none;">
         <h2 style="font-size:21px; font-weight:800; color:#ffffff; letter-spacing:0.8px; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.9); margin:0;">
           Dune: 2-Qism
@@ -206,14 +189,38 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
       </div>
     </div>
 
-    <!-- Page 3 -->
-    <div class="book-page-slide" data-movie-id="kadr-interstellar">
-      <img src="assets/art/wallpaper-interstellar.jpg" alt="Interstellar" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
-      <div class="page-fold-shading" style="position:absolute; inset:0; pointer-events:none;"></div>
-      <div style="position:absolute; inset:0; top:auto; height:110px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
+    <!-- Slide 3: Interstellar -->
+    <div class="kadr-hero-slide" data-movie-id="kadr-interstellar">
+      <img src="assets/art/wallpaper-interstellar.jpg" alt="Interstellar" draggable="false" style="width:100%; height:100%; object-fit:cover; object-position:center; pointer-events:none;" />
+      <div class="slide-scrim" style="position:absolute; inset:0; background-color:#080C12; opacity:0; pointer-events:none;"></div>
+      <div style="position:absolute; inset:0; top:auto; height:112px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
       <div style="position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none;">
         <h2 style="font-size:21px; font-weight:800; color:#ffffff; letter-spacing:0.8px; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.9); margin:0;">
           Interstellar
+        </h2>
+      </div>
+    </div>
+
+    <!-- Slide 4: Oppenheimer -->
+    <div class="kadr-hero-slide" data-movie-id="kadr-oppenheimer">
+      <img src="assets/art/wallpaper-oppenheimer.jpg" alt="Oppenheimer" draggable="false" style="width:100%; height:100%; object-fit:cover; object-position:center; pointer-events:none;" />
+      <div class="slide-scrim" style="position:absolute; inset:0; background-color:#080C12; opacity:0; pointer-events:none;"></div>
+      <div style="position:absolute; inset:0; top:auto; height:112px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
+      <div style="position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none;">
+        <h2 style="font-size:21px; font-weight:800; color:#ffffff; letter-spacing:0.8px; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.9); margin:0;">
+          Oppenheimer
+        </h2>
+      </div>
+    </div>
+
+    <!-- Slide 5: Blade Runner 2049 -->
+    <div class="kadr-hero-slide" data-movie-id="kadr-bladerunner2049">
+      <img src="assets/art/wallpaper-bladerunner.jpg" alt="Blade Runner 2049" draggable="false" style="width:100%; height:100%; object-fit:cover; object-position:center; pointer-events:none;" />
+      <div class="slide-scrim" style="position:absolute; inset:0; background-color:#080C12; opacity:0; pointer-events:none;"></div>
+      <div style="position:absolute; inset:0; top:auto; height:112px; background:linear-gradient(to top, #080C12, rgba(8,12,18,0.7) 40%, transparent); pointer-events:none;"></div>
+      <div style="position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none;">
+        <h2 style="font-size:21px; font-weight:800; color:#ffffff; letter-spacing:0.8px; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,0.9); margin:0;">
+          Blade Runner 2049
         </h2>
       </div>
     </div>
@@ -221,260 +228,267 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
 </section>
 
 <script>
-// 3D Book Page-Flip Interactive Carousel Controller
-(function initKadrBookPageCarousel() {
-  const book = document.getElementById('kadrHeroBookCarousel');
-  if (!book) return;
+// Bulletproof Bidirectional Smooth Curtain Hero Slider (Zero Race Conditions, Zero Desync)
+(function initSmoothHeroSlider() {
+  const slider = document.getElementById('kadrHeroSlider');
+  if (!slider) return;
 
-  const pages = Array.from(book.querySelectorAll('.book-page-slide'));
-  const total = pages.length;
+  const slides = Array.from(slider.querySelectorAll('.kadr-hero-slide'));
+  const total = slides.length;
   if (total === 0) return;
 
+  // Always clear any existing global interval to prevent timer collisions
+  if (window.__kadrHeroInterval) {
+    clearInterval(window.__kadrHeroInterval);
+    window.__kadrHeroInterval = null;
+  }
+
   let currentIndex = 0;
-  let isTurning = false;
+  let isAnimating = false;
   let isDragging = false;
+  let pointerId = null;
   let startX = 0;
   let deltaX = 0;
-  let autoTimer = null;
+  let animTimeout = null;
 
-  function setIdleState(activeIdx) {
-    pages.forEach((page, i) => {
-      page.style.transition = 'none';
-      page.classList.remove('is-turning-leaf');
-      const shade = page.querySelector('.page-fold-shading');
-      if (shade) {
-        shade.style.transition = 'none';
-        shade.style.opacity = '0';
+  function renderStatic(activeIdx) {
+    slides.forEach((slide, i) => {
+      slide.style.transition = 'none';
+      slide.classList.remove('is-top-curtain');
+      const scrim = slide.querySelector('.slide-scrim');
+      if (scrim) {
+        scrim.style.transition = 'none';
+        scrim.style.opacity = '0';
       }
 
       if (i === activeIdx) {
-        page.style.zIndex = '20';
-        page.style.opacity = '1';
-        page.style.transform = 'rotateY(0deg) scale(1)';
+        slide.style.visibility = 'visible';
+        slide.style.zIndex = '20';
+        slide.style.transform = 'translate3d(0px, 0px, 0px)';
       } else {
-        page.style.zIndex = '1';
-        page.style.opacity = '0';
-        page.style.transform = 'rotateY(0deg) scale(1)';
+        slide.style.visibility = 'hidden';
+        slide.style.zIndex = '1';
+        slide.style.transform = 'translate3d(100%, 0px, 0px)';
       }
     });
   }
 
-  function flipToPage(nextIdx, direction = 1) {
-    if (isTurning || nextIdx === currentIndex) return;
-    isTurning = true;
+  function goToSlide(targetIdx, direction) {
+    if (isAnimating || targetIdx === currentIndex) return;
+    isAnimating = true;
 
-    const currentPage = pages[currentIndex];
-    const nextPage = pages[nextIdx];
-    const currentShade = currentPage.querySelector('.page-fold-shading');
-    const nextShade = nextPage.querySelector('.page-fold-shading');
+    const width = slider.getBoundingClientRect().width || 360;
+    const outgoing = slides[currentIndex];
+    const incoming = slides[targetIdx];
+    const outScrim = outgoing.querySelector('.slide-scrim');
+    const inScrim = incoming.querySelector('.slide-scrim');
 
-    const curve = 'cubic-bezier(0.22, 1, 0.36, 1)';
-    const duration = '640ms';
-
-    if (direction > 0) {
-      // Forward page turn: Current page flips left around left spine; Next page waits flat underneath
-      nextPage.style.transition = 'none';
-      nextPage.style.zIndex = '10';
-      nextPage.style.opacity = '1';
-      nextPage.style.transform = 'rotateY(0deg) scale(0.985)';
-      if (nextShade) {
-        nextShade.style.transition = 'none';
-        nextShade.style.opacity = '0.65';
+    slides.forEach((s, i) => {
+      if (i !== currentIndex && i !== targetIdx) {
+        s.style.visibility = 'hidden';
+        s.style.zIndex = '1';
       }
+    });
 
-      currentPage.style.transition = 'none';
-      currentPage.style.zIndex = '20';
-      currentPage.style.opacity = '1';
-      currentPage.style.transform = 'rotateY(0deg)';
-      currentPage.classList.add('is-turning-leaf');
-
-      void currentPage.offsetWidth;
-
-      currentPage.style.transition = `transform ${duration} ${curve}`;
-      currentPage.style.transform = 'rotateY(-108deg)';
-      if (currentShade) {
-        currentShade.style.transition = `opacity ${duration} ${curve}`;
-        currentShade.style.opacity = '0.85';
-      }
-
-      nextPage.style.transition = `transform ${duration} ${curve}`;
-      nextPage.style.transform = 'rotateY(0deg) scale(1)';
-      if (nextShade) {
-        nextShade.style.transition = `opacity ${duration} ${curve}`;
-        nextShade.style.opacity = '0';
-      }
-    } else {
-      // Backward page turn: Previous page unfolds from -108deg on left spine back to 0deg over current page
-      currentPage.style.transition = 'none';
-      currentPage.style.zIndex = '10';
-      currentPage.style.opacity = '1';
-      currentPage.style.transform = 'rotateY(0deg) scale(1)';
-
-      nextPage.style.transition = 'none';
-      nextPage.style.zIndex = '20';
-      nextPage.style.opacity = '1';
-      nextPage.style.transform = 'rotateY(-108deg)';
-      nextPage.classList.add('is-turning-leaf');
-      if (nextShade) {
-        nextShade.style.transition = 'none';
-        nextShade.style.opacity = '0.85';
-      }
-
-      void nextPage.offsetWidth;
-
-      nextPage.style.transition = `transform ${duration} ${curve}`;
-      nextPage.style.transform = 'rotateY(0deg)';
-      if (nextShade) {
-        nextShade.style.transition = `opacity ${duration} ${curve}`;
-        nextShade.style.opacity = '0';
-      }
-
-      currentPage.style.transition = `transform ${duration} ${curve}`;
-      currentPage.style.transform = 'rotateY(0deg) scale(0.985)';
-      if (currentShade) {
-        currentShade.style.transition = `opacity ${duration} ${curve}`;
-        currentShade.style.opacity = '0.55';
-      }
+    // Position incoming slide off-screen without transition
+    outgoing.style.transition = 'none';
+    incoming.style.transition = 'none';
+    if (inScrim) {
+      inScrim.style.transition = 'none';
+      inScrim.style.opacity = '0';
+    }
+    if (outScrim) {
+      outScrim.style.transition = 'none';
+      outScrim.style.opacity = '0';
     }
 
-    setTimeout(() => {
-      currentIndex = nextIdx;
-      isTurning = false;
-      setIdleState(currentIndex);
-    }, 660);
+    outgoing.style.visibility = 'visible';
+    outgoing.style.zIndex = '10';
+    outgoing.style.transform = 'translate3d(0px, 0px, 0px)';
+
+    incoming.style.visibility = 'visible';
+    incoming.style.zIndex = '20';
+    incoming.classList.add('is-top-curtain');
+    incoming.style.transform = `translate3d(${direction > 0 ? width : -width}px, 0px, 0px)`;
+
+    // Force synchronous layout flush
+    void incoming.offsetWidth;
+
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const duration = '420ms';
+
+    incoming.style.transition = `transform ${duration} ${easing}`;
+    outgoing.style.transition = `transform ${duration} ${easing}`;
+    incoming.style.transform = 'translate3d(0px, 0px, 0px)';
+    outgoing.style.transform = `translate3d(${direction > 0 ? -width * 0.32 : width * 0.32}px, 0px, 0px)`;
+
+    if (outScrim) {
+      outScrim.style.transition = `opacity ${duration} ${easing}`;
+      outScrim.style.opacity = '0.45';
+    }
+
+    clearTimeout(animTimeout);
+    animTimeout = setTimeout(() => {
+      currentIndex = targetIdx;
+      isAnimating = false;
+      renderStatic(currentIndex);
+    }, 440);
   }
 
-  function startAutoFlip() {
-    stopAutoFlip();
-    autoTimer = setInterval(() => {
-      if (!isDragging && !isTurning) {
-        flipToPage((currentIndex + 1) % total, 1);
+  function startAutoTimer() {
+    if (window.__kadrHeroInterval) clearInterval(window.__kadrHeroInterval);
+    window.__kadrHeroInterval = setInterval(() => {
+      if (!isDragging && !isAnimating && document.visibilityState === 'visible') {
+        const nextIdx = (currentIndex + 1) % total;
+        goToSlide(nextIdx, 1);
       }
-    }, 4500);
+    }, 4200);
   }
 
-  function stopAutoFlip() {
-    if (autoTimer) clearInterval(autoTimer);
-  }
-
-  // Interactive Finger-Drag 3D Page Turning
-  book.addEventListener('pointerdown', (e) => {
-    if (isTurning) return;
+  slider.addEventListener('pointerdown', (e) => {
+    if (isAnimating) return;
     isDragging = true;
+    pointerId = e.pointerId;
     startX = e.clientX;
     deltaX = 0;
-    stopAutoFlip();
+    try {
+      slider.setPointerCapture(pointerId);
+    } catch (_) {}
+    if (window.__kadrHeroInterval) clearInterval(window.__kadrHeroInterval);
   });
 
-  window.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    deltaX = e.clientX - startX;
-    const width = book.offsetWidth || 360;
-    const progress = Math.min(Math.abs(deltaX) / width, 1);
+  slider.addEventListener('pointermove', (e) => {
+    if (!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+    const width = slider.getBoundingClientRect().width || 360;
+    // Clamp deltaX strictly within [-width, +width]
+    deltaX = Math.max(-width, Math.min(width, e.clientX - startX));
+
+    if (deltaX === 0) return;
+
     const dir = deltaX < 0 ? 1 : -1;
-    const targetIdx = (currentIndex + dir + total) % total;
+    const neighborIdx = (currentIndex + dir + total) % total;
+    const progress = Math.abs(deltaX) / width;
 
-    const currentPage = pages[currentIndex];
-    const targetPage = pages[targetIdx];
-    const currentShade = currentPage.querySelector('.page-fold-shading');
-    const targetShade = targetPage.querySelector('.page-fold-shading');
+    const outgoing = slides[currentIndex];
+    const incoming = slides[neighborIdx];
+    const outScrim = outgoing.querySelector('.slide-scrim');
+    const inScrim = incoming.querySelector('.slide-scrim');
 
-    pages.forEach((p, idx) => {
-      if (idx !== currentIndex && idx !== targetIdx) {
-        p.style.opacity = '0';
-        p.style.zIndex = '1';
+    slides.forEach((s, i) => {
+      if (i !== currentIndex && i !== neighborIdx) {
+        s.style.visibility = 'hidden';
+        s.style.zIndex = '1';
       }
     });
 
-    currentPage.style.transition = 'none';
-    targetPage.style.transition = 'none';
+    outgoing.style.transition = 'none';
+    incoming.style.transition = 'none';
 
-    if (dir > 0) {
-      targetPage.style.zIndex = '10';
-      targetPage.style.opacity = '1';
-      targetPage.style.transform = `rotateY(0deg) scale(${0.985 + progress * 0.015})`;
-      if (targetShade) targetShade.style.opacity = String(0.65 * (1 - progress));
+    outgoing.style.visibility = 'visible';
+    outgoing.style.zIndex = '10';
+    outgoing.style.transform = `translate3d(${deltaX * 0.32}px, 0px, 0px)`;
+    if (outScrim) {
+      outScrim.style.transition = 'none';
+      outScrim.style.opacity = String(progress * 0.45);
+    }
 
-      currentPage.style.zIndex = '20';
-      currentPage.style.opacity = '1';
-      currentPage.classList.add('is-turning-leaf');
-      currentPage.style.transform = `rotateY(${-progress * 108}deg)`;
-      if (currentShade) currentShade.style.opacity = String(progress * 0.85);
-    } else {
-      currentPage.style.zIndex = '10';
-      currentPage.style.opacity = '1';
-      currentPage.style.transform = `rotateY(0deg) scale(${1 - progress * 0.015})`;
-      if (currentShade) currentShade.style.opacity = String(progress * 0.55);
-
-      targetPage.style.zIndex = '20';
-      targetPage.style.opacity = '1';
-      targetPage.classList.add('is-turning-leaf');
-      targetPage.style.transform = `rotateY(${-108 * (1 - progress)}deg)`;
-      if (targetShade) targetShade.style.opacity = String(0.85 * (1 - progress));
+    incoming.style.visibility = 'visible';
+    incoming.style.zIndex = '20';
+    incoming.classList.add('is-top-curtain');
+    const incomingX = dir > 0 ? width + deltaX : -width + deltaX;
+    incoming.style.transform = `translate3d(${incomingX}px, 0px, 0px)`;
+    if (inScrim) {
+      inScrim.style.transition = 'none';
+      inScrim.style.opacity = '0';
     }
   });
 
-  window.addEventListener('pointerup', () => {
-    if (!isDragging) return;
+  function finishDrag(e) {
+    if (!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
     isDragging = false;
-    const width = book.offsetWidth || 360;
+    try {
+      if (pointerId !== null) slider.releasePointerCapture(pointerId);
+    } catch (_) {}
+    pointerId = null;
 
-    if (Math.abs(deltaX) > width * 0.16) {
+    const width = slider.getBoundingClientRect().width || 360;
+    const threshold = width * 0.16;
+
+    if (Math.abs(deltaX) >= threshold) {
+      // Commit transition to next or previous slide
       const dir = deltaX < 0 ? 1 : -1;
-      const nextIdx = (currentIndex + dir + total) % total;
-      isTurning = true;
+      const targetIdx = (currentIndex + dir + total) % total;
+      isAnimating = true;
 
-      const currentPage = pages[currentIndex];
-      const nextPage = pages[nextIdx];
-      const currentShade = currentPage.querySelector('.page-fold-shading');
-      const nextShade = nextPage.querySelector('.page-fold-shading');
+      const outgoing = slides[currentIndex];
+      const incoming = slides[targetIdx];
+      const outScrim = outgoing.querySelector('.slide-scrim');
 
-      const curve = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      const time = '440ms';
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const duration = '340ms';
 
-      if (dir > 0) {
-        currentPage.style.transition = `transform ${time} ${curve}`;
-        currentPage.style.transform = 'rotateY(-108deg)';
-        if (currentShade) {
-          currentShade.style.transition = `opacity ${time} ${curve}`;
-          currentShade.style.opacity = '0.85';
-        }
-        nextPage.style.transition = `transform ${time} ${curve}`;
-        nextPage.style.transform = 'rotateY(0deg) scale(1)';
-        if (nextShade) {
-          nextShade.style.transition = `opacity ${time} ${curve}`;
-          nextShade.style.opacity = '0';
-        }
-      } else {
-        nextPage.style.transition = `transform ${time} ${curve}`;
-        nextPage.style.transform = 'rotateY(0deg)';
-        if (nextShade) {
-          nextShade.style.transition = `opacity ${time} ${curve}`;
-          nextShade.style.opacity = '0';
-        }
-        currentPage.style.transition = `transform ${time} ${curve}`;
-        currentPage.style.transform = 'rotateY(0deg) scale(0.985)';
+      incoming.style.transition = `transform ${duration} ${easing}`;
+      outgoing.style.transition = `transform ${duration} ${easing}`;
+      incoming.style.transform = 'translate3d(0px, 0px, 0px)';
+      outgoing.style.transform = `translate3d(${dir > 0 ? -width * 0.32 : width * 0.32}px, 0px, 0px)`;
+
+      if (outScrim) {
+        outScrim.style.transition = `opacity ${duration} ${easing}`;
+        outScrim.style.opacity = '0.45';
       }
 
-      setTimeout(() => {
-        currentIndex = nextIdx;
-        isTurning = false;
-        setIdleState(currentIndex);
-        startAutoFlip();
-      }, 460);
+      clearTimeout(animTimeout);
+      animTimeout = setTimeout(() => {
+        currentIndex = targetIdx;
+        isAnimating = false;
+        renderStatic(currentIndex);
+        startAutoTimer();
+      }, 360);
     } else if (Math.abs(deltaX) < 6) {
-      const movieId = pages[currentIndex].getAttribute('data-movie-id');
-      if (typeof openMovieDetail === 'function') openMovieDetail(movieId);
-      setIdleState(currentIndex);
-      startAutoFlip();
+      // Clean tap -> open movie detail
+      const movieId = slides[currentIndex].getAttribute('data-movie-id');
+      renderStatic(currentIndex);
+      startAutoTimer();
+      if (typeof openMovieDetail === 'function' && movieId) {
+        openMovieDetail(movieId);
+      }
     } else {
-      setIdleState(currentIndex);
-      startAutoFlip();
-    }
-  });
+      // Smooth snap back to current slide
+      const dir = deltaX < 0 ? 1 : -1;
+      const neighborIdx = (currentIndex + dir + total) % total;
+      isAnimating = true;
 
-  setIdleState(0);
-  startAutoFlip();
+      const outgoing = slides[currentIndex];
+      const incoming = slides[neighborIdx];
+      const outScrim = outgoing.querySelector('.slide-scrim');
+
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const duration = '280ms';
+
+      outgoing.style.transition = `transform ${duration} ${easing}`;
+      incoming.style.transition = `transform ${duration} ${easing}`;
+      outgoing.style.transform = 'translate3d(0px, 0px, 0px)';
+      incoming.style.transform = `translate3d(${dir > 0 ? width : -width}px, 0px, 0px)`;
+
+      if (outScrim) {
+        outScrim.style.transition = `opacity ${duration} ${easing}`;
+        outScrim.style.opacity = '0';
+      }
+
+      clearTimeout(animTimeout);
+      animTimeout = setTimeout(() => {
+        isAnimating = false;
+        renderStatic(currentIndex);
+        startAutoTimer();
+      }, 300);
+    }
+  }
+
+  slider.addEventListener('pointerup', finishDrag);
+  slider.addEventListener('pointercancel', finishDrag);
+
+  renderStatic(0);
+  startAutoTimer();
 })();
 </script>
 <p class="meta" style="margin-top:26px">Eslatma: faqat huquqi bor (litsenziyalangan yoki o‘zingizniki) kinolarni qo‘ying.</p>
