@@ -237,6 +237,30 @@ This document tracks all design and implementation decisions made in accordance 
   - Verified no floating debug gear component exists in application source code.
   - Documented OS setting navigation for disabling the Xiaomi Accessibility Shortcut / Quick Ball overlay.
 
+## 16. Sleek Cinematic Liquid Glass Upgrade & Active Cyan Glow Navigation
+- **Floating Liquid Glass Bottom Navigation Bar (`app/(tabs)/_layout.tsx`)**:
+  - Preserved the true see-through Liquid Glass pill capsule (`rounded-full`, `backdrop-filter: blur`, 1px top specular crest highlight line).
+  - Removed bulky opaque box/lens slider background.
+  - Replaced with active **Electric Cyan-Blue (`#19D3F3`)** icon + text state with soft ambient radial cyan glow orb behind the active icon.
+  - Inactive tabs remain crisp muted silver-white (`rgba(255, 255, 255, 0.65)`).
+- **Home Screen (`app/(tabs)/index.tsx` & `src/ui/HeroCarousel.tsx`)**:
+  - Upgraded `HeroCarousel` with rich 400dp cinematic layout: `KADR ORIGINAL` cyan badge, `4K HDR` glass badge, bold title, metadata row, `★ 8.6 IMDb` & `👥 9.2 KADR` ratings, short description, luminous cyan `▶ Tomosha qilish` CTA, and `+` square-rounded glass button.
+  - Redesigned `Davom ettirish` as sleek horizontal landscape glass cards (`Dune: Part Two`, `Blade Runner 2049`) with glowing cyan progress bars (`#19D3F3`), remaining runtime, and center play triggers.
+  - Updated section headers (`Davom ettirish`, `Hozir trendda`, `Yangi premyeralar`, `Siz uchun`) with cyan `Barchasi >` links.
+- **Search / Explore Screen (`app/(tabs)/search.tsx`)**:
+  - Added dedicated `✨ AI` cyan-bordered glass button next to frosted search bar.
+  - Added category filter pills row (`Barchasi`, `Film`, `Serial`, `Multfilm`) with active cyan pill.
+  - Upgraded `Janrlar` into a 3-column (3x2) square visual cards grid with high-resolution artwork and bold white titles.
+  - Added `Trendda` horizontal movie posters rail with rating badges.
+- **Movie Detail / Player Screen (`app/movie/[id].tsx`)**:
+  - Full-bleed artwork with Back, Share, and Heart circular glass buttons.
+  - Centered movie title, metadata, and badge row (`★ 8.8 IMDb`, `👥 9.4 KADR`, `4K HDR`, `Dolby Atmos`).
+  - Full-width `▶ Tomosha qilish` cyan CTA with glass Download and `+` watchlist buttons.
+  - Detail tabs (`Haqida`, `Qismlar`, `Aktyorlar`, `Sharhlar`) with glowing cyan active underline.
+  - Structured technical metadata table and official trailer preview card.
+  - Preserved custom Teardrop `"Bosh rollarda"` Cast Spotlight, episodes, and similar movies without regressions.
+
+
 
 
 

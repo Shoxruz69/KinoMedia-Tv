@@ -197,14 +197,14 @@ export default function MovieDetailScreen() {
 
   const toggleFavorite = useAppStore(s => s.toggleFavorite);
   const favorites = useAppStore(s => s.favorites);
+  const watchlist = useAppStore(s => s.watchlist);
+  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
   const addDownload = useAppStore(s => s.addDownload);
   const downloads = useAppStore(s => s.downloads);
   const user = useAppStore(s => s.user);
 
   // Interactive local states
-  const [likesCount, setLikesCount] = useState(128);
-  const [dislikesCount, setDislikesCount] = useState(13);
-  const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
+  const [activeDetailTab, setActiveDetailTab] = useState<'about' | 'episodes' | 'cast' | 'reviews'>('about');
 
   // Fetch movie details
   const { data, isLoading, isError, refetch } = useQuery({
@@ -261,32 +261,6 @@ export default function MovieDetailScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
     toggleFavorite(movie.id);
-  };
-
-  const handleVote = (type: 'up' | 'down') => {
-    try {
-      Haptics.selectionAsync();
-    } catch {}
-
-    if (type === 'up') {
-      if (userVote === 'up') {
-        setUserVote(null);
-        setLikesCount(c => c - 1);
-      } else {
-        if (userVote === 'down') setDislikesCount(c => c - 1);
-        setUserVote('up');
-        setLikesCount(c => c + 1);
-      }
-    } else {
-      if (userVote === 'down') {
-        setUserVote(null);
-        setDislikesCount(c => c - 1);
-      } else {
-        if (userVote === 'up') setLikesCount(c => c - 1);
-        setUserVote('down');
-        setDislikesCount(c => c + 1);
-      }
-    }
   };
 
   const handleDownload = () => {
@@ -424,19 +398,31 @@ export default function MovieDetailScreen() {
                 <Ionicons name="arrow-back" size={22} color="#ffffff" />
               </Pressable>
 
-              {/* Favorite Button */}
-              <Pressable
-                onPress={handleToggleFav}
-                accessibilityRole="button"
-                accessibilityLabel="Sevimlilar"
-                style={styles.circleGlassBtn}
-              >
-                <Ionicons
-                  name={isFavorite ? 'heart' : 'heart-outline'}
-                  size={20}
-                  color={isFavorite ? '#FF7597' : '#ffffff'}
-                />
-              </Pressable>
+              <View style={styles.topRightActionsRow}>
+                {/* Share Button */}
+                <Pressable
+                  onPress={handleShare}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ulashish"
+                  style={styles.circleGlassBtn}
+                >
+                  <Ionicons name="share-social-outline" size={19} color="#ffffff" />
+                </Pressable>
+
+                {/* Favorite Button */}
+                <Pressable
+                  onPress={handleToggleFav}
+                  accessibilityRole="button"
+                  accessibilityLabel="Sevimlilar"
+                  style={styles.circleGlassBtn}
+                >
+                  <Ionicons
+                    name={isFavorite ? 'heart' : 'heart-outline'}
+                    size={20}
+                    color={isFavorite ? '#FF7597' : '#ffffff'}
+                  />
+                </Pressable>
+              </View>
             </View>
 
             {/* Center Radiant Glass Play Trigger */}
@@ -448,7 +434,7 @@ export default function MovieDetailScreen() {
             >
               <View style={styles.centerPlayGlassRing}>
                 <LinearGradient
-                  colors={['#4cd7f6', '#06b6d4']}
+                  colors={['#12C2E9', '#26D7F8']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.centerPlayGradientCircle}
@@ -462,182 +448,203 @@ export default function MovieDetailScreen() {
                 </LinearGradient>
               </View>
             </Pressable>
-
-            {/* Bottom Overlapping Poster & Narrative Metadata */}
-            <View style={styles.heroBottomMetaRow}>
-              {/* Poster Thumbnail (2:3 aspect) */}
-              <View style={styles.posterCardWrap}>
-                <Image
-                  source={
-                    movie.posterBg
-                      ? { uri: movie.posterBg }
-                      : localArt['poster-dune2'] || localArt['wallpaper-dune']
-                  }
-                  style={styles.posterCardImage}
-                  contentFit="cover"
-                  transition={250}
-                />
-                <View style={styles.badge4k}>
-                  <Text style={styles.badge4kText}>4K</Text>
-                </View>
-                <View style={styles.badge1080p}>
-                  <Text style={styles.badge1080pText}>1080p</Text>
-                </View>
-              </View>
-
-              {/* Title & Technical Attributes Column */}
-              <View style={styles.heroMetaCol}>
-                <View style={styles.filmTagRow}>
-                  <View style={styles.filmPill}>
-                    <Text style={styles.filmPillText}>FILM</Text>
-                  </View>
-                  <Text style={styles.originalTitleText} numberOfLines={1}>
-                    {movie.originalTitle || 'Dune: Part Two'}
-                  </Text>
-                </View>
-
-                <Text style={styles.movieMainTitle} numberOfLines={1}>
-                  {movie.title || 'Dune: 2-Qism'}
-                </Text>
-
-                <View style={styles.metaLinesStack}>
-                  <View style={styles.metaLineItem}>
-                    <Text style={styles.metaLabelText}>Tili:</Text>
-                    <Text style={styles.metaValueCyanText} numberOfLines={1}>
-                      O‘zbek tilida (Dublyaj PRO)
-                    </Text>
-                  </View>
-
-                  <View style={styles.metaLineItem}>
-                    <Text style={styles.metaLabelText}>Yili:</Text>
-                    <Text style={styles.metaValueWhiteText}>{movie.year || 2024}</Text>
-                    <Text style={styles.metaDotText}>•</Text>
-                    <Text style={styles.metaLabelText}>Davlati:</Text>
-                    <Text style={styles.metaValueWhiteText}>AQSH</Text>
-                  </View>
-
-                  <View style={styles.metaLineItem}>
-                    <Text style={styles.metaLabelText}>Rejissyor:</Text>
-                    <Text style={styles.metaValueWhiteText} numberOfLines={1}>
-                      {movie.director || 'Deni Vilnyov (Denis Villeneuve)'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            </View>
           </View>
 
-          {/* 2. QUICK ACTION PILL CAROUSEL & STATS BAR */}
-          <View style={styles.quickActionsStrip}>
-            {/* Stats Row */}
-            <View style={styles.quickStatsRow}>
-              <View style={styles.quickStatsLeft}>
-                {/* Like */}
-                <Pressable
-                  onPress={() => handleVote('up')}
-                  style={styles.thumbStatItem}
-                >
-                  <Ionicons
-                    name={userVote === 'up' ? 'thumbs-up' : 'thumbs-up-outline'}
-                    size={17}
-                    color={userVote === 'up' ? colors.cyan : '#ffffff'}
-                  />
-                  <Text style={styles.thumbStatText}>{likesCount}</Text>
-                </Pressable>
+          {/* 2. CENTERED CINEMATIC TITLE & METADATA */}
+          <View style={styles.movieHeaderCentered}>
+            <Text style={styles.movieCenteredTitle}>
+              {movie.originalTitle ? movie.originalTitle.toUpperCase() : movie.title.toUpperCase()}
+            </Text>
+            <Text style={styles.movieCenteredMeta}>
+              {`${movie.year || 2024}  •  ${Array.isArray(movie.genres) ? movie.genres[0] || 'Ilmiy-fantastik' : 'Ilmiy-fantastik'}  •  ${formatRuntimeFull(movie.runtime || 166)}`}
+            </Text>
 
-                {/* Dislike */}
-                <Pressable
-                  onPress={() => handleVote('down')}
-                  style={styles.thumbStatItem}
-                >
-                  <Ionicons
-                    name={userVote === 'down' ? 'thumbs-down' : 'thumbs-down-outline'}
-                    size={17}
-                    color={userVote === 'down' ? colors.amber : 'rgba(255, 255, 255, 0.50)'}
-                  />
-                  <Text style={styles.thumbStatTextMuted}>{dislikesCount}</Text>
-                </Pressable>
-
-                <View style={styles.verticalStatsDivider} />
-
-                {/* IMDb Rating */}
-                <View style={styles.imdbStatItem}>
-                  <Ionicons name="star" size={15} color="#FFB95F" />
-                  <Text style={styles.imdbValueText}>
-                    {movie.rating ? (movie.rating >= 8.8 ? '8.8' : movie.rating.toFixed(1)) : '8.8'}
-                  </Text>
-                  <Text style={styles.imdbMaxText}>/10 IMDb</Text>
-                </View>
-              </View>
-
-              {/* Runtime */}
-              <View style={styles.runtimeStatItem}>
-                <Ionicons name="time-outline" size={15} color="rgba(255, 255, 255, 0.60)" />
-                <Text style={styles.runtimeStatText}>
-                  {formatRuntimeFull(movie.runtime || 166)}
+            {/* Badges Row: ★ 8.8 IMDb, 👥 9.4 KADR, 4K HDR, Dolby Atmos */}
+            <View style={styles.movieCenteredBadgesRow}>
+              <View style={styles.imdbGlassPill}>
+                <Ionicons name="star" size={11} color="#FFB95F" />
+                <Text style={styles.imdbGlassPillText}>
+                  {` ${movie.rating ? (movie.rating >= 8.8 ? '8.8' : movie.rating.toFixed(1)) : '8.8'} IMDb`}
                 </Text>
               </View>
-            </View>
 
-            {/* Action Buttons Row */}
-            <View style={styles.mainActionsButtonsRow}>
-              {/* Primary Tomosha Qilish CTA */}
-              <Pressable
-                onPress={() => handleWatch()}
-                style={styles.primaryCtaBtn}
+              <View style={styles.kadrScorePill}>
+                <Ionicons name="people" size={12} color="#ffffff" />
+                <Text style={styles.kadrScorePillText}> 9.4 KADR</Text>
+              </View>
+
+              <View style={styles.technicalPill}>
+                <Text style={styles.technicalPillText}>4K HDR</Text>
+              </View>
+
+              <View style={styles.technicalPill}>
+                <Text style={styles.technicalPillText}>Dolby Atmos</Text>
+              </View>
+            </View>
+          </View>
+
+          {/* 3. ACTION BUTTONS ROW: [▶ Tomosha qilish] + [↓] + [+] */}
+          <View style={styles.cinematicActionsRow}>
+            <Pressable
+              onPress={() => handleWatch()}
+              style={styles.cinematicWatchBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Tomosha qilish"
+            >
+              <LinearGradient
+                colors={['#12C2E9', '#26D7F8']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.cinematicWatchGradient}
               >
-                <LinearGradient
-                  colors={['#4cd7f6', '#ffb95f']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.primaryCtaGradient}
+                <Ionicons name="play" size={18} color="#05131D" />
+                <Text style={styles.cinematicWatchText}>Tomosha qilish</Text>
+              </LinearGradient>
+            </Pressable>
+
+            {/* Download Button */}
+            <Pressable
+              onPress={handleDownload}
+              style={styles.cinematicSquareBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Yuklab olish"
+            >
+              <Ionicons
+                name={isDownloaded ? 'checkmark-circle' : 'download-outline'}
+                size={20}
+                color={isDownloaded ? '#19D3F3' : '#ffffff'}
+              />
+            </Pressable>
+
+            {/* Watchlist Add Button */}
+            <Pressable
+              onPress={() => {
+                try {
+                  Haptics.selectionAsync();
+                } catch {}
+                toggleWatchlist(movie.id);
+              }}
+              style={styles.cinematicSquareBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Ro'yxatga qo'shish"
+            >
+              <Ionicons
+                name={watchlist.includes(movie.id) ? 'checkmark' : 'add'}
+                size={22}
+                color={watchlist.includes(movie.id) ? '#19D3F3' : '#ffffff'}
+              />
+            </Pressable>
+          </View>
+
+          {/* 4. DETAIL TABS BAR: Haqida | Qismlar | Aktyorlar | Sharhlar */}
+          <View style={styles.detailTabsBar}>
+            {[
+              { key: 'about', label: 'Haqida' },
+              { key: 'episodes', label: 'Qismlar' },
+              { key: 'cast', label: 'Aktyorlar' },
+              { key: 'reviews', label: 'Sharhlar' },
+            ].map(tab => {
+              const isSelected = activeDetailTab === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => {
+                    try {
+                      Haptics.selectionAsync();
+                    } catch {}
+                    setActiveDetailTab(tab.key as any);
+                  }}
+                  style={styles.detailTabItem}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
                 >
-                  <Ionicons name="play" size={19} color="#050811" />
-                  <Text style={styles.primaryCtaText}>TOMOSHA QILISH</Text>
-                </LinearGradient>
-              </Pressable>
-
-              {/* Download Button */}
-              <Pressable
-                onPress={handleDownload}
-                style={styles.squareGlassActionBtn}
-                accessibilityLabel="Yuklab olish"
-              >
-                <Ionicons
-                  name={isDownloaded ? 'checkmark-circle' : 'download-outline'}
-                  size={21}
-                  color={colors.cyan}
-                />
-              </Pressable>
-
-              {/* Share Button */}
-              <Pressable
-                onPress={handleShare}
-                style={styles.squareGlassActionBtnNeutral}
-                accessibilityLabel="Ulashish"
-              >
-                <Ionicons name="share-social-outline" size={20} color="#ffffff" />
-              </Pressable>
-            </View>
+                  <Text
+                    style={[
+                      styles.detailTabLabel,
+                      isSelected && styles.detailTabLabelActive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                  {isSelected && <View style={styles.detailTabActiveUnderline} />}
+                </Pressable>
+              );
+            })}
           </View>
 
-          {/* 3. DETAILS INFO TAGS (GENRES & COUNTRY) */}
-          <View style={styles.detailsInfoTagsWrap}>
-            <Text style={styles.genrePrefixLabel}>Janri:</Text>
-            <View style={styles.genreTagCyan}>
-              <Text style={styles.genreTagCyanText}>Ilmiy-fantastik</Text>
-            </View>
-            <View style={styles.genreTagWhite}>
-              <Text style={styles.genreTagWhiteText}>Jangari</Text>
-            </View>
-            <View style={styles.genreTagWhite}>
-              <Text style={styles.genreTagWhiteText}>Sarguzasht</Text>
-            </View>
-            <Text style={styles.countryPrefixLabel}>Davlati:</Text>
-            <Text style={styles.countryValueText}>AQSH</Text>
+          {/* 5. SYNOPSIS & STRUCTURED METADATA */}
+          <View style={styles.synopsisAndTableSection}>
+            <Text style={styles.detailSynopsisText}>
+              {movie.description ||
+                "Paul Atreides cho'l sayyorasi Arrakis taqdirini belgilaydigan ulkan kurashda o'z xalqini boshqarishga tayyorlanadi."}
+            </Text>
+
+            {/* Structured Technical Metadata Table */}
+            <GlassSurface
+              variant="card"
+              radius={18}
+              style={styles.metaTableCard}
+              contentStyle={styles.metaTableContent}
+            >
+              <View style={styles.metaTableRow}>
+                <Text style={styles.metaTableLabel}>Rejissyor</Text>
+                <Text style={styles.metaTableValue}>{movie.director || 'Denis Villeneuve'}</Text>
+              </View>
+              <View style={styles.metaTableDivider} />
+              <View style={styles.metaTableRow}>
+                <Text style={styles.metaTableLabel}>Davlat</Text>
+                <Text style={styles.metaTableValue}>AQSH, Kanada</Text>
+              </View>
+              <View style={styles.metaTableDivider} />
+              <View style={styles.metaTableRow}>
+                <Text style={styles.metaTableLabel}>Til</Text>
+                <Text style={styles.metaTableValue}>O'zbekcha, Inglizcha (sub)</Text>
+              </View>
+              <View style={styles.metaTableDivider} />
+              <View style={styles.metaTableRow}>
+                <Text style={styles.metaTableLabel}>Yosh cheklovi</Text>
+                <Text style={styles.metaTableValue}>13+</Text>
+              </View>
+            </GlassSurface>
+
+            {/* Official Trailer Preview Glass Card */}
+            <Pressable
+              onPress={() => handleWatch()}
+              style={styles.officialTrailerTouch}
+              accessibilityRole="button"
+              accessibilityLabel="Rasmiy treylerni ko'rish"
+            >
+              <GlassSurface
+                variant="card"
+                radius={18}
+                blur={false}
+                style={styles.officialTrailerGlass}
+                contentStyle={styles.officialTrailerInner}
+              >
+                <View style={styles.trailerThumbWrap}>
+                  <Image
+                    source={{ uri: DUNE_TRAILERS[0]?.image || movie.backdropBg }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                  />
+                  <View style={styles.trailerThumbScrim} />
+                  <View style={styles.officialTrailerPlayOrb}>
+                    <Ionicons name="play" size={16} color="#ffffff" style={{ marginLeft: 2 }} />
+                  </View>
+                </View>
+
+                <View style={styles.trailerInfoCol}>
+                  <Text style={styles.trailerCardTitle}>Rasmiy treyler</Text>
+                  <View style={styles.trailerDurationRow}>
+                    <Ionicons name="play" size={10} color="#19D3F3" />
+                    <Text style={styles.trailerDurationText}> 2:46</Text>
+                  </View>
+                </View>
+              </GlassSurface>
+            </Pressable>
           </View>
 
-          {/* 4. FASLLAR VA QISMLAR (SEASONS & EPISODES) */}
+          {/* 6. FASLLAR VA QISMLAR (SEASONS & EPISODES) */}
           <GlassSurface
             variant="card"
             radius={radii.card}
@@ -746,26 +753,6 @@ export default function MovieDetailScreen() {
                 </Pressable>
               ))}
             </ScrollView>
-          </GlassSurface>
-
-          {/* 5. FILM HAQIDA QISQACHA (SYNOPSIS) */}
-          <GlassSurface
-            variant="card"
-            radius={radii.card}
-            style={styles.sectionGlassCard}
-            contentStyle={styles.sectionCardPadding}
-          >
-            <Text style={styles.synopsisHeaderLabel}>FILM HAQIDA QISQACHA:</Text>
-            <Text style={styles.synopsisBodyText}>
-              {movie.description ||
-                'Pol Atreydes Chani va Fremenlar bilan birlashib, oilasini yo‘q qilgan fitnachilardan qasos olish yo‘liga tushadi. Butun olam taqdirini qutqarish uchun u shaxsiy his-tuyg‘ulari va dahshatli kelajak bashorati o‘rtasida qiyin tanlov qilishiga to‘g‘ri keladi.'}
-            </Text>
-            <View style={styles.synopsisFooterRow}>
-              <Text style={styles.synopsisFooterLabel}>Rejissyor:</Text>
-              <Text style={styles.synopsisFooterValue}>
-                {movie.director || 'Deni Vilnyov (Denis Villeneuve)'}
-              </Text>
-            </View>
           </GlassSurface>
 
           {/* 6. BOSH ROLLARDA (CAST SPOTLIGHT SECTION - EXACT BLUEPRINT MATCHING image_025826.jpg) */}
@@ -976,7 +963,7 @@ const styles = StyleSheet.create({
   heroViewport: {
     position: 'relative',
     width: '100%',
-    height: 388,
+    height: 310,
     justifyContent: 'space-between',
   },
   heroNavRow: {
@@ -998,7 +985,7 @@ const styles = StyleSheet.create({
   },
   centerPlayBtnWrap: {
     position: 'absolute',
-    top: '38%',
+    top: '50%',
     left: '50%',
     marginLeft: -33,
     marginTop: -33,
@@ -1031,287 +1018,259 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  heroBottomMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    gap: 14,
-    zIndex: 4,
-  },
-  posterCardWrap: {
-    width: 96,
-    height: 144,
-    borderRadius: 14,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    position: 'relative',
-    backgroundColor: '#050b16',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.55,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  posterCardImage: {
-    width: '100%',
-    height: '100%',
-  },
-  badge4k: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    backgroundColor: '#fbbf24',
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 4,
-  },
-  badge4kText: {
-    fontSize: 8.5,
-    fontWeight: '800',
-    color: '#050b16',
-  },
-  badge1080p: {
-    position: 'absolute',
-    bottom: 6,
-    right: 6,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 4,
-  },
-  badge1080pText: {
-    fontSize: 8.5,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  heroMetaCol: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    paddingBottom: 2,
-  },
-  filmTagRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 4,
-  },
-  filmPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 1.5,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(76, 215, 246, 0.20)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.40)',
-  },
-  filmPillText: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#4cd7f6',
-    letterSpacing: 0.5,
-  },
-  originalTitleText: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.60)',
-    fontWeight: '500',
-  },
-  movieMainTitle: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: -0.3,
-    marginBottom: 6,
-  },
-  metaLinesStack: {
-    gap: 2,
-  },
-  metaLineItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  metaLabelText: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.55)',
-  },
-  metaValueCyanText: {
-    fontSize: 11,
-    color: '#4cd7f6',
-    fontWeight: '600',
-    flex: 1,
-  },
-  metaValueWhiteText: {
-    fontSize: 11,
-    color: '#ffffff',
-    fontWeight: '600',
-  },
-  metaDotText: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.40)',
-  },
-  // 2. Quick Action Strip & Stats
-  quickActionsStrip: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 12,
-    borderBottomWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-  },
-  quickStatsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 2,
-  },
-  quickStatsLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  thumbStatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  thumbStatText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  thumbStatTextMuted: {
-    fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.50)',
-  },
-  verticalStatsDivider: {
-    width: 1,
-    height: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
-  },
-  imdbStatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  imdbValueText: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  imdbMaxText: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.50)',
-  },
-  runtimeStatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  runtimeStatText: {
-    fontSize: 11.5,
-    color: 'rgba(255, 255, 255, 0.65)',
-    fontWeight: '500',
-  },
-  mainActionsButtonsRow: {
+  topRightActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  primaryCtaBtn: {
-    flex: 1,
-    height: 48,
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#4cd7f6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.40,
-    shadowRadius: 14,
-    elevation: 6,
-  },
-  primaryCtaGradient: {
-    width: '100%',
-    height: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  primaryCtaText: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: '#050811',
-    letterSpacing: 0.6,
-  },
-  squareGlassActionBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: 'rgba(6, 182, 212, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  squareGlassActionBtnNeutral: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // 3. Details Info Tags
-  detailsInfoTagsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  movieHeaderCentered: {
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 4,
-    gap: 7,
+    paddingTop: 16,
+    paddingBottom: 10,
   },
-  genrePrefixLabel: {
-    fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.55)',
+  movieCenteredTitle: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#ffffff',
+    letterSpacing: 2,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.8)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
-  genreTagCyan: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
-  },
-  genreTagCyanText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#4cd7f6',
-  },
-  genreTagWhite: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 7,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  genreTagWhiteText: {
-    fontSize: 11,
+  movieCenteredMeta: {
+    fontSize: 12.5,
+    color: 'rgba(255, 255, 255, 0.70)',
     fontWeight: '500',
+    textAlign: 'center',
+    marginTop: 4,
+    marginBottom: 8,
+  },
+  movieCenteredBadgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  imdbGlassPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.40)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  imdbGlassPillText: {
+    color: '#FFB95F',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  kadrScorePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  kadrScorePillText: {
     color: '#ffffff',
-  },
-  countryPrefixLabel: {
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.55)',
-    marginLeft: 4,
+    fontWeight: '700',
   },
-  countryValueText: {
+  technicalPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  technicalPillText: {
+    color: '#ffffff',
     fontSize: 11,
+    fontWeight: '700',
+  },
+  cinematicActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    gap: 10,
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  cinematicWatchBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 9999,
+    overflow: 'hidden',
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  cinematicWatchGradient: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  cinematicWatchText: {
+    color: '#05131D',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  cinematicSquareBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detailTabsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.14)',
+    marginHorizontal: 16,
+    marginBottom: 14,
+  },
+  detailTabItem: {
+    paddingVertical: 10,
+    position: 'relative',
+    alignItems: 'center',
+  },
+  detailTabLabel: {
+    fontSize: 13,
     fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.60)',
+  },
+  detailTabLabelActive: {
     color: '#ffffff',
+    fontWeight: '800',
+  },
+  detailTabActiveUnderline: {
+    position: 'absolute',
+    bottom: -1,
+    width: 32,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: '#19D3F3',
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 5,
+  },
+  synopsisAndTableSection: {
+    paddingHorizontal: 16,
+    marginBottom: 14,
+  },
+  detailSynopsisText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255, 255, 255, 0.72)',
+    marginBottom: 14,
+  },
+  metaTableCard: {
+    width: '100%',
+    marginBottom: 14,
+  },
+  metaTableContent: {
+    padding: 14,
+  },
+  metaTableRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  metaTableLabel: {
+    fontSize: 12.5,
+    color: 'rgba(255, 255, 255, 0.50)',
+    fontWeight: '500',
+  },
+  metaTableValue: {
+    fontSize: 12.5,
+    color: '#ffffff',
+    fontWeight: '700',
+  },
+  metaTableDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    marginVertical: 2,
+  },
+  officialTrailerTouch: {
+    width: '100%',
+    marginBottom: 4,
+  },
+  officialTrailerGlass: {
+    width: '100%',
+  },
+  officialTrailerInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+    gap: 12,
+  },
+  trailerThumbWrap: {
+    width: 90,
+    height: 56,
+    borderRadius: 10,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050b16',
+  },
+  trailerThumbScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  officialTrailerPlayOrb: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -14 }, { translateY: -14 }],
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trailerInfoCol: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 4,
+  },
+  trailerCardTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  trailerDurationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  trailerDurationText: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.70)',
+    fontWeight: '600',
   },
   // Reusable Section Glass Card
   sectionGlassCard: {

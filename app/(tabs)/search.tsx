@@ -23,6 +23,7 @@ import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { localArt } from '../../assets/art';
 import { apiClient } from '../../src/api/client';
 import { SearchResponseSchema } from '../../src/api/schemas';
+import { MovieCard } from '../../src/components/MovieCard';
 import { Movie, Genre } from '../../src/types';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
@@ -43,7 +44,7 @@ interface GenreTileData {
 const GENRE_TILES: GenreTileData[] = [
   {
     id: 'action',
-    title: 'Jangari &\nSarguzasht',
+    title: 'Jangari',
     count: '140+ film',
     genreKey: 'action',
     iconName: 'flash',
@@ -60,17 +61,17 @@ const GENRE_TILES: GenreTileData[] = [
     artKey: 'genre-scifi',
   },
   {
-    id: 'thriller',
-    title: 'Triller &\nDetektiv',
-    count: '82+ film',
-    genreKey: 'horror',
-    iconName: 'finger-print',
+    id: 'drama',
+    title: 'Drama',
+    count: '75+ film',
+    genreKey: 'drama',
+    iconName: 'film-outline',
     iconColor: colors.amber,
-    artKey: 'genre-thriller',
+    artKey: 'genre-history',
   },
   {
-    id: 'animation',
-    title: 'Animatsiya &\nOila',
+    id: 'comedy',
+    title: 'Komediya',
     count: '110+ film',
     genreKey: 'animation',
     iconName: 'happy-outline',
@@ -78,22 +79,61 @@ const GENRE_TILES: GenreTileData[] = [
     artKey: 'genre-animation',
   },
   {
+    id: 'thriller',
+    title: 'Triller',
+    count: '82+ film',
+    genreKey: 'horror',
+    iconName: 'finger-print',
+    iconColor: colors.amber,
+    artKey: 'genre-thriller',
+  },
+  {
     id: 'history',
-    title: 'Tarixiy &\nDrama',
+    title: 'Tarixiy',
     count: '75+ film',
     genreKey: 'drama',
     iconName: 'shield-outline',
-    iconColor: colors.amber,
-    artKey: 'genre-history',
+    iconColor: colors.outline,
+    artKey: 'poster-gladiator2',
+  },
+];
+
+const TRENDING_SEARCH_MOVIES = [
+  {
+    id: 'kadr-oppenheimer',
+    title: 'Oppenheimer',
+    year: 2023,
+    rating: 8.9,
+    posterBg: '',
+    genres: ['Tarixiy', 'Drama'],
+    access: 'free' as const,
   },
   {
-    id: 'horror',
-    title: 'Qo\'rqinch &\nMistika',
-    count: '48+ film',
-    genreKey: 'horror',
-    iconName: 'moon-outline',
-    iconColor: colors.outline,
-    artKey: 'genre-horror',
+    id: 'kadr-dune2',
+    title: 'Dune: 2-Qism',
+    year: 2024,
+    rating: 8.8,
+    posterBg: '',
+    genres: ['Fantastika'],
+    access: 'free' as const,
+  },
+  {
+    id: 'kadr-interstellar',
+    title: 'Interstellar',
+    year: 2014,
+    rating: 8.8,
+    posterBg: '',
+    genres: ['Ilmiy-fantastik'],
+    access: 'free' as const,
+  },
+  {
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    year: 2024,
+    rating: 8.9,
+    posterBg: '',
+    genres: ['Tarixiy', 'Jangari'],
+    access: 'free' as const,
   },
 ];
 
@@ -160,6 +200,7 @@ export default function SearchScreen() {
   const [selectedDuration, setSelectedDuration] = useState<'all' | 'short' | 'mid' | 'long'>('all');
   const [selectedCompanion, setSelectedCompanion] = useState<'alone' | 'couple' | 'friends' | 'family'>('alone');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'movie' | 'series' | 'cartoon'>('all');
 
   const searchInputRef = useRef<any>(null);
 
@@ -227,8 +268,11 @@ export default function SearchScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Search Bar Enclosure: Liquid Glass Pill with Focus Ring */}
-          <View style={styles.searchSection}>
+          {/* Screen Title: Kashf qilish */}
+          <Text style={styles.kashfTitle}>Kashf qilish</Text>
+
+          {/* Search Row with Dedicated ✨ AI Button */}
+          <View style={styles.searchRowWithAi}>
             <GlassSurface
               variant="pill"
               blur={true}
@@ -239,7 +283,7 @@ export default function SearchScreen() {
               contentStyle={styles.searchInnerRow}
             >
               <View style={styles.searchIconOrb}>
-                <Ionicons name="search" size={20} color={colors.cyan} />
+                <Ionicons name="search" size={19} color={colors.cyan} />
               </View>
 
               <TextInput
@@ -248,8 +292,8 @@ export default function SearchScreen() {
                 onChangeText={setQuery}
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setIsSearchFocused(false)}
-                placeholder="Film, aktyor, janr qidirish..."
-                placeholderTextColor={colors.onSurfaceVariant}
+                placeholder="Film, serial, aktyor yoki rejissyor..."
+                placeholderTextColor="rgba(255, 255, 255, 0.45)"
                 style={styles.searchInput}
                 returnKeyType="search"
                 autoCapitalize="none"
@@ -263,42 +307,70 @@ export default function SearchScreen() {
                   }}
                   style={styles.clearBtn}
                 >
-                  <Ionicons name="close-circle" size={18} color={colors.onSurfaceVariant} />
+                  <Ionicons name="close-circle" size={18} color="rgba(255, 255, 255, 0.60)" />
                 </Pressable>
               )}
-
-              {/* Mic Button */}
-              <Pressable
-                onPress={() => {
-                  try {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  } catch {
-                    // fallback
-                  }
-                }}
-                style={styles.micButton}
-                accessibilityLabel="Ovozli qidiruv"
-              >
-                <Ionicons name="mic" size={18} color={colors.onSurfaceVariant} />
-              </Pressable>
-
-              {/* Filter Tune Button */}
-              <Pressable
-                onPress={() => setFilterModalVisible(true)}
-                style={styles.tuneButton}
-                accessibilityLabel="Kengaytirilgan filtr"
-              >
-                <LinearGradient
-                  colors={['rgba(76, 215, 246, 0.3)', 'rgba(255, 185, 95, 0.3)']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.tuneGradient}
-                >
-                  <Ionicons name="options-outline" size={18} color={colors.primaryFixed} />
-                </LinearGradient>
-              </Pressable>
             </GlassSurface>
+
+            {/* Dedicated ✨ AI Cyan-Bordered Glass Button */}
+            <Pressable
+              onPress={() => router.push('/pick' as any)}
+              style={styles.aiButton}
+              accessibilityRole="button"
+              accessibilityLabel="AI kino tanlash"
+            >
+              <LinearGradient
+                colors={['rgba(25, 211, 243, 0.22)', 'rgba(25, 211, 243, 0.08)']}
+                style={styles.aiButtonGradient}
+              >
+                <Text style={styles.aiButtonText}>✨ AI</Text>
+              </LinearGradient>
+            </Pressable>
           </View>
+
+          {/* Category Filter Pills (Barchasi, Film, Serial, Multfilm) */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryPillsRow}
+          >
+            {[
+              { key: 'all', label: 'Barchasi' },
+              { key: 'movie', label: 'Film' },
+              { key: 'series', label: 'Serial' },
+              { key: 'cartoon', label: 'Multfilm' },
+            ].map(tab => {
+              const isSelected = categoryFilter === tab.key;
+              return (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => {
+                    try {
+                      Haptics.selectionAsync();
+                    } catch {}
+                    setCategoryFilter(tab.key as any);
+                  }}
+                  style={[
+                    styles.categoryPill,
+                    isSelected ? styles.categoryPillActive : styles.categoryPillInactive,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={tab.label}
+                >
+                  <Text
+                    style={[
+                      styles.categoryPillText,
+                      isSelected
+                        ? styles.categoryPillTextActive
+                        : styles.categoryPillTextInactive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
 
           {/* Active Search / Loading State */}
           {isFetching && (
@@ -409,78 +481,87 @@ export default function SearchScreen() {
             </View>
           ) : (
             <>
-              {/* Section: Kashf qilish (2x3 Category Grid) */}
+              {/* Section 1: Janrlar (3-Column Square Visual Cards Grid) */}
               <View style={styles.sectionContainer}>
                 <View style={styles.sectionHeaderRow}>
-                  <View style={styles.sectionTitleLeft}>
-                    <LinearGradient
-                      colors={[colors.primary, colors.primaryContainer]}
-                      style={styles.sectionIndicatorBar}
-                    />
-                    <Text style={styles.sectionTitleText} numberOfLines={1}>
-                      Kashf qilish
-                    </Text>
-                  </View>
+                  <Text style={styles.sectionTitleText}>Janrlar</Text>
                   <Pressable
-                    onPress={() => router.push('/(tabs)/search')}
+                    onPress={() => setFilterModalVisible(true)}
                     style={styles.allLinkRow}
                   >
                     <Text style={styles.allLinkText}>Barchasi</Text>
-                    <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+                    <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
                   </Pressable>
                 </View>
 
-                {/* 2-Column Grid of 6 Genre Tiles */}
-                <View style={styles.genreGrid}>
+                {/* 3-Column 3x2 Grid */}
+                <View style={styles.genreGrid3Col}>
                   {GENRE_TILES.map(tile => (
                     <Pressable
                       key={tile.id}
                       onPress={() => handleGenrePress(tile.genreKey)}
-                      style={styles.genreTileTouch}
+                      style={styles.genreTileTouch3Col}
                     >
                       <GlassSurface
                         variant="card"
-                        radius={radii.card}
+                        radius={16}
                         blur={false}
-                        style={styles.genreTile}
-                        contentStyle={styles.genreTileInner}
+                        style={styles.genreTile3Col}
+                        contentStyle={styles.genreTileInner3Col}
                       >
-                        {/* Background Artwork */}
                         <Image
                           source={localArt[tile.artKey]}
-                          style={styles.genreTileBg}
+                          style={StyleSheet.absoluteFill}
                           contentFit="cover"
                         />
-                        {/* Dark Gradient Overlay */}
                         <LinearGradient
                           colors={[
                             'transparent',
-                            'rgba(10, 14, 26, 0.45)',
-                            '#0a0e1a',
+                            'rgba(6, 10, 18, 0.35)',
+                            'rgba(6, 10, 18, 0.90)',
                           ]}
+                          locations={[0, 0.45, 1]}
                           style={StyleSheet.absoluteFill}
                         />
 
-                        {/* Top Meta Row */}
-                        <View style={styles.genreTileTopRow}>
-                          <View style={styles.genreIconCircle}>
-                            <Ionicons
-                              name={tile.iconName}
-                              size={15}
-                              color={tile.iconColor}
-                            />
-                          </View>
-                          <View style={styles.genreCounterPill}>
-                            <Text style={styles.genreCounterText}>{tile.count}</Text>
-                          </View>
-                        </View>
-
-                        {/* Title at bottom */}
-                        <Text style={styles.genreTileTitle}>{tile.title}</Text>
+                        {/* Title at bottom-left */}
+                        <Text style={styles.genreTile3ColTitle} numberOfLines={1}>
+                          {tile.title}
+                        </Text>
                       </GlassSurface>
                     </Pressable>
                   ))}
                 </View>
+              </View>
+
+              {/* Section 2: Trendda (Horizontal Movie Posters Rail) */}
+              <View style={styles.sectionContainer}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionTitleText}>Trendda</Text>
+                  <Pressable
+                    onPress={() => setFilterModalVisible(true)}
+                    style={styles.allLinkRow}
+                  >
+                    <Text style={styles.allLinkText}>Barchasi</Text>
+                    <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.trenddaRail}
+                >
+                  {TRENDING_SEARCH_MOVIES.map((film, index) => (
+                    <MovieCard
+                      key={film.id}
+                      movie={film}
+                      onPress={() => handleMoviePress(film.id)}
+                      rank={`#${index + 1}`}
+                      formatTag="4K HDR"
+                    />
+                  ))}
+                </ScrollView>
               </View>
 
               {/* Section: Eng ko'p ko'rilganlar (TOP 10) */}
@@ -721,6 +802,113 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
   },
+  kashfTitle: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: '#ffffff',
+    letterSpacing: -0.3,
+    marginBottom: 12,
+  },
+  searchRowWithAi: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  aiButton: {
+    height: 48,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: 'rgba(25, 211, 243, 0.55)',
+    overflow: 'hidden',
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  aiButtonGradient: {
+    flex: 1,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiButtonText: {
+    color: '#19D3F3',
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  categoryPillsRow: {
+    gap: 8,
+    paddingBottom: 14,
+  },
+  categoryPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: radii.full,
+  },
+  categoryPillActive: {
+    backgroundColor: '#19D3F3',
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  categoryPillInactive: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  categoryPillText: {
+    fontSize: 12.5,
+  },
+  categoryPillTextActive: {
+    color: '#05131D',
+    fontWeight: '800',
+  },
+  categoryPillTextInactive: {
+    color: 'rgba(255, 255, 255, 0.85)',
+    fontWeight: '600',
+  },
+  genreGrid3Col: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    justifyContent: 'space-between',
+  },
+  genreTileTouch3Col: {
+    width: (SCREEN_WIDTH - 32 - 16) / 3,
+    height: 106,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  genreTile3Col: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+  },
+  genreTileInner3Col: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    padding: 8,
+  },
+  genreTile3ColTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#ffffff',
+    letterSpacing: 0.1,
+  },
+  trenddaRail: {
+    gap: 12,
+    paddingVertical: 4,
+  },
   searchSection: {
     width: '100%',
     position: 'relative',
@@ -818,9 +1006,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   allLinkText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#19D3F3',
   },
   top10Label: {
     fontSize: 11,

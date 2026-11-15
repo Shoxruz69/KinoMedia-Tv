@@ -20,17 +20,23 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { GlassSurface } from './GlassSurface';
 import { localArt } from '../../assets/art';
-import { colors, radii, spacing } from '../theme/tokens';
+import { radii, spacing } from '../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CAROUSEL_MARGIN = 16;
 const CAROUSEL_WIDTH = SCREEN_WIDTH - CAROUSEL_MARGIN * 2;
-const CAROUSEL_HEIGHT = Math.round(CAROUSEL_WIDTH / 2.2); // ~2.2:1 aspect ratio
+const CAROUSEL_HEIGHT = Math.min(Math.round(SCREEN_WIDTH * 1.06), 420);
 
 export interface HeroSlideItem {
   id: string;
   movieId: string;
   title: string;
+  year?: number;
+  genre?: string;
+  duration?: string;
+  imdbRating?: string;
+  kadrScore?: string;
+  description?: string;
   tag: string;
   tagColor: 'cyan' | 'amber';
   imageSource: any;
@@ -39,67 +45,59 @@ export interface HeroSlideItem {
 const DEFAULT_SLIDES: HeroSlideItem[] = [
   {
     id: 's1',
+    movieId: 'kadr-interstellar',
+    title: 'INTERSTELLAR',
+    year: 2014,
+    genre: 'Ilmiy-fantastik',
+    duration: '2 soat 49 daqiqa',
+    imdbRating: '8.6',
+    kadrScore: '9.2',
+    description: "Insoniyatning omon qolishi uchun yulduzlar orasidagi so'nggi umid...",
+    tag: 'KADR ORIGINAL',
+    tagColor: 'cyan',
+    imageSource: localArt['wallpaper-interstellar'],
+  },
+  {
+    id: 's2',
     movieId: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    tag: 'Top 1 Film',
+    title: 'GLADIATOR II',
+    year: 2024,
+    genre: 'Tarixiy, Jangari',
+    duration: '2 soat 28 daqiqa',
+    imdbRating: '8.9',
+    kadrScore: '9.4',
+    description: "Rim imperiyasining buyukligi va arenadagi shon-sharaf uchun kurash...",
+    tag: 'PREMYERA',
     tagColor: 'amber',
     imageSource: localArt['poster-gladiator2'],
   },
   {
-    id: 's2',
+    id: 's3',
     movieId: 'kadr-dune2',
-    title: 'Dune: 2-Qism',
+    title: 'DUNE: 2-QISM',
+    year: 2024,
+    genre: 'Fantastika, Sarguzasht',
+    duration: '2 soat 46 daqiqa',
+    imdbRating: '8.8',
+    kadrScore: '9.3',
+    description: "Pol Atreydes Arrakis cho'llarida o'z qismati va qasos yo'lini topadi...",
     tag: 'IMAX 70MM',
     tagColor: 'cyan',
     imageSource: localArt['poster-dune2'],
   },
   {
-    id: 's3',
+    id: 's4',
     movieId: 'kadr-bladerunner2049',
-    title: 'Blade Runner 2049',
-    tag: 'Neo-Noir',
+    title: 'BLADE RUNNER 2049',
+    year: 2017,
+    genre: 'Kiberpank, Drama',
+    duration: '2 soat 44 daqiqa',
+    imdbRating: '8.8',
+    kadrScore: '9.1',
+    description: "Kelajak dunyosida insoniylik mohiyatini qidirayotgan replikant taqdiri...",
+    tag: 'NEO-NOIR',
     tagColor: 'cyan',
     imageSource: localArt['poster-bladerunner2049'],
-  },
-  {
-    id: 's4',
-    movieId: 'kadr-interstellar',
-    title: 'Interstellar',
-    tag: 'Klassika',
-    tagColor: 'cyan',
-    imageSource: localArt['wallpaper-interstellar'],
-  },
-  {
-    id: 's5',
-    movieId: 'kadr-action',
-    title: 'Jangchilar Olami',
-    tag: 'Premyera',
-    tagColor: 'amber',
-    imageSource: localArt['genre-action'],
-  },
-  {
-    id: 's6',
-    movieId: 'kadr-thriller',
-    title: 'Qorong‘u Shahar',
-    tag: 'Triller',
-    tagColor: 'amber',
-    imageSource: localArt['genre-thriller'],
-  },
-  {
-    id: 's7',
-    movieId: 'kadr-animation',
-    title: 'Sehrli Vodiy',
-    tag: 'Animatsiya',
-    tagColor: 'cyan',
-    imageSource: localArt['genre-animation'],
-  },
-  {
-    id: 's8',
-    movieId: 'kadr-horror',
-    title: 'Mistika O‘rmoni',
-    tag: 'Qo‘rqinch',
-    tagColor: 'cyan',
-    imageSource: localArt['genre-horror'],
   },
 ];
 
@@ -262,40 +260,37 @@ export function HeroCarousel({
 
             {/* Bottom Linear Scrim for Title Legibility */}
             <LinearGradient
-              colors={['transparent', 'rgba(10, 14, 26, 0.70)', '#0a0e1a']}
+              colors={[
+                'transparent',
+                'rgba(6, 10, 18, 0.30)',
+                'rgba(6, 10, 18, 0.85)',
+                '#060a14',
+              ]}
+              locations={[0, 0.35, 0.70, 1]}
               style={styles.bottomGradientScrim}
               pointerEvents="none"
             />
 
-            {/* Glass Bar with Centered Bold Title & Ko'rish Pill */}
-            <Pressable
-              onPress={() => onSlidePress?.(currentSlide.movieId)}
-              style={styles.captionBar}
-            >
-              {/* Title crossfade stack */}
-              <View style={styles.titleWrap}>
+            {/* Content overlay container */}
+            <View style={styles.heroContentContainer} pointerEvents="box-none">
+              {/* Badges Row: KADR ORIGINAL + 4K HDR */}
+              <View style={styles.heroBadgesRow}>
+                <View style={styles.kadrOriginalPill}>
+                  <Text style={styles.kadrOriginalText}>KADR ORIGINAL</Text>
+                </View>
+                <View style={styles.hdrPill}>
+                  <Text style={styles.hdrText}>4K HDR</Text>
+                </View>
+              </View>
+
+              {/* Title crossfade */}
+              <View style={styles.titleCrossfadeWrap}>
                 <Animated.View style={[styles.titleAnimWrap, titleStyle]}>
-                  <View
-                    style={[
-                      styles.tagPill,
-                      currentSlide.tagColor === 'amber'
-                        ? styles.tagAmber
-                        : styles.tagCyan,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.tagText,
-                        currentSlide.tagColor === 'amber'
-                          ? styles.tagTextAmber
-                          : styles.tagTextCyan,
-                      ]}
-                    >
-                      {currentSlide.tag}
-                    </Text>
-                  </View>
-                  <Text style={styles.movieTitle} numberOfLines={1}>
+                  <Text style={styles.heroTitleText} numberOfLines={1}>
                     {currentSlide.title}
+                  </Text>
+                  <Text style={styles.heroMetaLine} numberOfLines={1}>
+                    {`${currentSlide.year || 2024}  •  ${currentSlide.genre || 'Ilmiy-fantastik'}  •  ${currentSlide.duration || '2 soat'}`}
                   </Text>
                 </Animated.View>
 
@@ -307,38 +302,68 @@ export function HeroCarousel({
                       incomingTitleStyle,
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.tagPill,
-                        incomingSlide.tagColor === 'amber'
-                          ? styles.tagAmber
-                          : styles.tagCyan,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.tagText,
-                          incomingSlide.tagColor === 'amber'
-                            ? styles.tagTextAmber
-                            : styles.tagTextCyan,
-                        ]}
-                      >
-                        {incomingSlide.tag}
-                      </Text>
-                    </View>
-                    <Text style={styles.movieTitle} numberOfLines={1}>
+                    <Text style={styles.heroTitleText} numberOfLines={1}>
                       {incomingSlide.title}
+                    </Text>
+                    <Text style={styles.heroMetaLine} numberOfLines={1}>
+                      {`${incomingSlide.year || 2024}  •  ${incomingSlide.genre || 'Ilmiy-fantastik'}  •  ${incomingSlide.duration || '2 soat'}`}
                     </Text>
                   </Animated.View>
                 )}
               </View>
 
-              {/* Small Glass Ko'rish Pill */}
-              <View style={styles.watchPill}>
-                <Ionicons name="play" size={13} color="#ffffff" />
-                <Text style={styles.watchPillText}>Ko'rish</Text>
+              {/* Rating Row: ★ 8.6 IMDb + 👥 9.2 KADR */}
+              <View style={styles.heroRatingsRow}>
+                <View style={styles.imdbBadgePill}>
+                  <Ionicons name="star" size={11} color="#FFB95F" />
+                  <Text style={styles.imdbBadgeText}>
+                    {` ${currentSlide.imdbRating || '8.8'} IMDb`}
+                  </Text>
+                </View>
+                <View style={styles.kadrBadgePill}>
+                  <Ionicons name="people" size={12} color="#ffffff" />
+                  <Text style={styles.kadrBadgeText}>
+                    {` ${currentSlide.kadrScore || '9.2'} KADR`}
+                  </Text>
+                </View>
               </View>
-            </Pressable>
+
+              {/* Description */}
+              {currentSlide.description ? (
+                <Text style={styles.heroDescriptionText} numberOfLines={2}>
+                  {currentSlide.description}
+                </Text>
+              ) : null}
+
+              {/* Action Buttons Row: ▶ Tomosha qilish (Cyan CTA) + [+] Glass Button */}
+              <View style={styles.heroActionButtonsRow}>
+                <Pressable
+                  onPress={() => onSlidePress?.(currentSlide.movieId)}
+                  style={styles.heroPrimaryBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Tomosha qilish"
+                >
+                  <LinearGradient
+                    colors={['#12C2E9', '#26D7F8']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.heroPrimaryGradient}
+                  >
+                    <Ionicons name="play" size={17} color="#05131D" />
+                    <Text style={styles.heroPrimaryBtnText}>Tomosha qilish</Text>
+                  </LinearGradient>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => onSlidePress?.(currentSlide.movieId)}
+                  style={styles.heroSecondaryBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ro'yxatga qo'shish"
+                >
+                  <Ionicons name="add" size={22} color="#ffffff" />
+                </Pressable>
+              </View>
+            </View>
 
             {/* Liquid Capsule Page Indicators */}
             <View style={styles.pageIndicatorRow} pointerEvents="none">
@@ -410,26 +435,54 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 90,
+    height: 280,
     zIndex: 25,
   },
-  captionBar: {
+  heroContentContainer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 14,
-    paddingBottom: 16,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingBottom: 22,
     zIndex: 30,
   },
-  titleWrap: {
-    flex: 1,
-    marginRight: 10,
+  heroBadgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  kadrOriginalPill: {
+    backgroundColor: 'rgba(25, 211, 243, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(25, 211, 243, 0.50)',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  kadrOriginalText: {
+    color: '#19D3F3',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+  hdrPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  hdrText: {
+    color: '#ffffff',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  titleCrossfadeWrap: {
     position: 'relative',
-    height: 48,
+    minHeight: 52,
     justifyContent: 'flex-end',
   },
   titleAnimWrap: {
@@ -441,69 +494,107 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
   },
-  tagPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 1.5,
-    borderRadius: 9999,
-    marginBottom: 3,
-    borderWidth: 1,
-  },
-  tagCyan: {
-    backgroundColor: 'rgba(76, 215, 246, 0.22)',
-    borderColor: 'rgba(76, 215, 246, 0.45)',
-  },
-  tagAmber: {
-    backgroundColor: 'rgba(255, 185, 95, 0.22)',
-    borderColor: 'rgba(255, 185, 95, 0.45)',
-  },
-  tagText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
-  tagTextCyan: {
-    color: colors.cyan,
-  },
-  tagTextAmber: {
-    color: colors.amber,
-  },
-  movieTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+  heroTitleText: {
+    fontSize: 26,
+    fontWeight: '900',
     color: '#ffffff',
-    letterSpacing: 0.2,
-    textShadowColor: 'rgba(0, 0, 0, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    textShadowColor: 'rgba(0, 0, 0, 0.9)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
-  watchPill: {
+  heroMetaLine: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.70)',
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  heroRatingsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.38)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
+    gap: 8,
+    marginTop: 6,
   },
-  watchPillText: {
+  imdbBadgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.40)',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+  },
+  imdbBadgeText: {
+    color: '#FFB95F',
     fontSize: 11,
     fontWeight: '700',
+  },
+  kadrBadgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+  },
+  kadrBadgeText: {
     color: '#ffffff',
-    textShadowColor: 'rgba(0, 0, 0, 0.6)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  heroDescriptionText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: 'rgba(255, 255, 255, 0.68)',
+    marginTop: 6,
+  },
+  heroActionButtonsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 10,
+  },
+  heroPrimaryBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 9999,
+    overflow: 'hidden',
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  heroPrimaryGradient: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  heroPrimaryBtnText: {
+    color: '#05131D',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+  },
+  heroSecondaryBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pageIndicatorRow: {
     position: 'absolute',
-    bottom: 5,
+    bottom: 6,
     left: 0,
     right: 0,
     flexDirection: 'row',
@@ -517,16 +608,16 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   capsuleDotActive: {
-    width: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.90)',
-    shadowColor: '#ffffff',
+    width: 22,
+    backgroundColor: '#19D3F3',
+    shadowColor: '#19D3F3',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 5,
+    shadowOpacity: 0.8,
+    shadowRadius: 6,
     elevation: 3,
   },
   capsuleDotInactive: {
-    width: 4,
+    width: 5,
     backgroundColor: 'rgba(255, 255, 255, 0.35)',
   },
 });

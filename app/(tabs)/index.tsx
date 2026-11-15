@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { KadrBrand } from '../../src/components/KadrLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
@@ -58,6 +59,37 @@ const TRENDING_MOVIES = [
     runtime: 166,
     posterBg: '',
     access: 'free' as const,
+  },
+];
+
+const CONTINUE_WATCHING_ITEMS = [
+  {
+    id: 'kadr-dune2',
+    title: 'Dune: Part Two',
+    progress: 0.68,
+    remaining: '1:12:36 qoldi',
+    image: localArt['poster-dune2'],
+  },
+  {
+    id: 'kadr-bladerunner2049',
+    title: 'Blade Runner 2049',
+    progress: 0.45,
+    remaining: '24:10 qoldi',
+    image: localArt['poster-bladerunner2049'],
+  },
+  {
+    id: 'kadr-interstellar',
+    title: 'Interstellar',
+    progress: 0.82,
+    remaining: '45:00 qoldi',
+    image: localArt['wallpaper-interstellar'],
+  },
+  {
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    progress: 0.30,
+    remaining: '1:54:12 qoldi',
+    image: localArt['poster-gladiator2'],
   },
 ];
 
@@ -115,126 +147,93 @@ export default function HomeScreen() {
           {/* 1. Hero Parallax Carousel on Top */}
           <HeroCarousel onSlidePress={handleMoviePress} />
 
-          {/* 2. Section: Davom ettirish (Continue Watching Glass Cards) */}
+          {/* 2. Section: Davom ettirish (Continue Watching Landscape Cards) */}
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
                 <Ionicons name="time-outline" size={18} color="#ffffff" />
                 <Text style={styles.sectionTitle}>Davom ettirish</Text>
               </View>
-              <Text style={styles.sectionMetaBadge}>2 ta film</Text>
-            </View>
-
-            <View style={styles.continueWatchingStack}>
-              {/* Dune 2 */}
               <Pressable
-                onPress={() => handleMoviePress('kadr-dune2')}
+                onPress={() => router.push('/(tabs)/search' as any)}
+                style={styles.seeAllLink}
                 accessibilityRole="button"
-                accessibilityLabel="Dune: 2-Qism davom ettirish"
+                accessibilityLabel="Davom ettirish barchasi"
               >
-                <GlassSurface
-                  variant="card"
-                  radius={radii.card}
-                  blur={false}
-                  style={styles.cwCard}
-                  contentStyle={styles.cwCardInner}
-                >
-                  <View style={styles.cwThumbWrap}>
-                    <Image
-                      source={localArt['poster-dune2']}
-                      style={styles.cwThumbImage}
-                      contentFit="cover"
-                    />
-                    <View style={styles.playOrb}>
-                      <Ionicons name="play" size={15} color="#ffffff" />
-                    </View>
-                  </View>
-
-                  <View style={styles.cwInfoCol}>
-                    <View style={styles.cwTopRow}>
-                      <View style={styles.cwTitleWrap}>
-                        <Text style={styles.cwTitle} numberOfLines={1}>
-                          Dune: 2-Qism
-                        </Text>
-                        <View style={styles.cwBadgeRow}>
-                          <View style={styles.badgeGlass}>
-                            <Text style={styles.badgeTextGlass}>4K HDR</Text>
-                          </View>
-                          <View style={styles.badgeGlass}>
-                            <Text style={styles.badgeTextGlass}>DOLBY</Text>
-                          </View>
-                        </View>
-                      </View>
-                      <Text style={styles.cwRemainingText}>1h 14m qoldi</Text>
-                    </View>
-
-                    {/* Luminous Silver/White Progress Rail */}
-                    <View style={styles.cwProgressCol}>
-                      <View style={styles.progressBarTrack}>
-                        <View style={[styles.progressBarFill, { width: '68%' }]} />
-                      </View>
-                      <View style={styles.progressLabelsRow}>
-                        <Text style={styles.progressPercentText}>68% ko'rildi</Text>
-                        <Text style={styles.restartBtnText}>Boshidan</Text>
-                      </View>
-                    </View>
-                  </View>
-                </GlassSurface>
-              </Pressable>
-
-              {/* Interstellar */}
-              <Pressable
-                onPress={() => handleMoviePress('kadr-interstellar')}
-                accessibilityRole="button"
-                accessibilityLabel="Interstellar davom ettirish"
-              >
-                <GlassSurface
-                  variant="card"
-                  radius={radii.card}
-                  blur={false}
-                  style={styles.cwCard}
-                  contentStyle={styles.cwCardInner}
-                >
-                  <View style={styles.cwThumbWrap}>
-                    <Image
-                      source={localArt['genre-scifi']}
-                      style={styles.cwThumbImage}
-                      contentFit="cover"
-                    />
-                    <View style={styles.playOrb}>
-                      <Ionicons name="play" size={15} color="#ffffff" />
-                    </View>
-                  </View>
-
-                  <View style={styles.cwInfoCol}>
-                    <View style={styles.cwTopRow}>
-                      <View style={styles.cwTitleWrap}>
-                        <Text style={styles.cwTitle} numberOfLines={1}>
-                          Interstellar
-                        </Text>
-                        <View style={styles.cwBadgeRow}>
-                          <View style={styles.badgeGlass}>
-                            <Text style={styles.badgeTextGlass}>IMAX 70MM</Text>
-                          </View>
-                        </View>
-                      </View>
-                      <Text style={styles.cwRemainingText}>45 daqiqa qoldi</Text>
-                    </View>
-
-                    {/* Luminous Silver/White Progress Rail */}
-                    <View style={styles.cwProgressCol}>
-                      <View style={styles.progressBarTrack}>
-                        <View style={[styles.progressBarFill, { width: '82%' }]} />
-                      </View>
-                      <View style={styles.progressLabelsRow}>
-                        <Text style={styles.progressPercentText}>82% ko'rildi</Text>
-                        <Text style={styles.restartBtnText}>Boshidan</Text>
-                      </View>
-                    </View>
-                  </View>
-                </GlassSurface>
+                <Text style={styles.seeAllText}>Barchasi</Text>
+                <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
               </Pressable>
             </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.continueWatchingRail}
+            >
+              {CONTINUE_WATCHING_ITEMS.map(item => (
+                <Pressable
+                  key={item.id}
+                  onPress={() => handleMoviePress(item.id)}
+                  style={styles.cwLandscapeCard}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.title} davom ettirish`}
+                >
+                  <GlassSurface
+                    variant="card"
+                    radius={radii.card}
+                    blur={false}
+                    style={styles.cwGlassWrapper}
+                    contentStyle={styles.cwGlassInner}
+                  >
+                    <Image
+                      source={item.image}
+                      style={StyleSheet.absoluteFill}
+                      contentFit="cover"
+                    />
+                    <LinearGradient
+                      colors={[
+                        'transparent',
+                        'rgba(6, 10, 18, 0.35)',
+                        'rgba(6, 10, 18, 0.92)',
+                      ]}
+                      locations={[0, 0.45, 1]}
+                      style={StyleSheet.absoluteFill}
+                    />
+
+                    {/* Centered Play Orb */}
+                    <View style={styles.playOrbCenter}>
+                      <Ionicons
+                        name="play"
+                        size={14}
+                        color="#ffffff"
+                        style={{ marginLeft: 2 }}
+                      />
+                    </View>
+
+                    {/* Bottom Metadata & Progress */}
+                    <View style={styles.cwBottomContainer}>
+                      <Text style={styles.cwLandscapeTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+
+                      {/* Glowing Cyan Progress Bar */}
+                      <View style={styles.cwProgressBarTrack}>
+                        <View
+                          style={[
+                            styles.cwProgressBarFill,
+                            { width: `${Math.round(item.progress * 100)}%` },
+                          ]}
+                        />
+                      </View>
+
+                      <View style={styles.cwTimeRow}>
+                        <Text style={styles.cwTimeText}>{item.remaining}</Text>
+                      </View>
+                    </View>
+                  </GlassSurface>
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
 
           {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}
@@ -251,7 +250,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Hozir trendda barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#ffffff" />
+                <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
               </Pressable>
             </View>
 
@@ -287,6 +286,8 @@ export default function HomeScreen() {
                   title="Yangi premyeralar"
                   movies={data.newReleases}
                   onMoviePress={movie => handleMoviePress(movie.id)}
+                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  seeAllText="Barchasi >"
                 />
               )}
 
@@ -295,6 +296,8 @@ export default function HomeScreen() {
                   title="Yuqori reytingli durdonalar"
                   movies={data.topRated}
                   onMoviePress={movie => handleMoviePress(movie.id)}
+                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  seeAllText="Barchasi >"
                 />
               )}
 
@@ -303,6 +306,8 @@ export default function HomeScreen() {
                   title="Bolalar uchun"
                   movies={data.kids}
                   onMoviePress={movie => handleMoviePress(movie.id)}
+                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  seeAllText="Barchasi >"
                 />
               )}
             </>
@@ -369,44 +374,43 @@ const styles = StyleSheet.create({
   },
   seeAllText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#ffffff',
+    fontWeight: '700',
+    color: '#19D3F3',
   },
-  continueWatchingStack: {
-    paddingHorizontal: spacing.md,
-    gap: 10,
-  },
-  cwCard: {
-    width: '100%',
-    borderRadius: radii.card,
-  },
-  cwCardInner: {
-    flexDirection: 'row',
-    padding: 10,
+  continueWatchingRail: {
+    paddingLeft: spacing.md,
+    paddingRight: 6,
+    paddingVertical: 4,
     gap: 12,
-    alignItems: 'center',
   },
-  cwThumbWrap: {
-    width: 105,
-    height: 76,
-    borderRadius: 12,
+  cwLandscapeCard: {
+    width: 220,
+    height: 130,
+    borderRadius: radii.card,
     overflow: 'hidden',
+  },
+  cwGlassWrapper: {
+    width: 220,
+    height: 130,
+    borderRadius: radii.card,
+    overflow: 'hidden',
+  },
+  cwGlassInner: {
+    flex: 1,
     position: 'relative',
-    backgroundColor: 'rgba(15, 19, 31, 0.60)',
+    overflow: 'hidden',
+    justifyContent: 'space-between',
+    padding: 10,
   },
-  cwThumbImage: {
-    width: '100%',
-    height: '100%',
-  },
-  playOrb: {
+  playOrbCenter: {
     position: 'absolute',
-    top: '50%',
+    top: '38%',
     left: '50%',
     transform: [{ translateX: -16 }, { translateY: -16 }],
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.40)',
     alignItems: 'center',
@@ -416,79 +420,44 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 6,
     elevation: 4,
-    paddingLeft: 2,
   },
-  cwInfoCol: {
-    flex: 1,
-    justifyContent: 'space-between',
-    height: 76,
-    paddingVertical: 2,
+  cwBottomContainer: {
+    marginTop: 'auto',
+    width: '100%',
   },
-  cwTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  cwTitleWrap: {
-    flex: 1,
-    marginRight: 6,
-  },
-  cwTitle: {
-    fontSize: 14,
-    fontWeight: '700',
+  cwLandscapeTitle: {
+    fontSize: 13,
+    fontWeight: '800',
     color: '#ffffff',
+    letterSpacing: 0.1,
+    marginBottom: 5,
   },
-  cwBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 3,
-  },
-  badgeGlass: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
-    paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: 4,
-  },
-  badgeTextGlass: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: '#ffffff',
-  },
-  cwRemainingText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.85)',
-  },
-  cwProgressCol: {
-    gap: 3,
-  },
-  progressBarTrack: {
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  cwProgressBarTrack: {
+    width: '100%',
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
     overflow: 'hidden',
+    marginBottom: 4,
   },
-  progressBarFill: {
+  cwProgressBarFill: {
     height: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    borderRadius: 2.5,
+    backgroundColor: '#19D3F3',
+    borderRadius: 1.5,
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.9,
+    shadowRadius: 5,
   },
-  progressLabelsRow: {
+  cwTimeRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  progressPercentText: {
-    fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.70)',
-  },
-  restartBtnText: {
-    fontSize: 10,
-    color: '#ffffff',
-    fontWeight: '600',
+  cwTimeText: {
+    fontSize: 10.5,
+    color: 'rgba(255, 255, 255, 0.75)',
+    fontWeight: '500',
   },
   trendingRail: {
     paddingLeft: spacing.md,

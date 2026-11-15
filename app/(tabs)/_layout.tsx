@@ -42,8 +42,8 @@ const TABS: TabConfig[] = [
   {
     name: 'search',
     label: 'Qidiruv',
-    activeIcon: 'compass',
-    inactiveIcon: 'compass-outline',
+    activeIcon: 'search',
+    inactiveIcon: 'search-outline',
   },
   {
     name: 'trailers',
@@ -128,17 +128,18 @@ function FloatingGlassTabBar({ state, navigation }: any) {
           {/* Top Specular Crest Line */}
           <View style={styles.specularTopLine} />
 
-          {/* Spring-Animated Sliding Lens Capsule */}
+          {/* Animated Soft Cyan Glow Orb behind active icon */}
           <Animated.View
             style={[
-              styles.slidingLens,
-              { width: TAB_WIDTH - 8, left: 4 },
+              styles.activeCyanGlowOrb,
+              { width: 42, left: (TAB_WIDTH - 42) / 2 },
               lensAnimatedStyle,
             ]}
+            pointerEvents="none"
           >
             <LinearGradient
-              colors={['rgba(255, 255, 255, 0.22)', 'rgba(255, 255, 255, 0.06)']}
-              style={StyleSheet.absoluteFill}
+              colors={['rgba(25, 211, 243, 0.32)', 'rgba(25, 211, 243, 0.10)', 'transparent']}
+              style={styles.glowCircleInner}
             />
           </Animated.View>
 
@@ -191,12 +192,20 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                   <View style={styles.tabIconWrap}>
                     <Ionicons
                       name={isFocused ? tab.activeIcon : tab.inactiveIcon}
-                      size={20}
-                      color={isFocused ? '#ffffff' : 'rgba(255, 255, 255, 0.65)'}
+                      size={22}
+                      color={isFocused ? '#19D3F3' : 'rgba(255, 255, 255, 0.65)'}
+                      style={isFocused ? styles.activeIconGlow : undefined}
                     />
                     {tab.name === 'trailers' && (
-                      <View style={styles.yangiBadge}>
-                        <Text style={styles.yangiBadgeText}>YANGI</Text>
+                      <View style={[styles.yangiBadge, isFocused && styles.yangiBadgeActive]}>
+                        <Text
+                          style={[
+                            styles.yangiBadgeText,
+                            isFocused && styles.yangiBadgeTextActive,
+                          ]}
+                        >
+                          YANGI
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -245,7 +254,7 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   tabBarWrapper: {
     position: 'absolute',
-    height: 62,
+    height: 64,
     zIndex: 100,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 16 },
@@ -266,6 +275,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     justifyContent: 'center',
+    backgroundColor: 'rgba(10, 16, 26, 0.55)',
   },
   specularTopLine: {
     position: 'absolute',
@@ -273,21 +283,21 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.50)',
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
     zIndex: 5,
   },
-  slidingLens: {
+  activeCyanGlowOrb: {
     position: 'absolute',
-    height: 50,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.45)',
-    overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
+    top: 6,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 6,
+  },
+  glowCircleInner: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
   },
   tabsRow: {
     flexDirection: 'row',
@@ -301,22 +311,33 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   tabIconWrap: {
     position: 'relative',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeIconGlow: {
+    shadowColor: '#19D3F3',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.85,
+    shadowRadius: 8,
   },
   yangiBadge: {
     position: 'absolute',
     top: -6,
-    right: -13,
+    right: -14,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: 'rgba(255, 255, 255, 0.30)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 9999,
+  },
+  yangiBadgeActive: {
+    backgroundColor: 'rgba(25, 211, 243, 0.20)',
+    borderColor: 'rgba(25, 211, 243, 0.50)',
   },
   yangiBadgeText: {
     fontSize: 7.5,
@@ -324,13 +345,16 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     letterSpacing: 0.4,
   },
+  yangiBadgeTextActive: {
+    color: '#19D3F3',
+  },
   tabLabel: {
     fontSize: 10,
     letterSpacing: 0.2,
     marginTop: 2,
   },
   tabLabelActive: {
-    color: '#ffffff',
+    color: '#19D3F3',
     fontWeight: '700',
   },
   tabLabelInactive: {
