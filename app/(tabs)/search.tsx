@@ -214,18 +214,9 @@ export default function SearchScreen() {
   return (
     <LiquidWallpaper>
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Header: Fixed top bar with Stitch Logo + Wordmark */}
+        {/* Header: Pure Liquid Glass Bar without right profile avatar */}
         <View style={styles.header}>
           <KadrBrand size={38} />
-
-          <Pressable
-            onPress={() => router.push('/(auth)/profiles')}
-            style={styles.profileAvatarOrb}
-            accessibilityRole="button"
-            accessibilityLabel="Profilni ochish"
-          >
-            <Ionicons name="person" size={17} color={colors.cyan} />
-          </Pressable>
         </View>
 
         <ScrollView
@@ -717,30 +708,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    height: 60,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.20)',
     zIndex: 50,
-  },
-  profileAvatarOrb: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.4)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
   },
   scrollContent: {
     paddingHorizontal: spacing.md,

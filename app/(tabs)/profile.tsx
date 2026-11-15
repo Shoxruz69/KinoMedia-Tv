@@ -256,51 +256,10 @@ export default function ProfileScreen() {
   return (
     <LiquidWallpaper>
       <View style={styles.container}>
-        {/* 1. Transparent Glass Header */}
+        {/* 1. Transparent Glass Header (Pure Liquid Glass Bar without right icons) */}
         <View style={[styles.header, { paddingTop: insets.top }]}>
           <View style={styles.headerInner}>
-            <KadrBrand size={36} />
-
-            <View style={styles.headerRightActions}>
-              {/* Notification Bell Orb */}
-              <Pressable
-                onPress={() => {
-                  triggerHaptic('selection');
-                  setActiveSheet('notifications');
-                }}
-                style={styles.headerOrbBtn}
-                accessibilityLabel="Xabarlar"
-              >
-                <GlassSurface
-                  variant="pill"
-                  radius={radii.full}
-                  style={styles.headerOrbGlass}
-                  contentStyle={styles.headerOrbInner}
-                >
-                  <Ionicons name="notifications-outline" size={19} color="#ffffff" />
-                  <View style={styles.unreadIndicatorDot} />
-                </GlassSurface>
-              </Pressable>
-
-              {/* Profiles Switch Orb */}
-              <Pressable
-                onPress={() => {
-                  triggerHaptic('selection');
-                  router.push('/(auth)/profiles');
-                }}
-                style={styles.headerOrbBtn}
-                accessibilityLabel="Profillarni almashtirish"
-              >
-                <GlassSurface
-                  variant="pill"
-                  radius={radii.full}
-                  style={styles.headerOrbGlass}
-                  contentStyle={styles.headerOrbInner}
-                >
-                  <Ionicons name="person-outline" size={18} color="#ffffff" />
-                </GlassSurface>
-              </Pressable>
-            </View>
+            <KadrBrand size={38} />
           </View>
         </View>
 
@@ -1698,42 +1657,10 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255, 255, 255, 0.18)',
   },
   headerInner: {
-    height: 60,
+    height: 56,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerRightActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  headerOrbBtn: {
-    width: 38,
-    height: 38,
-  },
-  headerOrbGlass: {
-    width: 38,
-    height: 38,
-  },
-  headerOrbInner: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  unreadIndicatorDot: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: '#ffffff',
-    borderWidth: 1.5,
-    borderColor: '#050b16',
   },
   scrollContent: {
     paddingHorizontal: 16,

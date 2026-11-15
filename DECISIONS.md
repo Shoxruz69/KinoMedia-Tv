@@ -224,6 +224,20 @@ This document tracks all design and implementation decisions made in accordance 
   - Re-downloaded and bundled all 6 cinematic wallpapers and posters at native full resolution (1408x768 and 4K UHD).
   - Verified zero debug gear overlays exist in app code (the floating icon is the OS accessibility / Game Turbo ball on Xiaomi MIUI devices).
 
+## 15. Header Icon Cleanup & Brand-Only Unified Top Bars
+- **Clean Left-Aligned Headers Across Core Tabs**:
+  - **Qidiruv (`app/(tabs)/search.tsx`)**: Removed the top-right circular profile avatar button (`Ionicons person`). Unified header bar height to `56dp` with `KadrBrand (size=38)` left-aligned and nothing on the right side.
+  - **Profil (`app/(tabs)/profile.tsx`)**: Removed top-right notification bell orb (`Ionicons notifications-outline`) and profile switch orb (`Ionicons person-outline`). Standardized `headerInner` height to `56dp` with `KadrBrand (size=38)` left-aligned and clean empty right side.
+  - **Asosiy (`app/(tabs)/index.tsx`)**: Maintained pure `KadrBrand (size=38)` left-aligned branding bar.
+- **Header Structure Standardized**:
+  - Consistent `56dp` height across tabs.
+  - Subtle liquid glass background: `rgba(255, 255, 255, 0.04 - 0.05)` with bottom glass border `rgba(255, 255, 255, 0.18 - 0.20)`.
+  - Zero clutter or redundant right-side avatar buttons.
+- **Android / Xiaomi MIUI Floating Gear Clarification**:
+  - Verified no floating debug gear component exists in application source code.
+  - Documented OS setting navigation for disabling the Xiaomi Accessibility Shortcut / Quick Ball overlay.
+
+
 
 
 
