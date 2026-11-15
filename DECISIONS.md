@@ -299,6 +299,28 @@ This document tracks all design and implementation decisions made in accordance 
 - **Global CSS Overrides**: Injected CSS variables and `.liquid-glass` solid dark overrides into root HTML files.
 - **Preservation of Functionality**: All animations, carousels, custom video controls, modals, and data hooks remain 100% operational with zero regressions.
 
+## 19. Compact Movie Poster Cards Redesign (Reference Image 2), Access Badges, Interactive Heart & Sevimlilar Sync
+- **Compact Poster Geometry (`src/components/MovieCard.tsx`)**:
+  - Replaced bulky cards (outer gray padding box, year/genres text, bottom O'zbekcha / 4K UHD pills removed) with compact 3-per-row poster cards.
+  - Card width: `120px` (`w-[120px] shrink-0`), poster height: `176px` (`aspect-[2/3]`), `borderRadius: 16` (`rounded-2xl`), `border: 1px solid rgba(255, 255, 255, 0.10)`, background: `#131922`.
+  - Clean bottom dark vignette scrim: `linear-gradient(to top, rgba(8,12,18,0.90) 0%, rgba(8,12,18,0.35) 45%, transparent 100%)`.
+- **Top-Left Access Badge (`Obuna` / `Bepul`)**:
+  - `Obuna`: Subscription-tier movies display an amber pill (`bg: rgba(245, 176, 65, 0.20)`, `border: 1px solid rgba(245, 176, 65, 0.55)`, text: `#F5B041`, `9px` bold uppercase).
+  - `Bepul`: Free-to-watch movies display a cyan pill (`bg: rgba(26, 210, 243, 0.20)`, `border: 1px solid rgba(26, 210, 243, 0.55)`, text: `#1AD2F3`, `9px` bold uppercase).
+- **Top-Right Interactive Favorite Heart Button**:
+  - Replaced bookmark ribbon icon with a circular Heart button (`w-7 h-7` / `28px`, `bg: rgba(8, 12, 18, 0.65)`, `border: 1px solid rgba(255, 255, 255, 0.15)`).
+  - Tapping heart prevents card navigation (`e.stopPropagation()`), triggers spring pop animation (`scale(1.25) -> scale(1)`), and fills heart in vibrant crimson-rose `#FF4D6D`.
+  - Immediately synchronizes with `watchlist` and `favorites` in persistent Zustand store (`src/store/index.ts`), immediately adding or removing the movie from the `Sevimlilar` (`favorites.tsx`) tab list.
+- **Bottom-Left Rating Pill**:
+  - Compact badge matching Reference Image 2: `bg: rgba(8, 12, 18, 0.80)`, `border: 1px solid rgba(255, 255, 255, 0.10)`, `borderRadius: 8`, `px-2 py-0.5`.
+  - Gold star `#F5B041` + crisp bold white score (e.g., `8.9`).
+- **Compact Movie Title Below Poster**:
+  - Rendered directly underneath poster (`mt-1.5 px-0.5`), clean single line (`fontSize: 12, fontWeight: '600', color: '#ffffff'`).
+  - No release year, genres, or extra tags below the title.
+- **Floating Debug Gear Clarification**:
+  - Confirmed that the floating gray/blue gear button visible in device screenshots is the Android / Xiaomi MIUI Accessibility Quick Ball or Game Turbo floating overlay and does not exist in the React Native application code.
+
+
 
 
 

@@ -25,6 +25,7 @@ import { MovieSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
 import { Skeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
+import { MovieCard } from '../../src/components/MovieCard';
 import { Episode, Movie } from '../../src/types';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
@@ -887,8 +888,16 @@ export default function MovieDetailScreen() {
 
             <View style={styles.similarGrid}>
               {similarList.map(item => (
-                <Pressable
+                <MovieCard
                   key={item.id}
+                  movie={{
+                    id: item.id,
+                    title: item.title,
+                    rating: item.rating,
+                    posterBg: item.poster,
+                    year: item.year,
+                  }}
+                  width={(SCREEN_WIDTH - 32 - 16) / 3}
                   onPress={() => {
                     try {
                       Haptics.selectionAsync();
@@ -898,51 +907,7 @@ export default function MovieDetailScreen() {
                       params: { id: item.id },
                     });
                   }}
-                  style={styles.similarCard}
-                >
-                  <GlassSurface
-                    variant="card"
-                    radius={radii.card}
-                    style={styles.similarGlass}
-                    contentStyle={styles.similarInner}
-                  >
-                    {/* Edge-to-Edge Top/Sides Poster with zero padding */}
-                    <View style={styles.similarPosterWrap}>
-                      <Image
-                        source={
-                          item.poster && item.poster.startsWith('http')
-                            ? { uri: item.poster.replace('/w780/', '/w1280/').replace('w=800', 'w=2160&q=95') }
-                            : localArt['poster-bladerunner2049']
-                        }
-                        style={styles.similarPosterImage}
-                        contentFit="cover"
-                        priority="high"
-                        transition={200}
-                      />
-                      <LinearGradient
-                        colors={['transparent', 'rgba(0, 0, 0, 0.20)', 'rgba(0, 0, 0, 0.75)']}
-                        locations={[0.5, 0.75, 1]}
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.similarRatingBadge}>
-                        <Ionicons name="star" size={10} color="#FFB95F" />
-                        <Text style={styles.similarRatingText}>
-                          {item.rating.toFixed(1)}
-                        </Text>
-                      </View>
-                    </View>
-
-                    {/* Metadata padded below poster */}
-                    <View style={styles.similarMetaWrap}>
-                      <Text style={styles.similarTitleText} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-                      <Text style={styles.similarSubText} numberOfLines={1}>
-                        {item.subtitle}
-                      </Text>
-                    </View>
-                  </GlassSurface>
-                </Pressable>
+                />
               ))}
             </View>
           </View>

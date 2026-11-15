@@ -19,14 +19,163 @@ import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { Movie } from '../../src/types';
+import { localArt } from '../../assets/art';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = (SCREEN_WIDTH - 44) / 2;
+
+const STATIC_FAVORITES_POOL: Movie[] = [
+  {
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    year: 2024,
+    genres: ['action', 'drama'] as any,
+    rating: 8.9,
+    runtime: 148,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'premium',
+    originalTitle: 'Gladiator II',
+    type: 'movie',
+    ageRating: '16+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Ridley Scott',
+  },
+  {
+    id: 'kadr-bladerunner2049',
+    title: 'Blade Runner 2049',
+    year: 2017,
+    genres: ['action', 'drama'] as any,
+    rating: 8.8,
+    runtime: 164,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'free',
+    originalTitle: 'Blade Runner 2049',
+    type: 'movie',
+    ageRating: '16+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Denis Villeneuve',
+  },
+  {
+    id: 'kadr-dune2',
+    title: 'Dune: 2-Qism',
+    year: 2024,
+    genres: ['action', 'drama'] as any,
+    rating: 8.8,
+    runtime: 166,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'premium',
+    originalTitle: 'Dune: Part Two',
+    type: 'movie',
+    ageRating: '12+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Denis Villeneuve',
+  },
+  {
+    id: 'kadr-oppenheimer',
+    title: 'Oppenheimer',
+    year: 2023,
+    genres: ['drama'] as any,
+    rating: 8.9,
+    runtime: 180,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'premium',
+    originalTitle: 'Oppenheimer',
+    type: 'movie',
+    ageRating: '16+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Christopher Nolan',
+  },
+  {
+    id: 'kadr-inception',
+    title: 'Inception',
+    year: 2010,
+    genres: ['action'] as any,
+    rating: 8.8,
+    runtime: 148,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'free',
+    originalTitle: 'Inception',
+    type: 'movie',
+    ageRating: '12+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Christopher Nolan',
+  },
+  {
+    id: 'kadr-interstellar',
+    title: 'Interstellar',
+    year: 2014,
+    genres: ['drama'] as any,
+    rating: 8.7,
+    runtime: 169,
+    posterBg: '',
+    backdropBg: '',
+    accentColor: '#1AD2F3',
+    access: 'premium',
+    originalTitle: 'Interstellar',
+    type: 'movie',
+    ageRating: '12+',
+    description: '',
+    languages: ['uz'],
+    subtitles: ['uz'],
+    introRange: { start: 0, end: 0 },
+    trailerUrl: '',
+    streamUrl: '',
+    audioTracks: [],
+    cast: [],
+    director: 'Christopher Nolan',
+  },
+];
 
 export default function FavoritesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const watchlist = useAppStore(s => s.watchlist);
+  const favorites = useAppStore(s => s.favorites);
   const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
 
   const { data } = useQuery({
@@ -35,22 +184,51 @@ export default function FavoritesScreen() {
   });
 
   const allMovies: Movie[] = React.useMemo(() => {
-    if (!data) return [];
     const pool = [
-      ...data.trending,
-      ...data.newReleases,
-      ...data.topRated,
-      ...data.kids,
-      ...Object.values(data.moods).flat(),
+      ...STATIC_FAVORITES_POOL,
+      ...(data ? [
+        ...data.trending,
+        ...data.newReleases,
+        ...data.topRated,
+        ...data.kids,
+        ...Object.values(data.moods).flat(),
+      ] : []),
     ];
     const unique = new Map<string, Movie>();
-    pool.forEach(m => unique.set(m.id, m));
+    pool.forEach(m => unique.set(m.id, m as any));
     return Array.from(unique.values());
   }, [data]);
 
   const savedMovies = React.useMemo(() => {
-    return allMovies.filter(m => watchlist.includes(m.id));
-  }, [allMovies, watchlist]);
+    const activeIds = new Set([...watchlist, ...favorites]);
+    return allMovies.filter(m => activeIds.has(m.id));
+  }, [allMovies, watchlist, favorites]);
+
+  const getPosterSource = (movie: Movie) => {
+    if (movie.posterBg && movie.posterBg.startsWith('http')) {
+      return { uri: movie.posterBg };
+    }
+    const t = movie.title?.toLowerCase() || '';
+    if (movie.id === 'kadr-gladiator2' || t.includes('gladiator')) {
+      return localArt['poster-gladiator2'];
+    }
+    if (movie.id === 'kadr-bladerunner2049' || t.includes('blade runner')) {
+      return localArt['poster-bladerunner2049'];
+    }
+    if (movie.id === 'kadr-dune2' || t.includes('dune')) {
+      return localArt['poster-dune2'];
+    }
+    if (movie.id === 'kadr-interstellar' || t.includes('interstellar')) {
+      return localArt['wallpaper-interstellar'];
+    }
+    if (movie.id === 'kadr-oppenheimer' || t.includes('oppenheimer')) {
+      return localArt['wallpaper-oppenheimer'];
+    }
+    if (movie.id === 'kadr-inception' || t.includes('inception')) {
+      return localArt['genre-scifi'];
+    }
+    return localArt['genre-action'];
+  };
 
   return (
     <LiquidWallpaper>
@@ -90,7 +268,7 @@ export default function FavoritesScreen() {
               </GlassSurface>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
               <Text style={styles.emptySub}>
-                O'zingizga yoqqan kinolarni saqlash uchun karta burchagidagi xatcho'p belgisini bosing.
+                O'zingizga yoqqan kinolarni saqlash uchun karta burchagidagi yurakcha (♥) belgisini bosing.
               </Text>
               <Pressable
                 style={styles.browseButton}
@@ -115,14 +293,14 @@ export default function FavoritesScreen() {
                 >
                   <GlassSurface
                     variant="card"
-                    radius={radii.card}
+                    radius={16}
                     blur={false}
                     style={styles.card}
                     contentStyle={styles.cardInner}
                   >
                     <View style={styles.posterWrap}>
                       <Image
-                        source={{ uri: movie.posterBg }}
+                        source={getPosterSource(movie)}
                         style={styles.poster}
                         contentFit="cover"
                         transition={200}
@@ -130,19 +308,17 @@ export default function FavoritesScreen() {
                       <Pressable
                         style={styles.removeBookmarkBtn}
                         onPress={() => toggleWatchlist(movie.id)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <Ionicons name="heart" size={14} color={colors.amber} />
+                        <Ionicons name="heart" size={15} color="#FF4D6D" />
                       </Pressable>
                       <View style={styles.ratingBadge}>
-                        <Ionicons name="star" size={10} color={colors.amber} />
+                        <Ionicons name="star" size={10} color="#F5B041" />
                         <Text style={styles.ratingText}>{movie.rating.toFixed(1)}</Text>
                       </View>
                     </View>
                     <Text style={styles.movieTitle} numberOfLines={1}>
                       {movie.title}
-                    </Text>
-                    <Text style={styles.movieMeta} numberOfLines={1}>
-                      {`${movie.year} \u2022 ${movie.genres.join(', ')}`}
                     </Text>
                   </GlassSurface>
                 </Pressable>

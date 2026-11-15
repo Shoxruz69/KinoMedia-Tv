@@ -53,12 +53,11 @@ export function Skeleton({
   );
 }
 
-export function MovieCardSkeleton({ width = 130, height = 195 }: { width?: number; height?: number }) {
+export function MovieCardSkeleton({ width = 120, height = 176 }: { width?: number; height?: number }) {
   return (
-    <View style={{ width, marginRight: spacing.sm }}>
-      <Skeleton width={width} height={height} borderRadius={radii.card} />
-      <Skeleton width="80%" height={14} style={{ marginTop: spacing.xs }} />
-      <Skeleton width="50%" height={11} style={{ marginTop: 4 }} />
+    <View style={{ width, marginRight: 10 }}>
+      <Skeleton width={width} height={height} borderRadius={16} />
+      <Skeleton width="85%" height={12} style={{ marginTop: 6 }} />
     </View>
   );
 }

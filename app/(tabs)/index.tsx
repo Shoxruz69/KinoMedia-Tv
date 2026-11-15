@@ -28,7 +28,7 @@ import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 
-// Static trending movies list matching Stitch specifications
+// Static trending movies list matching Reference Image 2 specifications
 const TRENDING_MOVIES = [
   {
     id: 'kadr-gladiator2',
@@ -38,7 +38,8 @@ const TRENDING_MOVIES = [
     rating: 8.9,
     runtime: 148,
     posterBg: '',
-    access: 'free' as const,
+    access: 'premium' as const,
+    isFree: false,
   },
   {
     id: 'kadr-bladerunner2049',
@@ -49,6 +50,7 @@ const TRENDING_MOVIES = [
     runtime: 164,
     posterBg: '',
     access: 'free' as const,
+    isFree: true,
   },
   {
     id: 'kadr-dune2',
@@ -58,7 +60,30 @@ const TRENDING_MOVIES = [
     rating: 8.8,
     runtime: 166,
     posterBg: '',
+    access: 'premium' as const,
+    isFree: false,
+  },
+  {
+    id: 'kadr-oppenheimer',
+    title: 'Oppenheimer',
+    year: 2023,
+    genres: ['Biografiya', 'Drama'],
+    rating: 8.9,
+    runtime: 180,
+    posterBg: '',
+    access: 'premium' as const,
+    isFree: false,
+  },
+  {
+    id: 'kadr-inception',
+    title: 'Inception',
+    year: 2010,
+    genres: ['Fantastika', 'Triller'],
+    rating: 8.8,
+    runtime: 148,
+    posterBg: '',
     access: 'free' as const,
+    isFree: true,
   },
 ];
 

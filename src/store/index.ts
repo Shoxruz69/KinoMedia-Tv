@@ -111,16 +111,20 @@ export const useAppStore = create<AppState>()(
       toggleWatchlist: movieId => {
         const current = get().watchlist;
         const exists = current.includes(movieId);
+        const next = exists ? current.filter(id => id !== movieId) : [...current, movieId];
         set({
-          watchlist: exists ? current.filter(id => id !== movieId) : [...current, movieId],
+          watchlist: next,
+          favorites: next,
         });
       },
 
       toggleFavorite: movieId => {
         const current = get().favorites;
         const exists = current.includes(movieId);
+        const next = exists ? current.filter(id => id !== movieId) : [...current, movieId];
         set({
-          favorites: exists ? current.filter(id => id !== movieId) : [...current, movieId],
+          favorites: next,
+          watchlist: next,
         });
       },
 

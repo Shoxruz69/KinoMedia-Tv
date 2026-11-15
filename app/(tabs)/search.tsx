@@ -106,7 +106,8 @@ const TRENDING_SEARCH_MOVIES = [
     rating: 8.9,
     posterBg: '',
     genres: ['Tarixiy', 'Drama'],
-    access: 'free' as const,
+    access: 'premium' as const,
+    isFree: false,
   },
   {
     id: 'kadr-dune2',
@@ -115,7 +116,18 @@ const TRENDING_SEARCH_MOVIES = [
     rating: 8.8,
     posterBg: '',
     genres: ['Fantastika'],
+    access: 'premium' as const,
+    isFree: false,
+  },
+  {
+    id: 'kadr-inception',
+    title: 'Inception',
+    year: 2010,
+    rating: 8.8,
+    posterBg: '',
+    genres: ['Fantastika', 'Triller'],
     access: 'free' as const,
+    isFree: true,
   },
   {
     id: 'kadr-interstellar',
@@ -124,7 +136,8 @@ const TRENDING_SEARCH_MOVIES = [
     rating: 8.8,
     posterBg: '',
     genres: ['Ilmiy-fantastik'],
-    access: 'free' as const,
+    access: 'premium' as const,
+    isFree: false,
   },
   {
     id: 'kadr-gladiator2',
@@ -133,7 +146,8 @@ const TRENDING_SEARCH_MOVIES = [
     rating: 8.9,
     posterBg: '',
     genres: ['Tarixiy', 'Jangari'],
-    access: 'free' as const,
+    access: 'premium' as const,
+    isFree: false,
   },
 ];
 

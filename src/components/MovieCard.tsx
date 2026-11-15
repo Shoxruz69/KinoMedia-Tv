@@ -1,30 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   ViewStyle,
+  Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Genre } from '../types';
-import { GlassSurface } from '../ui/GlassSurface';
 import { useAppStore } from '../store';
 import { localArt } from '../../assets/art';
-import { colors, radii } from '../theme/tokens';
 
 export interface MovieCardProps {
   movie: {
     id: string;
     title: string;
-    year: number;
-    rating: number;
+    year?: number;
+    rating?: number;
     posterBg?: string;
     genres?: string[] | Genre[];
-    access?: 'free' | 'premium';
+    access?: 'free' | 'premium' | 'subscription';
+    isFree?: boolean;
     runtime?: number;
     [key: string]: any;
   };
@@ -41,18 +41,25 @@ export interface MovieCardProps {
 export function MovieCard({
   movie,
   onPress,
-  width = 188,
+  width = 120,
+  height = 176,
   progressPercent,
   style,
-  rank,
-  badge,
-  formatTag,
 }: MovieCardProps) {
   const [imageError, setImageError] = useState(false);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
   const watchlist = useAppStore(s => s.watchlist);
+  const favorites = useAppStore(s => s.favorites);
   const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
 
-  const isSaved = watchlist.includes(movie.id);
+  const isSaved = watchlist.includes(movie.id) || favorites.includes(movie.id);
+
+  // Evaluate access tier: Bepul vs Obuna
+  const isFree =
+    movie.isFree !== undefined
+      ? movie.isFree
+      : movie.access === 'free' || movie.badge?.toLowerCase() === 'bepul';
 
   const handlePress = () => {
     try {
@@ -63,20 +70,35 @@ export function MovieCard({
     onPress(movie);
   };
 
-  const handleBookmark = (e: any) => {
+  const handleFavorite = (e: any) => {
     e?.stopPropagation?.();
     try {
-      Haptics.selectionAsync();
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
       // fallback
     }
+
+    Animated.sequence([
+      Animated.spring(scaleAnim, {
+        toValue: 1.25,
+        friction: 3,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 5,
+        tension: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
     toggleWatchlist(movie.id);
   };
 
   // Determine image source: remote 4K URL or local art fallback
   const getPosterSource = () => {
     if (!imageError && movie.posterBg && movie.posterBg.startsWith('http')) {
-      // Upgrade any TMDB w780 or Unsplash w=800 URLs to 4K UHD
       const upgradedUrl = movie.posterBg
         .replace('/w780/', '/w1280/')
         .replace('/w500/', '/w1280/')
@@ -84,20 +106,24 @@ export function MovieCard({
       return { uri: upgradedUrl };
     }
     // High-resolution local art mappings
-    if (movie.id === 'kadr-gladiator2' || movie.title?.toLowerCase().includes('gladiator')) {
+    const t = movie.title?.toLowerCase() || '';
+    if (movie.id === 'kadr-gladiator2' || t.includes('gladiator')) {
       return localArt['poster-gladiator2'];
     }
-    if (movie.id === 'kadr-bladerunner2049' || movie.title?.toLowerCase().includes('blade runner')) {
+    if (movie.id === 'kadr-bladerunner2049' || t.includes('blade runner')) {
       return localArt['poster-bladerunner2049'];
     }
-    if (movie.id === 'kadr-dune2' || movie.title?.toLowerCase().includes('dune')) {
+    if (movie.id === 'kadr-dune2' || t.includes('dune')) {
       return localArt['poster-dune2'];
     }
-    if (movie.id === 'kadr-interstellar' || movie.title?.toLowerCase().includes('interstellar')) {
+    if (movie.id === 'kadr-interstellar' || t.includes('interstellar')) {
       return localArt['wallpaper-interstellar'];
     }
-    if (movie.id === 'kadr-oppenheimer' || movie.title?.toLowerCase().includes('oppenheimer')) {
+    if (movie.id === 'kadr-oppenheimer' || t.includes('oppenheimer')) {
       return localArt['wallpaper-oppenheimer'];
+    }
+    if (movie.id === 'kadr-inception' || t.includes('inception')) {
+      return localArt['genre-scifi'];
     }
     if (movie.genres?.includes('action')) {
       return localArt['genre-action'];
@@ -111,214 +137,178 @@ export function MovieCard({
     return localArt['genre-scifi'];
   };
 
-  // Status badge text
-  const badgeLabel =
-    rank ||
-    badge ||
-    (movie.year >= 2024
-      ? 'PREMYERA'
-      : movie.access === 'premium'
-      ? 'PREMIUM'
-      : '4K');
-
-  // Format label: e.g. "4K UHD" or "Dolby 5.1" or "IMAX 70mm"
-  const resolvedFormat = formatTag || '4K UHD';
-
-  // Genre string formatting
-  const genreList = Array.isArray(movie.genres) ? movie.genres : [];
-  const genreString =
-    genreList.length > 0
-      ? genreList
-          .slice(0, 2)
-          .map(g => g.charAt(0).toUpperCase() + g.slice(1))
-          .join(', ')
-      : 'Drama, Action';
-
   return (
     <Pressable
       onPress={handlePress}
       accessibilityRole="button"
-      accessibilityLabel={`${movie.title}, ${movie.year}, reyting ${movie.rating}`}
+      accessibilityLabel={`${movie.title}, reyting ${movie.rating}`}
       style={({ pressed }) => [
-        styles.outerWrapper,
+        styles.outerCard,
         { width },
         pressed && styles.pressed,
         style,
       ]}
     >
-      <GlassSurface
-        variant="card"
-        radius={radii.card}
-        blur={false}
-        style={styles.glassContainer}
-        contentStyle={styles.cardContent}
-      >
-        {/* 1. Poster Container: 100% full width of card, flush with top/left/right edges, stops just above title */}
-        <View style={styles.posterContainer}>
-          <Image
-            source={getPosterSource()}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            priority="high"
-            transition={200}
-            onError={() => setImageError(true)}
-          />
+      {/* 1. Poster Box (aspect-[2/3], rounded-2xl, border 1px solid rgba(255,255,255,0.10)) */}
+      <View style={[styles.posterBox, { height }]}>
+        <Image
+          source={getPosterSource()}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          priority="high"
+          transition={200}
+          onError={() => setImageError(true)}
+        />
 
-          {/* Subtle bottom gradient at the very bottom edge of the poster */}
-          <LinearGradient
-            colors={['transparent', 'rgba(0, 0, 0, 0.20)', 'rgba(0, 0, 0, 0.75)']}
-            locations={[0.5, 0.75, 1]}
-            style={StyleSheet.absoluteFill}
-          />
+        {/* Clean bottom dark gradient scrim */}
+        <LinearGradient
+          colors={['transparent', 'rgba(8, 12, 18, 0.35)', 'rgba(8, 12, 18, 0.90)']}
+          locations={[0.55, 0.75, 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
 
-          {/* Top Badges (4K / PREMIUM + Bookmark) */}
-          <View style={styles.topActionsRow}>
-            <View style={styles.topBadgePill}>
-              <Text style={styles.topBadgeText} numberOfLines={1}>
-                {badgeLabel}
-              </Text>
-            </View>
-
-            <Pressable
-              onPress={handleBookmark}
-              style={styles.bookmarkOrb}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              accessibilityRole="button"
-              accessibilityLabel={isSaved ? "Ro'yxatdan o'chirish" : "Ro'yxatga saqlash"}
-            >
-              <Ionicons
-                name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                size={14}
-                color={isSaved ? colors.amber : '#ffffff'}
-              />
-            </Pressable>
-          </View>
-
-          {/* Rating Badge (Bottom-left of the poster, just above the title area) */}
-          <View style={styles.ratingPill}>
-            <Ionicons name="star" size={11} color="#F5B041" />
-            <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
-          </View>
-
-          {/* Optional Progress Bar */}
-          {typeof progressPercent === 'number' && progressPercent > 0 && (
-            <View style={styles.progressBarTrack}>
-              <View
-                style={[
-                  styles.progressBarFill,
-                  { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
-                ]}
-              />
-            </View>
-          )}
-        </View>
-
-        {/* 2. Bottom Text & Tags Container (Padding ONLY here, below the image!) */}
-        <View style={styles.infoCol}>
-          <Text style={styles.movieTitle} numberOfLines={1}>
-            {movie.title}
+        {/* 1. Top-Left: Obuna / Bepul Access Badge */}
+        <View
+          style={[
+            styles.accessBadge,
+            isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
+          ]}
+        >
+          <Text
+            style={[
+              styles.accessBadgeText,
+              isFree ? styles.accessTextFree : styles.accessTextSub,
+            ]}
+          >
+            {isFree ? 'BEPUL' : 'OBUNA'}
           </Text>
-
-          <View style={styles.metaRow}>
-            <Text style={styles.metaYear}>{movie.year}</Text>
-            <Text style={styles.metaBullet}>•</Text>
-            <Text style={styles.metaGenres} numberOfLines={1}>
-              {genreString}
-            </Text>
-          </View>
-
-          {/* Bottom Tags Row */}
-          <View style={styles.bottomTagsRow}>
-            <View style={styles.glassTagPill}>
-              <Text style={styles.glassTagText}>O'zbekcha</Text>
-            </View>
-            <View style={styles.glassTagPillSecondary}>
-              <Text style={styles.glassTagTextSecondary}>{resolvedFormat}</Text>
-            </View>
-          </View>
         </View>
-      </GlassSurface>
+
+        {/* 2. Top-Right: Favorite Heart Button (Adds to Sevimlilar!) */}
+        <Pressable
+          onPress={handleFavorite}
+          style={styles.heartButton}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? "Sevimlilardan o'chirish" : "Sevimlilarga qo'shish"}
+        >
+          <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+            <Ionicons
+              name={isSaved ? 'heart' : 'heart-outline'}
+              size={15}
+              color={isSaved ? '#FF4D6D' : 'rgba(255, 255, 255, 0.90)'}
+            />
+          </Animated.View>
+        </Pressable>
+
+        {/* 3. Bottom-Left: Rating Pill (Matches Reference Image 2: ★ 8.9) */}
+        <View style={styles.ratingPill}>
+          <Ionicons name="star" size={11} color="#F5B041" />
+          <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
+        </View>
+
+        {/* Optional Progress Bar (for Continue Watching) */}
+        {typeof progressPercent === 'number' && progressPercent > 0 && (
+          <View style={styles.progressBarTrack}>
+            <View
+              style={[
+                styles.progressBarFill,
+                { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
+              ]}
+            />
+          </View>
+        )}
+      </View>
+
+      {/* 4. Compact Movie Title Directly Underneath (Clean single line, no year/genres/tags) */}
+      <Text style={styles.movieTitle} numberOfLines={1}>
+        {movie.title}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  outerWrapper: {
-    marginRight: 12,
+  outerCard: {
+    marginRight: 10,
+    flexDirection: 'column',
   },
   pressed: {
     opacity: 0.88,
     transform: [{ scale: 0.98 }],
   },
-  glassContainer: {
+  posterBox: {
     width: '100%',
-    borderRadius: radii.card,
-    overflow: 'hidden',
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  cardContent: {
-    padding: 0,
-    flexDirection: 'column',
-  },
-  posterContainer: {
-    width: '100%',
-    height: 240,
-    borderTopLeftRadius: radii.card,
-    borderTopRightRadius: radii.card,
+    borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#050b16',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  topActionsRow: {
+  accessBadge: {
     position: 'absolute',
-    top: 10,
-    left: 10,
-    right: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    top: 8,
+    left: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+    borderWidth: 1,
     zIndex: 10,
   },
-  topBadgePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(26, 210, 243, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+  accessBadgeSub: {
+    backgroundColor: 'rgba(245, 176, 65, 0.20)',
+    borderColor: 'rgba(245, 176, 65, 0.55)',
   },
-  topBadgeText: {
+  accessBadgeFree: {
+    backgroundColor: 'rgba(26, 210, 243, 0.20)',
+    borderColor: 'rgba(26, 210, 243, 0.55)',
+  },
+  accessBadgeText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#1AD2F3',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
-  bookmarkOrb: {
+  accessTextSub: {
+    color: '#F5B041',
+  },
+  accessTextFree: {
+    color: '#1AD2F3',
+  },
+  heartButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#161D27',
+    backgroundColor: 'rgba(8, 12, 18, 0.65)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 10,
   },
   ratingPill: {
     position: 'absolute',
     bottom: 8,
-    left: 10,
+    left: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3.5,
-    backgroundColor: '#161D27',
-    borderRadius: 9999,
-    paddingHorizontal: 8,
+    gap: 3,
+    backgroundColor: 'rgba(8, 12, 18, 0.80)',
+    borderRadius: 8,
+    paddingHorizontal: 6,
     paddingVertical: 2.5,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     zIndex: 10,
   },
   ratingText: {
@@ -331,76 +321,21 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 3.5,
-    backgroundColor: '#232D3B',
+    height: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.20)',
     zIndex: 15,
   },
   progressBarFill: {
     height: '100%',
     backgroundColor: '#1AD2F3',
   },
-  infoCol: {
-    flexDirection: 'column',
-    gap: 3,
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 12,
-  },
   movieTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: -0.2,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 1,
-  },
-  metaYear: {
-    fontSize: 11,
-    color: '#8492A6',
-  },
-  metaBullet: {
-    fontSize: 11,
-    color: '#8492A6',
-  },
-  metaGenres: {
-    fontSize: 11,
-    color: '#8492A6',
-    flex: 1,
-  },
-  bottomTagsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingTop: 4,
-  },
-  glassTagPill: {
-    backgroundColor: '#161D27',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 9999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  glassTagPillSecondary: {
-    backgroundColor: '#161D27',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 9999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  glassTagText: {
-    fontSize: 10,
+    marginTop: 6,
+    paddingHorizontal: 2,
+    fontSize: 12,
     fontWeight: '600',
-    color: '#CBD5E1',
-  },
-  glassTagTextSecondary: {
-    fontSize: 10,
-    fontWeight: '500',
-    color: '#8492A6',
+    color: '#ffffff',
+    lineHeight: 16,
+    letterSpacing: -0.1,
   },
 });
