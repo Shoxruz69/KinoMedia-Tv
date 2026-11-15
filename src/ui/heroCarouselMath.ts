@@ -21,6 +21,31 @@ export interface CinemaWindowParallaxTransform {
   outgoingTitleTranslateY: number;
 }
 
+export interface PagingState {
+  index: number;
+  offset: number;
+}
+
+/**
+ * Computes exact offset for native FlatList horizontal paging
+ */
+export function computePagingOffset(index: number, width: number): number {
+  return Math.max(0, index) * width;
+}
+
+/**
+ * Calculates settled index from native scroll offset, clamping safely within [0, total - 1]
+ */
+export function calculateSettledIndex(
+  offsetX: number,
+  width: number,
+  total: number
+): number {
+  if (width <= 0 || total <= 0) return 0;
+  const raw = Math.round(offsetX / width);
+  return Math.max(0, Math.min(total - 1, raw));
+}
+
 export interface CurtainSliderTransform {
   incomingTranslateX: number;
   outgoingTranslateX: number;

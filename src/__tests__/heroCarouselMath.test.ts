@@ -3,6 +3,8 @@ import {
   computeCinemaWindowParallax,
   computeBookPageFlip,
   computeCurtainSlider,
+  computePagingOffset,
+  calculateSettledIndex,
 } from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
@@ -178,5 +180,30 @@ describe('computeCurtainSlider', () => {
     expect(resMax.incomingTranslateX).toBe(0);
     expect(resMax.outgoingTranslateX).toBeCloseTo(-115.2);
     expect(resMax.scrimOpacity).toBeCloseTo(0.45);
+  });
+});
+
+describe('Native Horizontal Paging Math', () => {
+  const width = 390;
+  const total = 5;
+
+  it('computes exact paging offset for index', () => {
+    expect(computePagingOffset(0, width)).toBe(0);
+    expect(computePagingOffset(1, width)).toBe(390);
+    expect(computePagingOffset(4, width)).toBe(1560);
+    expect(computePagingOffset(-1, width)).toBe(0);
+  });
+
+  it('calculates settled index correctly from scroll offset', () => {
+    expect(calculateSettledIndex(0, width, total)).toBe(0);
+    expect(calculateSettledIndex(380, width, total)).toBe(1);
+    expect(calculateSettledIndex(410, width, total)).toBe(1);
+    expect(calculateSettledIndex(780, width, total)).toBe(2);
+  });
+
+  it('clamps settled index safely within [0, total - 1]', () => {
+    expect(calculateSettledIndex(-100, width, total)).toBe(0);
+    expect(calculateSettledIndex(3000, width, total)).toBe(4);
+    expect(calculateSettledIndex(0, 0, total)).toBe(0);
   });
 });

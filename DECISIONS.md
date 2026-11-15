@@ -329,48 +329,27 @@ This document tracks all design and implementation decisions made in accordance 
     - Previous page (top layer, `zIndex: 20`): unfolds smoothly from the left spine (`rotateY: -108deg -> 0deg`).
     - Current page underneath (`zIndex: 10`): recedes slightly (`scale: 1.0 -> 0.985`, shadow `0 -> 0.55`).
   - Interactive Finger-Drag: Follows finger drag 1:1 in real time, with smooth deceleration snap on release.
-  - Auto-play: Auto-turns every 4.5 seconds (pausing while touched/dragged). Tapping opens the movie detail screen.## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
-- **Elimination of rotateY Squashing & Jitter**:
-  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
-- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
-  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
-  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
-- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
-  - **Swiping Left (Next Slide, `dir = 1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
-    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Swiping Right (Previous Slide, `dir = -1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
-    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
-- **Singleton Timer Management & Strict Gesture Locks**:
-  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
-  - Single timeout instance restarted only after transition settles and finger is released.
-  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
-- **Interactive Prototype & Math Verification**:
-  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
-  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
-## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
-- **Elimination of rotateY Squashing & Jitter**:
-  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
-- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
-  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
-  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
-- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
-  - **Swiping Left (Next Slide, `dir = 1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
-    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Swiping Right (Previous Slide, `dir = -1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
-    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
-- **Singleton Timer Management & Strict Gesture Locks**:
-  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
-  - Single timeout instance restarted only after transition settles and finger is released.
-  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
-- **Interactive Prototype & Math Verification**:
-  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
-  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
+  - Auto-play: Auto-turns every 4.5 seconds (pausing while touched/dragged). Tapping opens the movie detail screen.
+
+## 24. Native Hardware-Accelerated Horizontal Paging Hero Carousel (Zero Lag & Zero Desync)
+- **Complete Elimination of Manual Coordinate Math & Stacking Conflicts**:
+  - Deleted all manual `z-index` stacking, `rotateY`, `is-top-curtain`, and custom `pointermove` / `translationX` math that caused jitter and desync on backward swipes.
+  - Rebuilt using native platform horizontal paging:
+    - **React Native / Expo (`src/ui/HeroCarousel.tsx`)**:
+      - Powered by `<FlatList>` with `horizontal={true}`, `pagingEnabled={true}`, `showsHorizontalScrollIndicator={false}`, `bounces={false}`, `decelerationRate="fast"`, `snapToInterval={screenWidth}`, `snapToAlignment="start"`, and `getItemLayout` optimization.
+      - Each slide item has `width: screenWidth`, `height: 236`, `borderRadius: 24`, `overflow: 'hidden'`.
+      - 4K artwork and centered bold white movie title are strictly bound within the exact same slide view, ensuring zero possibility of image-title desynchronization.
+    - **Web / HTML (`Kadr — yangi logo va dizayn.html`)**:
+      - Powered by a GPU-accelerated horizontal flex track with native CSS scroll-snapping (`scroll-snap-type: x mandatory; scroll-behavior: smooth;`).
+      - Each slide has `min-width: 100%; width: 100%; flex-shrink: 0; scroll-snap-align: start; scroll-snap-stop: always;`.
+- **Clean Touch-Safe Auto-Advance (Zero Conflict with User Gestures)**:
+  - Tracks `currentIndex` via ref (`currentIndexRef`), updated strictly when scroll settles (`onMomentumScrollEnd` in React Native, debounced `scroll` settling on Web).
+  - Pauses timer immediately upon touch drag (`onScrollBeginDrag` / `pointerdown`), preventing the auto-scroll timer from fighting the user's finger.
+  - Resumes the 4000ms auto-scroll timer cleanly only after momentum scrolling settles.
+  - Smooth programmatic advancement via `flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true })` with `onScrollToIndexFailed` fallback.
+- **Verification & Mathematical Helpers (`src/ui/heroCarouselMath.ts`)**:
+  - Exported `computePagingOffset` and `calculateSettledIndex` with unit tests in `src/__tests__/heroCarouselMath.test.ts`.
+
 ## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
 - **Elimination of rotateY Squashing & Jitter**:
   - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
