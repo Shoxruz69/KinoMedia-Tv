@@ -1,17 +1,19 @@
 export interface HeroParallaxTransform {
   incomingTranslateX: number;
   outgoingTranslateX: number;
+  outgoingScale: number;
   scrimOpacity: number;
   titleOpacity: number;
   titleTranslateY: number;
 }
 
 /**
- * Computes exact parallax push transform as specified in Section 6:
+ * Computes exact 3D depth-curtain parallax push transform:
  * - incoming translateX = (1 - p) * W
  * - outgoing translateX = -p * 0.3 * W
+ * - outgoing scale = 1 - p * 0.06 (3D depth recession down to 0.94)
  * - scrim opacity = p * 0.45
- * - title crossfade & 6dp translateY
+ * - title crossfade & translateY
  */
 export function computeHeroParallax(
   progress: number,
@@ -22,6 +24,7 @@ export function computeHeroParallax(
   return {
     incomingTranslateX: (1 - p) * width,
     outgoingTranslateX: p === 0 ? 0 : -p * 0.3 * width,
+    outgoingScale: 1 - p * 0.06,
     scrimOpacity: p * 0.45,
     titleOpacity: 1 - p,
     titleTranslateY: p === 0 ? 0 : p * -6,

@@ -139,6 +139,272 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
 <div class="box"><span class="n">7</span><h3>Oilaviy profil</h3><p>Bolalar uchun alohida, parol bilan himoyalangan rejim.</p></div>
 <div class="box"><span class="n">8</span><h3>Aqlli qulayliklar</h3><p>Intro o‘tkazish, uxlash taymeri, “oxirgi 10 soniya” orqaga tugmasi.</p></div>
 </div>
+
+<h2>Minimalist Hero Banner Carousel (3D Depth-Curtain & Cyan Light-Edge Wipe)</h2>
+<style>
+/* Ken Burns Subtle Ambient Motion on Active Slide */
+@keyframes kadrKenBurns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.065); }
+}
+.hero-slide.is-current .hero-ken-burns {
+  animation: kadrKenBurns 4.8s ease-out forwards;
+}
+/* Signature Cyan Light-Edge on Incoming Curtain Slide */
+.hero-slide.is-incoming {
+  border-left: 1.5px solid rgba(26, 210, 243, 0.65);
+  box-shadow: -10px 0 28px rgba(26, 210, 243, 0.25);
+}
+.hero-slide {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+}
+.slide-dimmer {
+  position: absolute;
+  inset: 0;
+  background-color: #080C12;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-scrim {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 110px;
+  background: linear-gradient(to top, #080C12 0%, rgba(8, 12, 18, 0.75) 30%, transparent 70%);
+  pointer-events: none;
+}
+.hero-title-wrap {
+  position: absolute;
+  left: 16px; right: 16px; bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.hero-title-text {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+  margin: 0;
+}
+</style>
+
+<div style="max-width: 420px; margin: 20px auto;">
+  <div
+    id="kadrHeroCarousel"
+    style="position:relative; width:100%; height:236px; border-radius:24px; overflow:hidden; background:#131922; border:1px solid rgba(255,255,255,0.1); box-shadow:0 14px 34px rgba(0,0,0,0.65); user-select:none; cursor:pointer;"
+  >
+    <div class="hero-slide is-current" data-movie-id="kadr-gladiator2">
+      <img src="assets/art/wallpaper-gladiator.jpg" alt="Gladiator II" class="hero-ken-burns" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
+      <div class="slide-dimmer"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-title-wrap">
+        <h3 class="hero-title-text">GLADIATOR II</h3>
+      </div>
+    </div>
+    <div class="hero-slide" data-movie-id="kadr-dune2">
+      <img src="assets/art/wallpaper-dune.jpg" alt="Dune: 2-Qism" class="hero-ken-burns" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
+      <div class="slide-dimmer"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-title-wrap">
+        <h3 class="hero-title-text">DUNE: 2-QISM</h3>
+      </div>
+    </div>
+    <div class="hero-slide" data-movie-id="kadr-interstellar">
+      <img src="assets/art/wallpaper-interstellar.jpg" alt="Interstellar" class="hero-ken-burns" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
+      <div class="slide-dimmer"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-title-wrap">
+        <h3 class="hero-title-text">INTERSTELLAR</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// KADR Signature 3D Depth-Curtain + Parallax Wipe Carousel Engine
+(function initKadrHeroCarousel() {
+  const container = document.getElementById('kadrHeroCarousel');
+  if (!container) return;
+
+  const slides = Array.from(container.querySelectorAll('.hero-slide'));
+  const total = slides.length;
+  if (total === 0) return;
+
+  let currentIndex = 0;
+  let isAnimating = false;
+  let isDragging = false;
+  let startX = 0;
+  let currentDeltaX = 0;
+  let autoTimer = null;
+
+  function layoutIdle(activeIdx) {
+    slides.forEach((slide, i) => {
+      slide.style.transition = 'none';
+      slide.classList.remove('is-incoming', 'is-current');
+      const dimmer = slide.querySelector('.slide-dimmer');
+      if (dimmer) dimmer.style.opacity = '0';
+
+      if (i === activeIdx) {
+        slide.style.zIndex = '20';
+        slide.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        slide.style.opacity = '1';
+        slide.classList.add('is-current');
+      } else {
+        slide.style.zIndex = '1';
+        slide.style.transform = 'translate3d(100%, 0, 0) scale(1)';
+        slide.style.opacity = '0';
+      }
+    });
+  }
+
+  function transitionTo(nextIdx, direction = 1) {
+    if (isAnimating || nextIdx === currentIndex) return;
+    isAnimating = true;
+
+    const width = container.offsetWidth || 360;
+    const outgoing = slides[currentIndex];
+    const incoming = slides[nextIdx];
+    const outDimmer = outgoing.querySelector('.slide-dimmer');
+    const inDimmer = incoming.querySelector('.slide-dimmer');
+
+    incoming.style.transition = 'none';
+    outgoing.style.transition = 'none';
+    if (inDimmer) inDimmer.style.opacity = '0';
+
+    outgoing.style.zIndex = '10';
+    incoming.style.zIndex = '20';
+    incoming.style.opacity = '1';
+    incoming.classList.add('is-incoming');
+    incoming.style.transform = `translate3d(${direction > 0 ? width : -width}px, 0, 0) scale(1)`;
+
+    void incoming.offsetWidth;
+
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const duration = '520ms';
+
+    incoming.style.transition = `transform ${duration} ${easing}`;
+    outgoing.style.transition = `transform ${duration} ${easing}`;
+    if (outDimmer) {
+      outDimmer.style.transition = `opacity ${duration} ${easing}`;
+      outDimmer.style.opacity = '0.55';
+    }
+
+    incoming.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    outgoing.style.transform = `translate3d(${direction > 0 ? -width * 0.3 : width * 0.3}px, 0, 0) scale(0.94)`;
+
+    setTimeout(() => {
+      currentIndex = nextIdx;
+      isAnimating = false;
+      layoutIdle(currentIndex);
+    }, 540);
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    autoTimer = setInterval(() => {
+      if (!isDragging && !isAnimating) {
+        transitionTo((currentIndex + 1) % total, 1);
+      }
+    }, 4000);
+  }
+
+  function stopAutoPlay() {
+    if (autoTimer) clearInterval(autoTimer);
+  }
+
+  container.addEventListener('pointerdown', (e) => {
+    if (isAnimating) return;
+    isDragging = true;
+    startX = e.clientX;
+    currentDeltaX = 0;
+    stopAutoPlay();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    currentDeltaX = e.clientX - startX;
+    const width = container.offsetWidth || 360;
+    const progress = Math.min(Math.abs(currentDeltaX) / width, 1);
+    const dir = currentDeltaX < 0 ? 1 : -1;
+    const targetIdx = (currentIndex + dir + total) % total;
+
+    const outgoing = slides[currentIndex];
+    const incoming = slides[targetIdx];
+    const outDimmer = outgoing.querySelector('.slide-dimmer');
+
+    slides.forEach((s, idx) => {
+      if (idx !== currentIndex && idx !== targetIdx) {
+        s.style.opacity = '0';
+        s.style.zIndex = '1';
+      }
+    });
+
+    outgoing.style.transition = 'none';
+    incoming.style.transition = 'none';
+    outgoing.style.zIndex = '10';
+    incoming.style.zIndex = '20';
+    incoming.style.opacity = '1';
+    incoming.classList.add('is-incoming');
+
+    const incomingX = dir > 0 ? width - progress * width : -width + progress * width;
+    const outgoingX = dir > 0 ? -progress * width * 0.3 : progress * width * 0.3;
+
+    incoming.style.transform = `translate3d(${incomingX}px, 0, 0) scale(1)`;
+    outgoing.style.transform = `translate3d(${outgoingX}px, 0, 0) scale(${1 - progress * 0.06})`;
+    if (outDimmer) outDimmer.style.opacity = String(progress * 0.55);
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    const width = container.offsetWidth || 360;
+
+    if (Math.abs(currentDeltaX) > width * 0.18) {
+      const dir = currentDeltaX < 0 ? 1 : -1;
+      const nextIdx = (currentIndex + dir + total) % total;
+      isAnimating = true;
+      const outgoing = slides[currentIndex];
+      const incoming = slides[nextIdx];
+      const outDimmer = outgoing.querySelector('.slide-dimmer');
+
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      incoming.style.transition = `transform 420ms ${easing}`;
+      outgoing.style.transition = `transform 420ms ${easing}`;
+      if (outDimmer) {
+        outDimmer.style.transition = `opacity 420ms ${easing}`;
+        outDimmer.style.opacity = '0.55';
+      }
+
+      incoming.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      outgoing.style.transform = `translate3d(${dir > 0 ? -width * 0.3 : width * 0.3}px, 0, 0) scale(0.94)`;
+
+      setTimeout(() => {
+        currentIndex = nextIdx;
+        isAnimating = false;
+        layoutIdle(currentIndex);
+        startAutoPlay();
+      }, 440);
+    } else if (Math.abs(currentDeltaX) < 6) {
+      const movieId = slides[currentIndex].getAttribute('data-movie-id');
+      if (typeof openMovieDetail === 'function') openMovieDetail(movieId);
+      layoutIdle(currentIndex);
+      startAutoPlay();
+    } else {
+      layoutIdle(currentIndex);
+      startAutoPlay();
+    }
+  });
+
+  layoutIdle(0);
+  startAutoPlay();
+})();
+</script>
 <p class="meta" style="margin-top:26px">Eslatma: faqat huquqi bor (litsenziyalangan yoki o‘zingizniki) kinolarni qo‘ying.</p>
 </div>
 </body>

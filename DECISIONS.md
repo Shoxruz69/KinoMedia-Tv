@@ -299,26 +299,22 @@ This document tracks all design and implementation decisions made in accordance 
 - **Global CSS Overrides**: Injected CSS variables and `.liquid-glass` solid dark overrides into root HTML files.
 - **Preservation of Functionality**: All animations, carousels, custom video controls, modals, and data hooks remain 100% operational with zero regressions.
 
-## 19. Compact Movie Poster Cards Redesign (Reference Image 2), Access Badges, Interactive Heart & Sevimlilar Sync
-- **Compact Poster Geometry (`src/components/MovieCard.tsx`)**:
-  - Replaced bulky cards (outer gray padding box, year/genres text, bottom O'zbekcha / 4K UHD pills removed) with compact 3-per-row poster cards.
-  - Card width: `120px` (`w-[120px] shrink-0`), poster height: `176px` (`aspect-[2/3]`), `borderRadius: 16` (`rounded-2xl`), `border: 1px solid rgba(255, 255, 255, 0.10)`, background: `#131922`.
-  - Clean bottom dark vignette scrim: `linear-gradient(to top, rgba(8,12,18,0.90) 0%, rgba(8,12,18,0.35) 45%, transparent 100%)`.
-- **Top-Left Access Badge (`Obuna` / `Bepul`)**:
-  - `Obuna`: Subscription-tier movies display an amber pill (`bg: rgba(245, 176, 65, 0.20)`, `border: 1px solid rgba(245, 176, 65, 0.55)`, text: `#F5B041`, `9px` bold uppercase).
-  - `Bepul`: Free-to-watch movies display a cyan pill (`bg: rgba(26, 210, 243, 0.20)`, `border: 1px solid rgba(26, 210, 243, 0.55)`, text: `#1AD2F3`, `9px` bold uppercase).
-- **Top-Right Interactive Favorite Heart Button**:
-  - Replaced bookmark ribbon icon with a circular Heart button (`w-7 h-7` / `28px`, `bg: rgba(8, 12, 18, 0.65)`, `border: 1px solid rgba(255, 255, 255, 0.15)`).
-  - Tapping heart prevents card navigation (`e.stopPropagation()`), triggers spring pop animation (`scale(1.25) -> scale(1)`), and fills heart in vibrant crimson-rose `#FF4D6D`.
-  - Immediately synchronizes with `watchlist` and `favorites` in persistent Zustand store (`src/store/index.ts`), immediately adding or removing the movie from the `Sevimlilar` (`favorites.tsx`) tab list.
-- **Bottom-Left Rating Pill**:
-  - Compact badge matching Reference Image 2: `bg: rgba(8, 12, 18, 0.80)`, `border: 1px solid rgba(255, 255, 255, 0.10)`, `borderRadius: 8`, `px-2 py-0.5`.
-  - Gold star `#F5B041` + crisp bold white score (e.g., `8.9`).
-- **Compact Movie Title Below Poster**:
-  - Rendered directly underneath poster (`mt-1.5 px-0.5`), clean single line (`fontSize: 12, fontWeight: '600', color: '#ffffff'`).
-  - No release year, genres, or extra tags below the title.
-- **Floating Debug Gear Clarification**:
-  - Confirmed that the floating gray/blue gear button visible in device screenshots is the Android / Xiaomi MIUI Accessibility Quick Ball or Game Turbo floating overlay and does not exist in the React Native application code.
+## 20. Minimalist Hero Banner Carousel (Movie Image + Title ONLY) & 3D Depth-Curtain Parallax Transition
+- **Clean Minimalist Hero Banner Architecture (`src/ui/HeroCarousel.tsx`)**:
+  - Removed all extra UI clutter: deleted `▶ Tomosha qilish` cyan CTA, secondary `+` button, `KADR ORIGINAL` and `4K HDR` badges, `★ 8.9 IMDb` and `👥 9.4 KADR` rating chips, metadata duration/genres line, synopsis text, and bottom pagination dots (`• • •`).
+  - Slide content contains strictly two elements:
+    1. 100% widescreen razor-sharp cinematic movie artwork with Ken Burns ambient zoom and bottom dark gradient scrim (`linear-gradient(to top, #080C12 0%, rgba(8, 12, 18, 0.78) 40%, transparent 100%)`).
+    2. Bold, centered uppercase white movie title (`fontSize: 20`, `fontWeight: '800'`, `letterSpacing: 0.8`, `textShadow: 0 2px 10px rgba(0,0,0,0.90)`).
+  - Geometry: compact widescreen aspect ratio (`height: 235px` / ~16:10), `borderRadius: 24`, `border: 1px solid rgba(255, 255, 255, 0.10)`, background `#131922`, high-depth shadow `rgba(0,0,0,0.65)`. Ensures "Davom ettirish" and "Hozir trendda" sections are immediately visible above the fold without initial scrolling.
+  - Direct Tap Action: Tapping anywhere on the hero banner card triggers `onSlidePress(slide.movieId)` and opens the movie detail/player screen.
+- **Signature 3D Depth-Curtain & Cyan Light-Edge Wipe Engine**:
+  - Incoming Slide (Top Layer, `zIndex: 20`): Glides across from edge at 100% speed (`translateX: (1 - p) * width`) with a crisp 1.5px cyan laser light-edge (`borderColor: 'rgba(26, 210, 243, 0.65)'`, cyan edge glow shadow `-8px 0 24px rgba(26, 210, 243, 0.25)`).
+  - Outgoing Slide (Bottom Layer, `zIndex: 10`): Retreats at 30% parallax speed (`translateX: -p * 0.30 * width`), recedes in 3D depth (`scale: 1 - p * 0.06` down to 0.94), and smoothly dims under dark scrim (`opacity: p * 0.55`).
+  - Ambient Ken Burns Motion: Active stationary slide performs slow cinematic zoom (`scale(1.0) -> scale(1.065)` over 4.8s ease-out).
+  - Synchronized Title Entrance: Title rises into position (`translateY: (1 - p) * 8 -> 0`, `opacity: p -> 1`) in lockstep with the curtain.
+  - Gesture & Auto-Loop: Full gesture drag with velocity snap (`480ms`, bezier `(0.22, 1, 0.36, 1)`), 4.0s auto-advance cycle with touch-pause, and seamless loop across 5 featured cinematic movies (`Gladiator II`, `Dune: 2-Qism`, `Interstellar`, `Oppenheimer`, `Blade Runner 2049`).
+- **Floating Gear Overlay Clarification**:
+  - Re-verified that the floating gear icon in screenshots is Xiaomi MIUI / HyperOS "Quick Ball" (Tezkor to'p) or "Game Turbo" system overlay, not code from the application. Detailed turn-off instructions provided to the user.
 
 
 

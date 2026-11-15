@@ -7,6 +7,7 @@ describe('computeHeroParallax', () => {
     const res = computeHeroParallax(0, width);
     expect(res.incomingTranslateX).toBe(360);
     expect(res.outgoingTranslateX).toBe(0);
+    expect(res.outgoingScale).toBe(1);
     expect(res.scrimOpacity).toBe(0);
     expect(res.titleOpacity).toBe(1);
     expect(res.titleTranslateY).toBe(0);
@@ -16,6 +17,7 @@ describe('computeHeroParallax', () => {
     const res = computeHeroParallax(0.5, width);
     expect(res.incomingTranslateX).toBe(180);
     expect(res.outgoingTranslateX).toBe(-54); // -0.5 * 0.3 * 360 = -54
+    expect(res.outgoingScale).toBeCloseTo(0.97); // 1 - 0.5 * 0.06
     expect(res.scrimOpacity).toBeCloseTo(0.225); // 0.5 * 0.45
     expect(res.titleOpacity).toBe(0.5);
     expect(res.titleTranslateY).toBe(-3);
@@ -25,6 +27,7 @@ describe('computeHeroParallax', () => {
     const res = computeHeroParallax(1.0, width);
     expect(res.incomingTranslateX).toBe(0);
     expect(res.outgoingTranslateX).toBe(-108); // -1.0 * 0.3 * 360 = -108
+    expect(res.outgoingScale).toBeCloseTo(0.94); // 1 - 1.0 * 0.06
     expect(res.scrimOpacity).toBeCloseTo(0.45);
     expect(res.titleOpacity).toBe(0);
     expect(res.titleTranslateY).toBe(-6);
