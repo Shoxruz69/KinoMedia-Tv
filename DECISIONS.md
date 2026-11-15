@@ -299,22 +299,20 @@ This document tracks all design and implementation decisions made in accordance 
 - **Global CSS Overrides**: Injected CSS variables and `.liquid-glass` solid dark overrides into root HTML files.
 - **Preservation of Functionality**: All animations, carousels, custom video controls, modals, and data hooks remain 100% operational with zero regressions.
 
-## 20. Minimalist Hero Banner Carousel (Movie Image + Title ONLY) & 3D Depth-Curtain Parallax Transition
-- **Clean Minimalist Hero Banner Architecture (`src/ui/HeroCarousel.tsx`)**:
-  - Removed all extra UI clutter: deleted `▶ Tomosha qilish` cyan CTA, secondary `+` button, `KADR ORIGINAL` and `4K HDR` badges, `★ 8.9 IMDb` and `👥 9.4 KADR` rating chips, metadata duration/genres line, synopsis text, and bottom pagination dots (`• • •`).
-  - Slide content contains strictly two elements:
-    1. 100% widescreen razor-sharp cinematic movie artwork with Ken Burns ambient zoom and bottom dark gradient scrim (`linear-gradient(to top, #080C12 0%, rgba(8, 12, 18, 0.78) 40%, transparent 100%)`).
-    2. Bold, centered uppercase white movie title (`fontSize: 20`, `fontWeight: '800'`, `letterSpacing: 0.8`, `textShadow: 0 2px 10px rgba(0,0,0,0.90)`).
-  - Geometry: compact widescreen aspect ratio (`height: 235px` / ~16:10), `borderRadius: 24`, `border: 1px solid rgba(255, 255, 255, 0.10)`, background `#131922`, high-depth shadow `rgba(0,0,0,0.65)`. Ensures "Davom ettirish" and "Hozir trendda" sections are immediately visible above the fold without initial scrolling.
-  - Direct Tap Action: Tapping anywhere on the hero banner card triggers `onSlidePress(slide.movieId)` and opens the movie detail/player screen.
-- **Signature 3D Depth-Curtain & Cyan Light-Edge Wipe Engine**:
-  - Incoming Slide (Top Layer, `zIndex: 20`): Glides across from edge at 100% speed (`translateX: (1 - p) * width`) with a crisp 1.5px cyan laser light-edge (`borderColor: 'rgba(26, 210, 243, 0.65)'`, cyan edge glow shadow `-8px 0 24px rgba(26, 210, 243, 0.25)`).
-  - Outgoing Slide (Bottom Layer, `zIndex: 10`): Retreats at 30% parallax speed (`translateX: -p * 0.30 * width`), recedes in 3D depth (`scale: 1 - p * 0.06` down to 0.94), and smoothly dims under dark scrim (`opacity: p * 0.55`).
-  - Ambient Ken Burns Motion: Active stationary slide performs slow cinematic zoom (`scale(1.0) -> scale(1.065)` over 4.8s ease-out).
-  - Synchronized Title Entrance: Title rises into position (`translateY: (1 - p) * 8 -> 0`, `opacity: p -> 1`) in lockstep with the curtain.
-  - Gesture & Auto-Loop: Full gesture drag with velocity snap (`480ms`, bezier `(0.22, 1, 0.36, 1)`), 4.0s auto-advance cycle with touch-pause, and seamless loop across 5 featured cinematic movies (`Gladiator II`, `Dune: 2-Qism`, `Interstellar`, `Oppenheimer`, `Blade Runner 2049`).
-- **Floating Gear Overlay Clarification**:
-  - Re-verified that the floating gear icon in screenshots is Xiaomi MIUI / HyperOS "Quick Ball" (Tezkor to'p) or "Game Turbo" system overlay, not code from the application. Detailed turn-off instructions provided to the user.
+## 21. Removal of Cyan/Blue Light-Edge & Implementation of Clean "Cinema Window Parallax" Hero Transition
+- **Zero Blue / Cyan Light or Glowing Edges (`src/ui/HeroCarousel.tsx`)**:
+  - Completely deleted the `.is-incoming` cyan border (`border-left: 1.5px solid rgba(26, 210, 243, ...)`), the `cyanLaserEdge` overlay bar, and all cyan/blue `box-shadow` glows.
+  - Slide frames are now 100% clean, natural, and borderless (`borderWidth: 0`), utilizing only a subtle, natural dark cinema depth shadow (`shadowColor: '#000000'`, `shadowOffset: { width: -14, height: 0 }`, `shadowOpacity: 0.65`, `shadowRadius: 32`) on the top incoming frame.
+- **Dual-Layer "Cinema Window Parallax" Engine (`src/ui/HeroCarousel.tsx` & `src/ui/heroCarouselMath.ts`)**:
+  - Outer Slide Container: Translates across the screen with an Apple-grade deceleration curve (`Easing.bezier(0.25, 1, 0.5, 1)`, `550ms`).
+  - Inner 4K Image Parallax (`116%` width, `left: -8%`):
+    - Incoming image: Translates counter-directionally `(dir > 0 ? -1 : 1) * width * 0.14 * (1 - p)` with subtle settling scale `1 + (1 - p) * 0.03 -> 1.0`.
+    - Outgoing image: Translates `(dir > 0 ? 1 : -1) * width * 0.12 * p`.
+    - This internal camera pan creates authentic 3D window depth where the artwork moves within the card frame without ever exposing gaps or edges.
+  - Outgoing Slide Depth Recession: Recedes smoothly (`scale: 1 -> 0.95`, `translateX: -width * 0.28 * p`) under a soft dark cinema scrim (`opacity: p * 0.45` `#080C12`).
+  - Synchronized Title Glide: Title gently glides upward (`translateY: 6px -> 0px`, `opacity: 0.35 -> 1`) as the incoming slide settles.
+  - Gentle Breath Motion: Stationary active slide artwork breathes slowly (`scale: 1.0 -> 1.045` over 5.0s ease-out).
+  - Timing & Auto-Loop: Loops seamlessly across 5 featured titles, auto-advancing every 4.2 seconds (pausing while touched/dragged), with 1:1 real-time finger tracking and smooth release snap.
 
 
 

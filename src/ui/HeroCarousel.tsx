@@ -24,7 +24,7 @@ import { spacing } from '../theme/tokens';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CAROUSEL_MARGIN = 16;
 const CAROUSEL_WIDTH = SCREEN_WIDTH - CAROUSEL_MARGIN * 2;
-const CAROUSEL_HEIGHT = 235; // Compact widescreen 16:10 aspect ratio
+const CAROUSEL_HEIGHT = 236; // Clean compact widescreen cinema banner
 
 export interface HeroSlideItem {
   id: string;
@@ -90,32 +90,33 @@ export function HeroCarousel({
 
   const progress = useSharedValue(0);
   const swipeDir = useSharedValue(1); // 1 = forward (left swipe), -1 = backward (right swipe)
-  const kenBurnsScale = useSharedValue(1);
+  const breathScale = useSharedValue(1);
 
   const touchPauseRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const nextIndexRef = useRef(1);
   const total = slides.length;
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
   }, []);
 
-  // Ken Burns subtle ambient zoom on active slide
-  const startKenBurns = useCallback(() => {
+  // Gentle Breath subtle ambient motion on active slide
+  const startBreath = useCallback(() => {
     if (reduceMotion) {
-      kenBurnsScale.value = 1;
+      breathScale.value = 1;
       return;
     }
-    kenBurnsScale.value = 1;
-    kenBurnsScale.value = withTiming(1.065, {
-      duration: 4800,
+    breathScale.value = 1;
+    breathScale.value = withTiming(1.045, {
+      duration: 5000,
       easing: Easing.out(Easing.quad),
     });
-  }, [kenBurnsScale, reduceMotion]);
+  }, [breathScale, reduceMotion]);
 
   useEffect(() => {
-    startKenBurns();
-  }, [currentIndex, startKenBurns]);
+    startBreath();
+  }, [currentIndex, startBreath]);
 
   const finalizeSlide = useCallback(
     (incoming: number) => {
@@ -136,6 +137,7 @@ export function HeroCarousel({
           : (currentIndex + direction + total) % total;
 
       setNextIndex(incoming);
+      nextIndexRef.current = incoming;
       setIsTransitioning(true);
       swipeDir.value = direction;
 
@@ -144,10 +146,11 @@ export function HeroCarousel({
         return;
       }
 
-      const easing = Easing.bezier(0.22, 1, 0.36, 1);
+      // Apple-grade smooth deceleration curve: cubic-bezier(0.25, 1, 0.5, 1)
+      const easing = Easing.bezier(0.25, 1, 0.5, 1);
       progress.value = withTiming(
         1,
-        { duration: 520, easing },
+        { duration: 550, easing },
         finished => {
           if (finished) {
             runOnJS(finalizeSlide)(incoming);
@@ -158,7 +161,7 @@ export function HeroCarousel({
     [currentIndex, finalizeSlide, isTransitioning, progress, reduceMotion, swipeDir, total]
   );
 
-  // Auto-advance every 4.0s
+  // Auto-advance every 4.2 seconds
   useEffect(() => {
     if (reduceMotion) return;
 
@@ -168,7 +171,7 @@ export function HeroCarousel({
           advanceSlide();
         }
         runTimer();
-      }, 4000);
+      }, 4200);
     };
 
     runTimer();
@@ -190,24 +193,39 @@ export function HeroCarousel({
     [onSlidePress]
   );
 
-  // Finger-driven gesture handler
+  // Interactive Finger-Tracking Touch Gesture
   const panGesture = Gesture.Pan()
     .activeOffsetX([-10, 10])
     .failOffsetY([-10, 10])
     .onBegin(() => {
       touchPauseRef.current = true;
     })
+    .onUpdate(e => {
+      if (isTransitioning) return;
+      const width = CAROUSEL_WIDTH;
+      const deltaX = e.translationX;
+      const dir = deltaX < 0 ? 1 : -1;
+      const target = (currentIndex + dir + total) % total;
+
+      if (nextIndexRef.current !== target) {
+        nextIndexRef.current = target;
+        runOnJS(setNextIndex)(target);
+      }
+      swipeDir.value = dir;
+      const p = Math.min(Math.abs(deltaX) / width, 1);
+      progress.value = p;
+    })
     .onEnd(e => {
       touchPauseRef.current = true;
       setTimeout(() => {
         touchPauseRef.current = false;
-      }, 4000);
+      }, 4200);
 
       const deltaX = e.translationX;
       const vx = e.velocityX;
 
       if (Math.abs(deltaX) < 6 && Math.abs(e.translationY) < 6) {
-        // Tap -> Open Movie Detail
+        // Tap -> Open Movie Detail Screen
         const currentMovieId = slides[currentIndex]?.movieId || '';
         if (currentMovieId) {
           runOnJS(handleSlidePress)(currentMovieId);
@@ -215,41 +233,69 @@ export function HeroCarousel({
         return;
       }
 
-      if (vx < -300 || deltaX < -CAROUSEL_WIDTH * 0.18) {
-        // Swipe left -> advance to next
-        runOnJS(advanceSlide)();
-      } else if (vx > 300 || deltaX > CAROUSEL_WIDTH * 0.18) {
-        // Swipe right -> advance to prev
-        const prev = (currentIndex - 1 + total) % total;
-        runOnJS(advanceSlide)(prev, -1);
+      const width = CAROUSEL_WIDTH;
+      if (Math.abs(deltaX) > width * 0.16 || Math.abs(vx) > 300) {
+        const dir = deltaX < 0 || vx < -300 ? 1 : -1;
+        const target = (currentIndex + dir + total) % total;
+        swipeDir.value = dir;
+        runOnJS(advanceSlide)(target, dir);
+      } else {
+        // Snap back smoothly
+        const curve = Easing.bezier(0.25, 1, 0.5, 1);
+        progress.value = withTiming(0, { duration: 320, easing: curve }, () => {
+          touchPauseRef.current = false;
+        });
       }
     });
 
-  // Reanimated 3D Depth-Curtain & Light-Edge wipe transforms
-  // Outgoing Slide: retreats at 30% parallax speed + 0.94 depth scale
-  const outgoingStyle = useAnimatedStyle(() => {
+  // Reanimated "Cinema Window Parallax" Dual-Layer Animation
+  // Outgoing Slide Container: retreats at 28% speed + gentle 0.95 depth scale
+  const outgoingSlideStyle = useAnimatedStyle(() => {
     const p = progress.value;
     const dir = swipeDir.value;
+    const outX = dir > 0 ? -CAROUSEL_WIDTH * 0.28 * p : CAROUSEL_WIDTH * 0.28 * p;
+    const outScale = 1 - p * 0.05;
+    return {
+      transform: [{ translateX: outX }, { scale: outScale }],
+    };
+  });
+
+  // Outgoing Inner Image: internal counter-shift (+12% parallax window pan)
+  const outgoingImageStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    const dir = swipeDir.value;
+    const imgX = (dir > 0 ? 1 : -1) * CAROUSEL_WIDTH * 0.12 * p;
     return {
       transform: [
-        { translateX: dir > 0 ? -p * 0.3 * CAROUSEL_WIDTH : p * 0.3 * CAROUSEL_WIDTH },
-        { scale: 1 - p * 0.06 },
+        { translateX: imgX },
+        { scale: breathScale.value },
       ],
     };
   });
 
-  // Dark scrim on outgoing slide (smoothly dims up to 0.55 opacity)
+  // Dark scrim on outgoing slide (soft 0.45 dark cinema dimming, zero blue!)
   const outgoingScrimStyle = useAnimatedStyle(() => ({
-    opacity: progress.value * 0.55,
+    opacity: progress.value * 0.45,
   }));
 
-  // Incoming Slide (glides from edge at 100% speed with cyan light-edge)
-  const incomingStyle = useAnimatedStyle(() => {
+  // Incoming Slide Container: glides across from edge at 100% speed with natural dark shadow
+  const incomingSlideStyle = useAnimatedStyle(() => {
     const p = progress.value;
     const dir = swipeDir.value;
-    const startX = dir > 0 ? CAROUSEL_WIDTH : -CAROUSEL_WIDTH;
+    const inX = dir > 0 ? CAROUSEL_WIDTH * (1 - p) : -CAROUSEL_WIDTH * (1 - p);
     return {
-      transform: [{ translateX: startX * (1 - p) }],
+      transform: [{ translateX: inX }],
+    };
+  });
+
+  // Incoming Inner Image: internal counter-shift (-14% parallax camera pan + gentle settling scale)
+  const incomingImageStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    const dir = swipeDir.value;
+    const imgX = (dir > 0 ? -1 : 1) * CAROUSEL_WIDTH * 0.14 * (1 - p);
+    const imgScale = 1 + (1 - p) * 0.03;
+    return {
+      transform: [{ translateX: imgX }, { scale: imgScale }],
     };
   });
 
@@ -259,15 +305,10 @@ export function HeroCarousel({
     transform: [{ translateY: progress.value * -6 }],
   }));
 
-  // Incoming title: rising entrance synchronized with curtain
+  // Incoming title: synchronized upward glide (6px -> 0px, 0.35 -> 1 opacity)
   const incomingTitleStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 8 }],
-  }));
-
-  // Active slide Ken Burns image style
-  const kenBurnsImageStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: kenBurnsScale.value }],
+    opacity: 0.35 + progress.value * 0.65,
+    transform: [{ translateY: (1 - progress.value) * 6 }],
   }));
 
   const currentSlide = slides[currentIndex] || slides[0]!;
@@ -283,8 +324,9 @@ export function HeroCarousel({
           accessibilityLabel={`${currentSlide.title} filmini tomosha qilish`}
         >
           {/* 1. Outgoing / Active Slide (Bottom Layer, zIndex: 10) */}
-          <Animated.View style={[styles.slideLayer, outgoingStyle]}>
-            <Animated.View style={[StyleSheet.absoluteFill, kenBurnsImageStyle]}>
+          <Animated.View style={[styles.slideLayer, outgoingSlideStyle]}>
+            {/* Parallax Image Wrapper Sized 116% to Allow Internal Camera Pan */}
+            <Animated.View style={[styles.parallaxImageContainer, outgoingImageStyle]}>
               <Image
                 source={currentSlide.imageSource}
                 style={styles.bannerImage}
@@ -293,10 +335,10 @@ export function HeroCarousel({
               />
             </Animated.View>
 
-            {/* Outgoing Dimmer Scrim */}
+            {/* Natural Dark Cinema Scrim */}
             <Animated.View style={[styles.slideDimmer, outgoingScrimStyle]} pointerEvents="none" />
 
-            {/* Bottom Gradient Scrim for Title Legibility */}
+            {/* Bottom Gradient Scrim for Clean Title Legibility */}
             <LinearGradient
               colors={[
                 'transparent',
@@ -320,21 +362,21 @@ export function HeroCarousel({
             </Animated.View>
           </Animated.View>
 
-          {/* 2. Incoming Slide (Top Layer, zIndex: 20 with Cyan Light-Edge) */}
+          {/* 2. Incoming Slide (Top Layer, zIndex: 20 with Natural Dark Shadow — ZERO Blue Glow) */}
           {isTransitioning && (
             <Animated.View
-              style={[styles.slideLayer, styles.incomingLayer, incomingStyle]}
+              style={[styles.slideLayer, styles.incomingSlideFrame, incomingSlideStyle]}
               pointerEvents="none"
             >
-              <Image
-                source={incomingSlide.imageSource}
-                style={styles.bannerImage}
-                contentFit="cover"
-                priority="high"
-              />
-
-              {/* Cyan Laser Light-Edge on Incoming Leading Border */}
-              <View style={styles.cyanLaserEdge} />
+              {/* Internal Counter-Shift Parallax Image */}
+              <Animated.View style={[styles.parallaxImageContainer, incomingImageStyle]}>
+                <Image
+                  source={incomingSlide.imageSource}
+                  style={styles.bannerImage}
+                  contentFit="cover"
+                  priority="high"
+                />
+              </Animated.View>
 
               {/* Bottom Gradient Scrim */}
               <LinearGradient
@@ -348,7 +390,7 @@ export function HeroCarousel({
                 style={styles.bottomGradientScrim}
               />
 
-              {/* Incoming Centered Movie Title */}
+              {/* Incoming Centered Movie Title with Synchronized Glide */}
               <Animated.View
                 style={[styles.heroTitleWrap, incomingTitleStyle]}
               >
@@ -375,9 +417,9 @@ const styles = StyleSheet.create({
     height: CAROUSEL_HEIGHT,
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#131922',
+    backgroundColor: '#0D131C',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.65,
@@ -394,28 +436,23 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     zIndex: 10,
   },
-  incomingLayer: {
+  /* Natural dark depth shadow on incoming frame — 100% clean, ZERO blue / cyan glow! */
+  incomingSlideFrame: {
     zIndex: 20,
-    borderLeftWidth: 1.5,
-    borderLeftColor: 'rgba(26, 210, 243, 0.65)',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: -8, height: 0 },
-    shadowOpacity: 0.85,
-    shadowRadius: 24,
+    borderWidth: 0,
+    shadowColor: '#000000',
+    shadowOffset: { width: -14, height: 0 },
+    shadowOpacity: 0.65,
+    shadowRadius: 32,
     elevation: 12,
   },
-  cyanLaserEdge: {
+  /* Inner image sized wider (116%, left: -8%) for smooth internal window parallax */
+  parallaxImageContainer: {
     position: 'absolute',
     top: 0,
-    bottom: 0,
-    left: 0,
-    width: 2,
-    backgroundColor: '#1AD2F3',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: -6, height: 0 },
-    shadowOpacity: 0.95,
-    shadowRadius: 16,
-    elevation: 8,
+    left: '-8%',
+    width: '116%',
+    height: '100%',
   },
   bannerImage: {
     width: '100%',

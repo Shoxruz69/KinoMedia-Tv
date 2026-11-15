@@ -1,4 +1,7 @@
-import { computeHeroParallax } from '../ui/heroCarouselMath';
+import {
+  computeHeroParallax,
+  computeCinemaWindowParallax,
+} from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
   const width = 360;
@@ -41,5 +44,39 @@ describe('computeHeroParallax', () => {
     const resOver = computeHeroParallax(1.5, width);
     expect(resOver.incomingTranslateX).toBe(0);
     expect(resOver.scrimOpacity).toBeCloseTo(0.45);
+  });
+});
+
+describe('computeCinemaWindowParallax', () => {
+  const width = 360;
+
+  it('computes initial state at progress 0 (dir = 1)', () => {
+    const res = computeCinemaWindowParallax(0, width, 1);
+    expect(res.incomingTranslateX).toBe(360);
+    expect(res.outgoingTranslateX).toBe(0);
+    expect(res.outgoingScale).toBe(1);
+    expect(res.incomingImageTranslateX).toBeCloseTo(-50.4); // -1 * 360 * 0.14 = -50.4
+    expect(res.incomingImageScale).toBeCloseTo(1.03);
+    expect(res.outgoingImageTranslateX).toBe(0);
+    expect(res.scrimOpacity).toBe(0);
+    expect(res.incomingTitleOpacity).toBeCloseTo(0.35);
+    expect(res.incomingTitleTranslateY).toBe(6);
+    expect(res.outgoingTitleOpacity).toBe(1);
+    expect(res.outgoingTitleTranslateY).toBe(0);
+  });
+
+  it('computes completed state at progress 1.0 (dir = 1)', () => {
+    const res = computeCinemaWindowParallax(1.0, width, 1);
+    expect(res.incomingTranslateX).toBe(0);
+    expect(res.outgoingTranslateX).toBeCloseTo(-100.8); // -360 * 0.28
+    expect(res.outgoingScale).toBeCloseTo(0.95);
+    expect(res.incomingImageTranslateX).toBe(0);
+    expect(res.incomingImageScale).toBe(1);
+    expect(res.outgoingImageTranslateX).toBeCloseTo(43.2); // 360 * 0.12
+    expect(res.scrimOpacity).toBeCloseTo(0.45);
+    expect(res.incomingTitleOpacity).toBeCloseTo(1);
+    expect(res.incomingTitleTranslateY).toBe(0);
+    expect(res.outgoingTitleOpacity).toBe(0);
+    expect(res.outgoingTitleTranslateY).toBe(-6);
   });
 });
