@@ -69,7 +69,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
     description: "Rim imperiyasining buyukligi va arenadagi shon-sharaf uchun kurash...",
     tag: 'PREMYERA',
     tagColor: 'amber',
-    imageSource: localArt['poster-gladiator2'],
+    imageSource: localArt['trailer-gladiator2'],
   },
   {
     id: 's3',
@@ -83,7 +83,7 @@ const DEFAULT_SLIDES: HeroSlideItem[] = [
     description: "Pol Atreydes Arrakis cho'llarida o'z qismati va qasos yo'lini topadi...",
     tag: 'IMAX 70MM',
     tagColor: 'cyan',
-    imageSource: localArt['poster-dune2'],
+    imageSource: localArt['wallpaper-dune'],
   },
   {
     id: 's4',

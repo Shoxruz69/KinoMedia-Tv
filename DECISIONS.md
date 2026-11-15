@@ -260,6 +260,18 @@ This document tracks all design and implementation decisions made in accordance 
   - Structured technical metadata table and official trailer preview card.
   - Preserved custom Teardrop `"Bosh rollarda"` Cast Spotlight, episodes, and similar movies without regressions.
 
+## 17. Navigation Bar Cleanup, AI Search Flex Tuning & 4K Landscape Hero Art
+- **Bottom Navigation Bar Polish (`app/(tabs)/_layout.tsx`)**:
+  - Removed awkward protruding `YANGI` badge above the trailers tab to restore the smooth, continuous curved optical glass silhouette and top specular crest line.
+  - Aligned tab labels to the reference design: `Asosiy`, `Kashf`, `Trailer`, `Sevimli`, `Profil`.
+  - Maintained electric cyan `#19D3F3` active state with soft ambient radial glow orb and muted silver-white inactive tabs.
+- **Search Screen Layout Fix (`app/(tabs)/search.tsx`)**:
+  - Replaced `width: '100%'` with `flex: 1` on `searchGlassPill` inside `searchRowWithAi`.
+  - Added `flexShrink: 0` on `aiButton` so the dedicated `✨ AI` button is fully visible with comfortable margins across all mobile device screen widths.
+- **Hero Carousel Visual Refinement (`src/ui/HeroCarousel.tsx`)**:
+  - Updated `s2 (Gladiator II)` and `s3 (Dune 2)` slide artwork to high-resolution 16:9 / 4K landscape assets (`trailer-gladiator2` and `wallpaper-dune`).
+  - Completely eliminated side black bars/pillarboxing across all slides in the hero carousel.
+
 
 
 

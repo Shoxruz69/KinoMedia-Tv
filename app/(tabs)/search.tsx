@@ -812,6 +812,7 @@ const styles = StyleSheet.create({
   searchRowWithAi: {
     flexDirection: 'row',
     alignItems: 'center',
+    width: '100%',
     gap: 8,
     marginBottom: 12,
   },
@@ -821,6 +822,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(25, 211, 243, 0.55)',
     overflow: 'hidden',
+    flexShrink: 0,
     shadowColor: '#19D3F3',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
@@ -915,7 +917,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   searchGlassPill: {
-    width: '100%',
+    flex: 1,
     minHeight: 48,
     maxHeight: 52,
     position: 'relative',

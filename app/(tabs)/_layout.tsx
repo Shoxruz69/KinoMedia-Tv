@@ -41,19 +41,19 @@ const TABS: TabConfig[] = [
   },
   {
     name: 'search',
-    label: 'Qidiruv',
+    label: 'Kashf',
     activeIcon: 'search',
     inactiveIcon: 'search-outline',
   },
   {
     name: 'trailers',
-    label: 'Treylerlar',
+    label: 'Trailer',
     activeIcon: 'play-circle',
     inactiveIcon: 'play-circle-outline',
   },
   {
     name: 'favorites',
-    label: 'Sevimlilar',
+    label: 'Sevimli',
     activeIcon: 'heart',
     inactiveIcon: 'heart-outline',
   },
@@ -196,18 +196,6 @@ function FloatingGlassTabBar({ state, navigation }: any) {
                       color={isFocused ? '#19D3F3' : 'rgba(255, 255, 255, 0.65)'}
                       style={isFocused ? styles.activeIconGlow : undefined}
                     />
-                    {tab.name === 'trailers' && (
-                      <View style={[styles.yangiBadge, isFocused && styles.yangiBadgeActive]}>
-                        <Text
-                          style={[
-                            styles.yangiBadgeText,
-                            isFocused && styles.yangiBadgeTextActive,
-                          ]}
-                        >
-                          YANGI
-                        </Text>
-                      </View>
-                    )}
                   </View>
                   <Text
                     style={[
@@ -323,30 +311,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.85,
     shadowRadius: 8,
-  },
-  yangiBadge: {
-    position: 'absolute',
-    top: -6,
-    right: -14,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.30)',
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    borderRadius: 9999,
-  },
-  yangiBadgeActive: {
-    backgroundColor: 'rgba(25, 211, 243, 0.20)',
-    borderColor: 'rgba(25, 211, 243, 0.50)',
-  },
-  yangiBadgeText: {
-    fontSize: 7.5,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: 0.4,
-  },
-  yangiBadgeTextActive: {
-    color: '#19D3F3',
   },
   tabLabel: {
     fontSize: 10,
