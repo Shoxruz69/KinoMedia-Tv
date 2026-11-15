@@ -272,6 +272,34 @@ This document tracks all design and implementation decisions made in accordance 
   - Updated `s2 (Gladiator II)` and `s3 (Dune 2)` slide artwork to high-resolution 16:9 / 4K landscape assets (`trailer-gladiator2` and `wallpaper-dune`).
   - Completely eliminated side black bars/pillarboxing across all slides in the hero carousel.
 
+## 18. Complete Retirement of Liquid Glass & Re-Skin to Solid Dark Cinema + Electric Cyan (#1AD2F3)
+- **Elimination of Liquid Glass & Glassmorphism Across Entire App**:
+  - Removed all `.liquid-glass`, `.liquid-glass-active`, `.liquid-glass-card`, `.liquid-specular`, translucent white rims, and specular top edge reflections.
+  - Removed `BlurView` (`expo-blur`) and background wallpaper see-through effects across all tabs, modals, and authentication screens.
+  - Replaced with a sleek, solid dark cinema aesthetic with crisp 1px borders (`rgba(255, 255, 255, 0.08)`) and high-contrast Electric Cyan (`#1AD2F3`) accents.
+- **Color Palette & Design Tokens (`src/theme/tokens.ts`)**:
+  - Canvas Background: `#080C12` (deep obsidian midnight) with subtle top ambient cyan glow (`rgba(26, 210, 243, 0.08)` fading into `#080C12`).
+  - Card & Surface Fill: `#131922` (solid dark slate) and `#18202C` (elevated surface / secondary buttons).
+  - Card Borders: `1px solid rgba(255, 255, 255, 0.08)` (clean, crisp, non-reflective).
+  - Primary Accent (Electric Cyan): `#1AD2F3` (gradient `#00C4E8` → `#26DCFA`), text on CTA: `#04131A` (deep dark navy-black, bold).
+  - Secondary Accent (Gold): `#F5B041` (IMDb / star ratings).
+  - Typography: Headings `#FFFFFF`, Body/Synopsis `#CBD5E1`, Muted metadata `#8492A6`.
+- **Bottom Navigation Dock (`app/(tabs)/_layout.tsx`)**:
+  - Solid dark dock (`background: #0D131C`, `borderTopWidth: 1`, `borderTopColor: rgba(255, 255, 255, 0.08)`).
+  - Active tab: `#1AD2F3` electric cyan icon & bold label (zero glass bubbles/lens).
+  - Inactive tabs: `#8492A6` muted gray.
+  - Tab items: `Asosiy`, `Kashf`, `Trailer`, `Sevimli`, `Profil`.
+- **Home, Search, Detail, Trailers & Auth Screens**:
+  - `HeroCarousel`: Solid Electric Cyan CTA (`#00C4E8` → `#26DCFA`, text `#04131A`), `#161D27` secondary `+` button, `#161D27` / `#1AD2F3` / `#F5B041` metadata badges.
+  - `index.tsx`: Solid `#131922` continue watching cards, `#1AD2F3` progress bars and section link titles.
+  - `search.tsx`: Solid `#141B24` search pill, dedicated `#0D2630` `✨ AI` button with `#1AD2F3` text, `#131922` genre tiles, `#1AD2F3` active filter chips.
+  - `movie/[id].tsx`: Solid `#161D27` circular buttons, `#1AD2F3` primary CTA, 2px `#1AD2F3` active underline tab indicators, `#131922` technical metadata table and trailer card, preserved custom Teardrop Cast Spotlight.
+  - `trailers.tsx`: Solid `#131922` film narrative card, `#161D27` right-side vertical social buttons, `#18202C` comments modal sheet, `#1AD2F3` primary CTA and send buttons.
+  - `phone.tsx` & `wallpaper.tsx`: Solid `#131922` / `#18202C` input containers and cards, `#1AD2F3` primary CTA with `#04131A` text.
+- **Global CSS Overrides**: Injected CSS variables and `.liquid-glass` solid dark overrides into root HTML files.
+- **Preservation of Functionality**: All animations, carousels, custom video controls, modals, and data hooks remain 100% operational with zero regressions.
+
+
 
 
 

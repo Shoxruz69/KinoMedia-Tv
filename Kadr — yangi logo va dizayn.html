@@ -5,6 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kadr — yangi logo va dizayn</title>
 <style>
+:root {
+  --bg-dark: #080C12;
+  --surface-dark: #131922;
+  --surface-dark-elevated: #18202C;
+  --surface-dock: #0D131C;
+  --accent-cyan: #1AD2F3;
+  --accent-cyan-dark: #00C4E8;
+  --accent-gold: #F5B041;
+  --border-dark: rgba(255, 255, 255, 0.08);
+}
+.liquid-glass,
+.liquid-glass-active,
+.liquid-glass-card,
+.liquid-glass-btn,
+.liquid-specular {
+  background: var(--surface-dark) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--border-dark) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
 :root{--bg:#150509;--card:#2a0f19;--txt:#fff3dc;--mut:#bf9f92;--a:#ffc21a;--g:linear-gradient(135deg,#ffd35c,#ffa800);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}

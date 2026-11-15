@@ -196,7 +196,7 @@ export function MovieCard({
 
           {/* Rating Badge (Bottom-left of the poster, just above the title area) */}
           <View style={styles.ratingPill}>
-            <Ionicons name="star" size={11} color="#FFB95F" />
+            <Ionicons name="star" size={11} color="#F5B041" />
             <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
           </View>
 
@@ -254,6 +254,9 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: radii.card,
     overflow: 'hidden',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   cardContent: {
     padding: 0,
@@ -282,14 +285,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: 'rgba(26, 210, 243, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
   },
   topBadgeText: {
     fontSize: 9,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#1AD2F3',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
@@ -297,9 +300,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.30)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -310,12 +313,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3.5,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: '#161D27',
     borderRadius: 9999,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 10,
   },
   ratingText: {
@@ -329,12 +332,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 3.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#232D3B',
     zIndex: 15,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: '#1AD2F3',
   },
   infoCol: {
     flexDirection: 'column',
@@ -357,15 +360,15 @@ const styles = StyleSheet.create({
   },
   metaYear: {
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.70)',
+    color: '#8492A6',
   },
   metaBullet: {
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.50)',
+    color: '#8492A6',
   },
   metaGenres: {
     fontSize: 11,
-    color: 'rgba(255, 255, 255, 0.70)',
+    color: '#8492A6',
     flex: 1,
   },
   bottomTagsRow: {
@@ -375,17 +378,17 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   glassTagPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 9999,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
   glassTagPillSecondary: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 9999,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -393,11 +396,11 @@ const styles = StyleSheet.create({
   glassTagText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#ffffff',
+    color: '#CBD5E1',
   },
   glassTagTextSecondary: {
     fontSize: 10,
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#8492A6',
   },
 });

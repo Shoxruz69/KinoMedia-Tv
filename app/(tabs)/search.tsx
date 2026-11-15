@@ -293,7 +293,7 @@ export default function SearchScreen() {
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setIsSearchFocused(false)}
                 placeholder="Film, serial, aktyor yoki rejissyor..."
-                placeholderTextColor="rgba(255, 255, 255, 0.45)"
+                placeholderTextColor="#8492A6"
                 style={styles.searchInput}
                 returnKeyType="search"
                 autoCapitalize="none"
@@ -793,9 +793,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#080C12',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.20)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 50,
   },
   scrollContent: {
@@ -820,10 +820,11 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(25, 211, 243, 0.55)',
+    borderColor: 'rgba(26, 210, 243, 0.45)',
+    backgroundColor: '#0D2630',
     overflow: 'hidden',
     flexShrink: 0,
-    shadowColor: '#19D3F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -834,9 +835,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#0D2630',
   },
   aiButtonText: {
-    color: '#19D3F3',
+    color: '#1AD2F3',
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.3,
@@ -851,28 +853,28 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   categoryPillActive: {
-    backgroundColor: '#19D3F3',
-    shadowColor: '#19D3F3',
+    backgroundColor: '#1AD2F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.45,
+    shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
   },
   categoryPillInactive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#141B24',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   categoryPillText: {
     fontSize: 12.5,
   },
   categoryPillTextActive: {
-    color: '#05131D',
-    fontWeight: '800',
+    color: '#04131A',
+    fontWeight: '700',
   },
   categoryPillTextInactive: {
-    color: 'rgba(255, 255, 255, 0.85)',
-    fontWeight: '600',
+    color: '#CBD5E1',
+    fontWeight: '500',
   },
   genreGrid3Col: {
     flexDirection: 'row',
@@ -891,8 +893,9 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 16,
     overflow: 'hidden',
+    backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   genreTileInner3Col: {
     flex: 1,
@@ -923,15 +926,16 @@ const styles = StyleSheet.create({
     position: 'relative',
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: '#141B24',
     overflow: 'hidden',
   },
   searchGlassPillFocused: {
-    borderColor: colors.primaryContainer,
-    shadowColor: colors.primary,
+    borderColor: '#1AD2F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 12,
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
   },
   searchInnerRow: {
     flexDirection: 'row',

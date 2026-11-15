@@ -15,7 +15,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import { KadrLogo } from '../../src/components/KadrLogo';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { apiClient, setTokens } from '../../src/api/client';
@@ -231,12 +230,6 @@ export default function PhoneScreen() {
             accessibilityRole="button"
             accessibilityLabel="Orqaga"
           >
-            <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={['rgba(255, 255, 255, 0.15)', 'rgba(255, 255, 255, 0.03)']}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopLine} />
             <Ionicons name="chevron-back" size={20} color="#ffffff" />
           </Pressable>
 
@@ -259,24 +252,12 @@ export default function PhoneScreen() {
           <View style={styles.brandSphereWrap}>
             <View style={styles.sphereGlowAura} />
             <View style={styles.sphereGlassContainer}>
-              <BlurView intensity={70} tint="dark" style={StyleSheet.absoluteFill} />
-              <LinearGradient
-                colors={['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.03)']}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.specularTopLine} />
               <KadrLogo size={68} />
             </View>
           </View>
 
           {/* Badge & Titles */}
           <View style={styles.tagPillWrap}>
-            <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={['rgba(255, 255, 255, 0.12)', 'rgba(255, 255, 255, 0.03)']}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopLine} />
             <Animated.View style={[styles.amberPingDot, { opacity: pingAnim }]} />
             <Text style={styles.tagPillText}>KADR CINEMA AI</Text>
           </View>
@@ -288,17 +269,6 @@ export default function PhoneScreen() {
 
           {/* Stage 1: Phone Card Capsule */}
           <View style={styles.glassCard}>
-            <BlurView intensity={65} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={[
-                'rgba(255, 255, 255, 0.07)',
-                'rgba(255, 255, 255, 0.02)',
-                'rgba(76, 215, 246, 0.03)',
-              ]}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopLine} />
-
             <View style={styles.cardHeaderRow}>
               <Text style={styles.cardSectionLabel}>TELEFON RAQAMI</Text>
               <Pressable
@@ -323,12 +293,6 @@ export default function PhoneScreen() {
             <View style={styles.phoneInputRow}>
               {/* Country Code Pill */}
               <View style={styles.countryCodePill}>
-                <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
-                <LinearGradient
-                  colors={['rgba(255, 255, 255, 0.15)', 'rgba(255, 255, 255, 0.04)']}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.specularTopLine} />
                 <Text style={styles.countryFlag}>UZ</Text>
                 <Text style={styles.countryPrefix}>+998</Text>
                 <Ionicons name="chevron-down" size={14} color="rgba(255, 255, 255, 0.6)" />
@@ -336,13 +300,6 @@ export default function PhoneScreen() {
 
               {/* Number Input Field */}
               <View style={styles.numberInputBox}>
-                <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
-                <LinearGradient
-                  colors={['rgba(0, 0, 0, 0.35)', 'rgba(255, 255, 255, 0.03)']}
-                  style={StyleSheet.absoluteFill}
-                />
-                <View style={styles.specularTopLine} />
-
                 {isEditingPhone ? (
                   <TextInput
                     ref={phoneInputRef}
@@ -364,19 +321,8 @@ export default function PhoneScreen() {
             </View>
           </View>
 
-          {/* Stage 2: 6-Digit Glass Refractive OTP Card */}
+          {/* Stage 2: 6-Digit Solid Dark OTP Card */}
           <View style={[styles.glassCard, styles.otpCardMargin]}>
-            <BlurView intensity={65} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={[
-                'rgba(255, 255, 255, 0.08)',
-                'rgba(255, 255, 255, 0.02)',
-                'rgba(255, 185, 95, 0.03)',
-              ]}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopLine} />
-
             <View style={styles.otpCardHeader}>
               <Text style={styles.otpTitle}>6 xonali tasdiqlash kodi</Text>
               <View style={styles.otpSubtitleRow}>
@@ -404,17 +350,6 @@ export default function PhoneScreen() {
                       isFocused && styles.digitBoxFocused,
                     ]}
                   >
-                    <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-                    <LinearGradient
-                      colors={
-                        isFocused
-                          ? ['rgba(76, 215, 246, 0.20)', 'rgba(6, 182, 212, 0.06)']
-                          : ['rgba(255, 255, 255, 0.12)', 'rgba(255, 255, 255, 0.03)']
-                      }
-                      style={StyleSheet.absoluteFill}
-                    />
-                    <View style={styles.specularTopLine} />
-
                     <TextInput
                       ref={el => {
                         otpRefs.current[idx] = el;
@@ -474,7 +409,7 @@ export default function PhoneScreen() {
             </View>
           )}
 
-          {/* Main Submission Action Button (Luminous Glass Pill) */}
+          {/* Main Submission Action Button (Electric Cyan CTA) */}
           <Pressable
             onPress={handleCompleteAuth}
             disabled={loading}
@@ -485,23 +420,16 @@ export default function PhoneScreen() {
             accessibilityRole="button"
             accessibilityLabel="Tasdiqlash va Davom etish"
           >
-            <BlurView intensity={70} tint="dark" style={StyleSheet.absoluteFill} />
             <LinearGradient
-              colors={[
-                'rgba(76, 215, 246, 0.35)',
-                'rgba(6, 182, 212, 0.22)',
-                'rgba(255, 185, 95, 0.28)',
-              ]}
+              colors={['#00C4E8', '#26DCFA']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
             />
-            <View style={styles.specularTopLine} />
-
             <Text style={styles.primaryCtaText}>
               {loading ? 'Tekshirilmoqda...' : 'Tasdiqlash va Davom etish'}
             </Text>
-            <Ionicons name="arrow-forward" size={19} color="#ffffff" />
+            <Ionicons name="arrow-forward" size={19} color="#04131A" />
           </Pressable>
 
           {/* Alternative Fast Login Divider */}
@@ -521,13 +449,6 @@ export default function PhoneScreen() {
             accessibilityRole="button"
             accessibilityLabel="Telegram orqali 1 bosishda kirish"
           >
-            <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={['rgba(255, 255, 255, 0.12)', 'rgba(255, 255, 255, 0.03)']}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopLine} />
-
             <View style={styles.telegramIconCircle}>
               <Ionicons name="paper-plane" size={15} color="#ffffff" style={{ marginLeft: -1 }} />
             </View>
@@ -566,7 +487,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 6 },
@@ -590,13 +512,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   specularTopLine: {
-    position: 'absolute',
-    top: 0,
-    left: 8,
-    right: 8,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-    borderRadius: 1,
+    display: 'none',
   },
   scrollContent: {
     paddingHorizontal: 18,
@@ -612,15 +528,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   sphereGlowAura: {
-    position: 'absolute',
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(76, 215, 246, 0.22)',
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 40,
+    display: 'none',
   },
   sphereGlassContainer: {
     width: 98,
@@ -628,8 +536,9 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.32)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 16 },
@@ -647,7 +556,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#18202C',
     overflow: 'hidden',
     marginBottom: 10,
   },
@@ -686,7 +596,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 16 },
@@ -734,7 +645,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#18202C',
     overflow: 'hidden',
   },
   countryFlag: {
@@ -752,7 +664,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#18202C',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -811,7 +724,8 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#18202C',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -820,10 +734,11 @@ const styles = StyleSheet.create({
   digitBoxFocused: {
     borderWidth: 1.5,
     borderColor: colors.cyan,
+    backgroundColor: '#1E293B',
     shadowColor: colors.cyan,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 12,
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
   },
   digitHiddenInput: {
     position: 'absolute',
@@ -835,19 +750,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '800',
     color: '#ffffff',
-    textShadowColor: 'rgba(76, 215, 246, 0.8)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
   },
   pulsingCursor: {
     width: 2,
     height: 24,
     borderRadius: 1,
     backgroundColor: colors.cyan,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 6,
   },
   otpFooter: {
     alignItems: 'center',
@@ -900,7 +808,7 @@ const styles = StyleSheet.create({
     color: '#ffb4ab',
   },
 
-  /* Primary CTA Button (Luminous Glass Pill) */
+  /* Primary CTA Button (Electric Cyan Pill) */
   primaryCtaBtn: {
     width: '100%',
     height: 52,
@@ -909,14 +817,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderWidth: 1.5,
-    borderColor: 'rgba(76, 215, 246, 0.70)',
     overflow: 'hidden',
     marginTop: 20,
     shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
     elevation: 8,
   },
   primaryCtaPressed: {
@@ -926,7 +832,7 @@ const styles = StyleSheet.create({
   primaryCtaText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#04131A',
     letterSpacing: 0.2,
   },
 
@@ -941,7 +847,7 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   dividerText: {
     fontSize: 9,
@@ -960,12 +866,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
   },
   telegramFastPressed: {
     transform: [{ scale: 0.98 }],

@@ -205,7 +205,7 @@ export default function HomeScreen() {
                       <Ionicons
                         name="play"
                         size={14}
-                        color="#ffffff"
+                        color="#1AD2F3"
                         style={{ marginLeft: 2 }}
                       />
                     </View>
@@ -327,9 +327,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#080C12',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.20)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 50,
   },
   scrollContent: {
@@ -359,13 +359,13 @@ const styles = StyleSheet.create({
   sectionMetaBadge: {
     fontSize: 11,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.70)',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    color: '#8492A6',
+    backgroundColor: '#161D27',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 9999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   seeAllLink: {
     flexDirection: 'row',
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#19D3F3',
+    color: '#1AD2F3',
   },
   continueWatchingRail: {
     paddingLeft: spacing.md,
@@ -388,12 +388,18 @@ const styles = StyleSheet.create({
     height: 130,
     borderRadius: radii.card,
     overflow: 'hidden',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   cwGlassWrapper: {
     width: 220,
     height: 130,
     borderRadius: radii.card,
     overflow: 'hidden',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   cwGlassInner: {
     flex: 1,
@@ -410,9 +416,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(26, 210, 243, 0.20)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.40)',
+    borderColor: '#1AD2F3',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -436,15 +442,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: '#232D3B',
     overflow: 'hidden',
     marginBottom: 4,
   },
   cwProgressBarFill: {
     height: '100%',
-    backgroundColor: '#19D3F3',
+    backgroundColor: '#1AD2F3',
     borderRadius: 1.5,
-    shadowColor: '#19D3F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
     shadowRadius: 5,
@@ -456,7 +462,7 @@ const styles = StyleSheet.create({
   },
   cwTimeText: {
     fontSize: 10.5,
-    color: 'rgba(255, 255, 255, 0.75)',
+    color: '#8492A6',
     fontWeight: '500',
   },
   trendingRail: {

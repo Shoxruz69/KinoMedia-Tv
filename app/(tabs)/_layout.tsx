@@ -1,29 +1,14 @@
-import React, { useEffect } from 'react';
-import { Tabs, useRouter } from 'expo-router';
+import React from 'react';
 import {
-  StyleSheet,
   View,
   Text,
+  StyleSheet,
   Pressable,
-  Dimensions,
-  Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-} from 'react-native-reanimated';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const TAB_BAR_INSET = 12;
-const TAB_BAR_WIDTH = SCREEN_WIDTH - TAB_BAR_INSET * 2;
-const TAB_COUNT = 5;
-const TAB_WIDTH = TAB_BAR_WIDTH / TAB_COUNT;
 
 interface TabConfig {
   name: string;
@@ -65,153 +50,95 @@ const TABS: TabConfig[] = [
   },
 ];
 
-function FloatingGlassTabBar({ state, navigation }: any) {
+/**
+ * Solid Dark Cinema Dock Navigation Bar
+ * Background: #0D131C, Border-top: 1px solid rgba(255, 255, 255, 0.08)
+ * Active Tab: Electric Cyan #1AD2F3, Inactive Tabs: Muted #8492A6
+ * Zero glass bubbles or BlurView
+ */
+function SolidDarkTabBar({ state, navigation }: any) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const bottomOffset = Math.max(insets.bottom, 12);
 
-  const lensTranslateX = useSharedValue(0);
-
-  // Find active index among our 5 rendered tabs
   const activeRouteName = state?.routes?.[state?.index]?.name;
   const currentTabIdx = TABS.findIndex(t => t.name === activeRouteName);
   const activeIndex = currentTabIdx >= 0 ? currentTabIdx : 0;
 
-  useEffect(() => {
-    lensTranslateX.value = withSpring(activeIndex * TAB_WIDTH, {
-      damping: 18,
-      stiffness: 160,
-      mass: 0.8,
-    });
-  }, [activeIndex, lensTranslateX]);
-
-  const lensAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: lensTranslateX.value }],
-  }));
-
   return (
     <View
       style={[
-        styles.tabBarWrapper,
+        styles.tabBarDock,
         {
-          bottom: bottomOffset,
-          width: TAB_BAR_WIDTH,
-          left: TAB_BAR_INSET,
+          paddingBottom: Math.max(insets.bottom, 8),
+          height: 58 + Math.max(insets.bottom, 8),
         },
       ]}
-      pointerEvents="box-none"
     >
-      {/* 1px Gradient Rim Container */}
-      <LinearGradient
-        colors={['rgba(255, 255, 255, 0.30)', 'rgba(255, 255, 255, 0.10)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.rimGradient}
-      >
-        <View style={styles.glassInner}>
-          {/* Real Blur Backdrop */}
-          <BlurView
-            intensity={Platform.OS === 'ios' ? 75 : 85}
-            tint="dark"
-            style={StyleSheet.absoluteFill}
-          />
+      <View style={styles.tabsRow}>
+        {TABS.map((tab, idx) => {
+          const isFocused = idx === activeIndex;
 
-          {/* Pure Colorless Translucent Surface Tint */}
-          <LinearGradient
-            colors={[
-              'rgba(255, 255, 255, 0.08)',
-              'rgba(255, 255, 255, 0.03)',
-            ]}
-            style={StyleSheet.absoluteFill}
-          />
+          const onPress = () => {
+            try {
+              Haptics.selectionAsync();
+            } catch {
+              // fallback
+            }
 
-          {/* Top Specular Crest Line */}
-          <View style={styles.specularTopLine} />
+            let defaultPrevented = false;
+            if (navigation && typeof navigation.emit === 'function') {
+              try {
+                const route = state?.routes?.find((r: any) => r.name === tab.name);
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route?.key,
+                  canPreventDefault: true,
+                });
+                defaultPrevented = !!event?.defaultPrevented;
+              } catch {
+                // ignore
+              }
+            }
 
-          {/* Animated Soft Cyan Glow Orb behind active icon */}
-          <Animated.View
-            style={[
-              styles.activeCyanGlowOrb,
-              { width: 42, left: (TAB_WIDTH - 42) / 2 },
-              lensAnimatedStyle,
-            ]}
-            pointerEvents="none"
-          >
-            <LinearGradient
-              colors={['rgba(25, 211, 243, 0.32)', 'rgba(25, 211, 243, 0.10)', 'transparent']}
-              style={styles.glowCircleInner}
-            />
-          </Animated.View>
+            if (!isFocused && !defaultPrevented) {
+              if (navigation && typeof navigation.navigate === 'function') {
+                navigation.navigate(tab.name);
+              } else {
+                const path = tab.name === 'index' ? '/(tabs)' : `/(tabs)/${tab.name}`;
+                router.push(path as any);
+              }
+            }
+          };
 
-          {/* 5 Tabs */}
-          <View style={styles.tabsRow}>
-            {TABS.map((tab, idx) => {
-              const isFocused = idx === activeIndex;
-
-              const onPress = () => {
-                try {
-                  Haptics.selectionAsync();
-                } catch {
-                  // fallback
-                }
-
-                let defaultPrevented = false;
-                if (navigation && typeof navigation.emit === 'function') {
-                  try {
-                    const route = state?.routes?.find((r: any) => r.name === tab.name);
-                    const event = navigation.emit({
-                      type: 'tabPress',
-                      target: route?.key,
-                      canPreventDefault: true,
-                    });
-                    defaultPrevented = !!event?.defaultPrevented;
-                  } catch {
-                    // ignore navigation emit error
-                  }
-                }
-
-                if (!isFocused && !defaultPrevented) {
-                  if (navigation && typeof navigation.navigate === 'function') {
-                    navigation.navigate(tab.name);
-                  } else {
-                    const path = tab.name === 'index' ? '/(tabs)' : `/(tabs)/${tab.name}`;
-                    router.push(path as any);
-                  }
-                }
-              };
-
-              return (
-                <Pressable
-                  key={tab.name}
-                  onPress={onPress}
-                  style={styles.tabButton}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isFocused }}
-                  accessibilityLabel={tab.label}
-                >
-                  <View style={styles.tabIconWrap}>
-                    <Ionicons
-                      name={isFocused ? tab.activeIcon : tab.inactiveIcon}
-                      size={22}
-                      color={isFocused ? '#19D3F3' : 'rgba(255, 255, 255, 0.65)'}
-                      style={isFocused ? styles.activeIconGlow : undefined}
-                    />
-                  </View>
-                  <Text
-                    style={[
-                      styles.tabLabel,
-                      isFocused ? styles.tabLabelActive : styles.tabLabelInactive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      </LinearGradient>
+          return (
+            <Pressable
+              key={tab.name}
+              onPress={onPress}
+              style={styles.tabButton}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isFocused }}
+              accessibilityLabel={tab.label}
+            >
+              <View style={styles.tabIconWrap}>
+                <Ionicons
+                  name={isFocused ? tab.activeIcon : tab.inactiveIcon}
+                  size={22}
+                  color={isFocused ? '#1AD2F3' : '#8492A6'}
+                />
+              </View>
+              <Text
+                style={[
+                  styles.tabLabel,
+                  isFocused ? styles.tabLabelActive : styles.tabLabelInactive,
+                ]}
+                numberOfLines={1}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -219,16 +146,16 @@ function FloatingGlassTabBar({ state, navigation }: any) {
 export default function TabLayout() {
   return (
     <Tabs
-      tabBar={props => <FloatingGlassTabBar {...props} />}
+      tabBar={props => <SolidDarkTabBar {...props} />}
       screenOptions={{
         headerShown: false,
       }}
     >
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="search" />
-      <Tabs.Screen name="trailers" />
-      <Tabs.Screen name="favorites" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="index" options={{ title: 'Asosiy' }} />
+      <Tabs.Screen name="search" options={{ title: 'Kashf' }} />
+      <Tabs.Screen name="trailers" options={{ title: 'Trailer' }} />
+      <Tabs.Screen name="favorites" options={{ title: 'Sevimli' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
       <Tabs.Screen
         name="party"
         options={{
@@ -240,89 +167,50 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  tabBarWrapper: {
+  tabBarDock: {
     position: 'absolute',
-    height: 64,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#0D131C',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 100,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.75,
-    shadowRadius: 40,
-    elevation: 20,
-  },
-  rimGradient: {
-    padding: 1,
-    borderRadius: 9999,
-    width: '100%',
-    height: '100%',
-  },
-  glassInner: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 9999,
-    overflow: 'hidden',
-    position: 'relative',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(10, 16, 26, 0.55)',
-  },
-  specularTopLine: {
-    position: 'absolute',
-    top: 0,
-    left: 20,
-    right: 20,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
-    zIndex: 5,
-  },
-  activeCyanGlowOrb: {
-    position: 'absolute',
-    top: 6,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 6,
-  },
-  glowCircleInner: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 16,
   },
   tabsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: '100%',
+    justifyContent: 'space-around',
+    height: 58,
     width: '100%',
-    zIndex: 10,
   },
   tabButton: {
-    width: TAB_WIDTH,
+    flex: 1,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 5,
+    paddingVertical: 4,
   },
   tabIconWrap: {
-    position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  activeIconGlow: {
-    shadowColor: '#19D3F3',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.85,
-    shadowRadius: 8,
-  },
   tabLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     letterSpacing: 0.2,
-    marginTop: 2,
+    marginTop: 3,
   },
   tabLabelActive: {
-    color: '#19D3F3',
+    color: '#1AD2F3',
     fontWeight: '700',
   },
   tabLabelInactive: {
-    color: 'rgba(255, 255, 255, 0.65)',
+    color: '#8492A6',
     fontWeight: '500',
   },
 });

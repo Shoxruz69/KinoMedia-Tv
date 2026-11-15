@@ -258,13 +258,13 @@ export function HeroCarousel({
               </Animated.View>
             )}
 
-            {/* Bottom Linear Scrim for Title Legibility */}
+            {/* Bottom Linear Scrim for Title Legibility fading into #080C12 */}
             <LinearGradient
               colors={[
                 'transparent',
-                'rgba(6, 10, 18, 0.30)',
-                'rgba(6, 10, 18, 0.85)',
-                '#060a14',
+                'rgba(8, 12, 18, 0.40)',
+                'rgba(8, 12, 18, 0.85)',
+                '#080C12',
               ]}
               locations={[0, 0.35, 0.70, 1]}
               style={styles.bottomGradientScrim}
@@ -315,13 +315,14 @@ export function HeroCarousel({
               {/* Rating Row: ★ 8.6 IMDb + 👥 9.2 KADR */}
               <View style={styles.heroRatingsRow}>
                 <View style={styles.imdbBadgePill}>
-                  <Ionicons name="star" size={11} color="#FFB95F" />
+                  <Ionicons name="star" size={11} color="#F5B041" />
                   <Text style={styles.imdbBadgeText}>
-                    {` ${currentSlide.imdbRating || '8.8'} IMDb`}
+                    {` ${currentSlide.imdbRating || '8.8'} `}
                   </Text>
+                  <Text style={styles.imdbLabelMuted}>IMDb</Text>
                 </View>
                 <View style={styles.kadrBadgePill}>
-                  <Ionicons name="people" size={12} color="#ffffff" />
+                  <Ionicons name="people" size={12} color="#1AD2F3" />
                   <Text style={styles.kadrBadgeText}>
                     {` ${currentSlide.kadrScore || '9.2'} KADR`}
                   </Text>
@@ -335,7 +336,7 @@ export function HeroCarousel({
                 </Text>
               ) : null}
 
-              {/* Action Buttons Row: ▶ Tomosha qilish (Cyan CTA) + [+] Glass Button */}
+              {/* Action Buttons Row: ▶ Tomosha qilish (Cyan CTA) + [+] Button */}
               <View style={styles.heroActionButtonsRow}>
                 <Pressable
                   onPress={() => onSlidePress?.(currentSlide.movieId)}
@@ -344,12 +345,12 @@ export function HeroCarousel({
                   accessibilityLabel="Tomosha qilish"
                 >
                   <LinearGradient
-                    colors={['#12C2E9', '#26D7F8']}
+                    colors={['#00C4E8', '#26DCFA']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.heroPrimaryGradient}
                   >
-                    <Ionicons name="play" size={17} color="#05131D" />
+                    <Ionicons name="play" size={17} color="#04131A" />
                     <Text style={styles.heroPrimaryBtnText}>Tomosha qilish</Text>
                   </LinearGradient>
                 </Pressable>
@@ -360,7 +361,7 @@ export function HeroCarousel({
                   accessibilityRole="button"
                   accessibilityLabel="Ro'yxatga qo'shish"
                 >
-                  <Ionicons name="add" size={22} color="#ffffff" />
+                  <Ionicons name="add" size={22} color="#FFFFFF" />
                 </Pressable>
               </View>
             </View>
@@ -454,29 +455,29 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   kadrOriginalPill: {
-    backgroundColor: 'rgba(25, 211, 243, 0.16)',
+    backgroundColor: 'rgba(26, 210, 243, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(25, 211, 243, 0.50)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 9999,
   },
   kadrOriginalText: {
-    color: '#19D3F3',
+    color: '#1AD2F3',
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.6,
   },
   hdrPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: 'rgba(245, 176, 65, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(245, 176, 65, 0.35)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 9999,
   },
   hdrText: {
-    color: '#ffffff',
+    color: '#F5B041',
     fontSize: 10,
     fontWeight: '700',
   },
@@ -506,7 +507,7 @@ const styles = StyleSheet.create({
   },
   heroMetaLine: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.70)',
+    color: '#8492A6',
     fontWeight: '500',
     marginTop: 2,
   },
@@ -519,24 +520,29 @@ const styles = StyleSheet.create({
   imdbBadgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.40)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 6,
   },
   imdbBadgeText: {
-    color: '#FFB95F',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700',
+  },
+  imdbLabelMuted: {
+    color: '#8492A6',
+    fontSize: 10,
+    fontWeight: '600',
   },
   kadrBadgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 6,
@@ -549,7 +555,7 @@ const styles = StyleSheet.create({
   heroDescriptionText: {
     fontSize: 12,
     lineHeight: 16,
-    color: 'rgba(255, 255, 255, 0.68)',
+    color: '#CBD5E1',
     marginTop: 6,
   },
   heroActionButtonsRow: {
@@ -561,12 +567,12 @@ const styles = StyleSheet.create({
   heroPrimaryBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 9999,
+    borderRadius: 14,
     overflow: 'hidden',
-    shadowColor: '#19D3F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
+    shadowOpacity: 0.30,
+    shadowRadius: 20,
     elevation: 6,
   },
   heroPrimaryGradient: {
@@ -577,18 +583,18 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   heroPrimaryBtnText: {
-    color: '#05131D',
+    color: '#04131A',
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.2,
   },
   heroSecondaryBtn: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -609,8 +615,8 @@ const styles = StyleSheet.create({
   },
   capsuleDotActive: {
     width: 22,
-    backgroundColor: '#19D3F3',
-    shadowColor: '#19D3F3',
+    backgroundColor: '#1AD2F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 6,
@@ -618,6 +624,6 @@ const styles = StyleSheet.create({
   },
   capsuleDotInactive: {
     width: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
 });

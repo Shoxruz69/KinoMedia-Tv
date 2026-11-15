@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { KadrLogo } from '../../src/components/KadrLogo';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
@@ -179,11 +178,6 @@ export default function WallpaperPickerScreen() {
             accessibilityRole="button"
             accessibilityLabel="Orqaga qaytish"
           >
-            <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={['rgba(255, 255, 255, 0.12)', 'rgba(255, 255, 255, 0.03)']}
-              style={StyleSheet.absoluteFill}
-            />
             <Ionicons name="chevron-back" size={20} color="#dfe2f3" />
           </Pressable>
 
@@ -279,7 +273,6 @@ export default function WallpaperPickerScreen() {
                       {/* Top Status Badge (Active: "Hozir tanlandi ✨") */}
                       {isActive && (
                         <View style={styles.statusPill}>
-                          <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
                           <Text style={styles.statusPillText}>Hozir tanlandi ✨</Text>
                         </View>
                       )}
@@ -292,20 +285,15 @@ export default function WallpaperPickerScreen() {
                         ]}
                       >
                         {isActive ? (
-                          <Ionicons name="checkmark" size={14} color="#003640" />
+                          <Ionicons name="checkmark" size={14} color="#04131A" />
                         ) : (
                           <View style={styles.checkOrbHole} />
                         )}
                       </View>
                     </View>
 
-                    {/* Bottom Meta Strip (Pure Crystal Glass) */}
+                    {/* Bottom Meta Strip (Solid Dark Slate) */}
                     <View style={styles.metaStrip}>
-                      <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={['rgba(255, 255, 255, 0.08)', 'rgba(255, 255, 255, 0.02)']}
-                        style={StyleSheet.absoluteFill}
-                      />
                       <Text style={styles.metaTitle} numberOfLines={1}>
                         {option.title}
                       </Text>
@@ -319,11 +307,11 @@ export default function WallpaperPickerScreen() {
             })}
           </View>
 
-          {/* Bottom OLED Specular Notice Card */}
+          {/* Bottom OLED Notice Card */}
           <GlassSurface
             variant="card"
             radius={radii.card}
-            blur={true}
+            blur={false}
             style={styles.infoGlassCard}
             contentStyle={styles.infoCardInner}
           >
@@ -337,7 +325,7 @@ export default function WallpaperPickerScreen() {
 
           {/* Bottom Action CTA Buttons */}
           <View style={styles.actionContainer}>
-            {/* Primary CTA: Luminous Transparent Glass Lens */}
+            {/* Primary CTA: Electric Cyan Button */}
             <Pressable
               onPress={handleApplyAndContinue}
               disabled={submitting}
@@ -349,20 +337,15 @@ export default function WallpaperPickerScreen() {
               accessibilityLabel="Ushbu fon bilan ilovaga kirish"
             >
               <LinearGradient
-                colors={['#06b6d4', '#38bdf8', '#0284c7']}
+                colors={['#00C4E8', '#26DCFA']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.primaryBtnGradient}
               >
-                {/* Top Specular Inner Reflection */}
-                <LinearGradient
-                  colors={['rgba(255, 255, 255, 0.65)', 'transparent']}
-                  style={styles.primarySpecularReflect}
-                />
                 <View style={styles.primaryBtnContent}>
                   {submitting ? (
                     <>
-                      <ActivityIndicator color="#003640" size="small" />
+                      <ActivityIndicator color="#04131A" size="small" />
                       <Text style={styles.primaryBtnText}>Kadr tayyorlanmoqda...</Text>
                     </>
                   ) : (
@@ -370,14 +353,14 @@ export default function WallpaperPickerScreen() {
                       <Text style={styles.primaryBtnText}>
                         '{activeOption.title}' fonida boshlash
                       </Text>
-                      <Ionicons name="rocket-outline" size={18} color="#003640" style={styles.btnRocket} />
+                      <Ionicons name="rocket-outline" size={18} color="#04131A" style={styles.btnRocket} />
                     </>
                   )}
                 </View>
               </LinearGradient>
             </Pressable>
 
-            {/* Secondary CTA: Crystal Glass Pill */}
+            {/* Secondary CTA: Solid Dark Button */}
             <Pressable
               onPress={handleSkip}
               disabled={submitting}
@@ -388,11 +371,6 @@ export default function WallpaperPickerScreen() {
               accessibilityRole="button"
               accessibilityLabel="Keyinroq tanlash (Standart fon)"
             >
-              <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
-              <LinearGradient
-                colors={['rgba(255, 255, 255, 0.08)', 'rgba(255, 255, 255, 0.02)']}
-                style={StyleSheet.absoluteFill}
-              />
               <Text style={styles.secondaryBtnText}>
                 Keyinroq tanlash (Standart fon)
               </Text>
@@ -414,9 +392,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: CARD_PADDING,
-    backgroundColor: 'rgba(15, 19, 31, 0.50)',
+    backgroundColor: '#080C12',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.10)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 50,
   },
   backButton: {
@@ -427,7 +405,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
   },
   buttonPressed: {
     opacity: 0.85,
@@ -548,17 +527,17 @@ const styles = StyleSheet.create({
   },
   cardBorderFrameInactive: {
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
   },
   cardBorderFrameActive: {
     borderWidth: 1.5,
-    borderColor: 'rgba(76, 215, 246, 0.70)',
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
-    shadowColor: '#06b6d4',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.45,
-    shadowRadius: 20,
+    borderColor: colors.cyan,
+    backgroundColor: '#18202C',
+    shadowColor: colors.cyan,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
     elevation: 8,
   },
   imageContainer: {
@@ -579,7 +558,8 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 9999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
+    backgroundColor: 'rgba(26, 210, 243, 0.18)',
     overflow: 'hidden',
   },
   statusPillText: {
@@ -606,9 +586,9 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   checkOrbInactive: {
-    backgroundColor: 'rgba(15, 19, 31, 0.60)',
+    backgroundColor: '#18202C',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
   },
   checkOrbHole: {
     width: 6,
@@ -620,13 +600,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.10)',
+    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
     overflow: 'hidden',
   },
   metaTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#dfe2f3',
+    color: '#ffffff',
     letterSpacing: -0.2,
   },
   metaSubtitle: {
@@ -649,9 +630,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
+    backgroundColor: 'rgba(26, 210, 243, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -670,9 +651,9 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     overflow: 'hidden',
     shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
     elevation: 8,
   },
   primaryBtnGradient: {
@@ -680,20 +661,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.45)',
     borderRadius: radii.full,
     position: 'relative',
     overflow: 'hidden',
   },
   primarySpecularReflect: {
-    position: 'absolute',
-    top: 0,
-    left: '15%',
-    right: '15%',
-    height: 14,
-    borderTopLeftRadius: 9999,
-    borderTopRightRadius: 9999,
+    display: 'none',
   },
   primaryBtnContent: {
     flexDirection: 'row',
@@ -703,8 +676,8 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: '#003640',
+    fontWeight: '800',
+    color: '#04131A',
     letterSpacing: 0.2,
   },
   btnRocket: {
@@ -718,13 +691,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
   },
   secondaryBtnText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#dfe2f3',
+    color: '#CBD5E1',
     letterSpacing: 0.2,
   },
 });

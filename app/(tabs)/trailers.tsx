@@ -19,7 +19,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import { KadrBrand } from '../../src/components/KadrLogo';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
@@ -355,21 +354,15 @@ export default function TrailersScreen() {
             </View>
           </View>
 
-          {/* Top Right Quick Status Pill (Pure Glass Droplet) */}
+          {/* Top Right Quick Status Pill */}
           <View style={styles.pureGlassDropletPill}>
-            <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
-            <LinearGradient
-              colors={['rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.05)']}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={styles.specularTopEdge} />
             <Animated.View style={[styles.statusCyanDot, { opacity: pulseAnim }]} />
             <Text style={styles.statusPillText}>HD 60FPS</Text>
           </View>
         </View>
       </View>
 
-      {/* 2. Floating Liquid Toast Feedback */}
+      {/* 2. Floating Toast Feedback */}
       {toastMessage && (
         <Animated.View
           style={[
@@ -389,12 +382,6 @@ export default function TrailersScreen() {
           ]}
           pointerEvents="none"
         >
-          <BlurView intensity={65} tint="dark" style={StyleSheet.absoluteFill} />
-          <LinearGradient
-            colors={['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.08)']}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.specularTopEdge} />
           <Ionicons name={toastIcon} size={17} color={colors.cyan} />
           <Text style={styles.floatingToastText}>{toastMessage}</Text>
         </Animated.View>
@@ -469,14 +456,8 @@ export default function TrailersScreen() {
                 ]}
                 pointerEvents="box-none"
               >
-                {/* Live Badge in Pure Crystal Glass Capsule */}
+                {/* Live Badge in Solid Dark Cyan Capsule */}
                 <View style={styles.premyeraBadge}>
-                  <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
-                  <LinearGradient
-                    colors={['rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.05)']}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View style={styles.specularTopEdge} />
                   <Animated.View style={[styles.liveCyanDot, { opacity: pulseAnim }]} />
                   <Text style={styles.premyeraText}>PREMYERA TREYLERI</Text>
 
@@ -488,7 +469,7 @@ export default function TrailersScreen() {
                   </View>
                 </View>
 
-                {/* Spherical Audio Toggle Glass Droplet */}
+                {/* Spherical Audio Toggle Button */}
                 <Pressable
                   onPress={toggleMute}
                   style={({ pressed }) => [
@@ -498,12 +479,6 @@ export default function TrailersScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={isMuted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}
                 >
-                  <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
-                  <LinearGradient
-                    colors={['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.06)']}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View style={styles.specularTopEdge} />
                   <Ionicons
                     name={isMuted ? 'volume-mute' : 'volume-high'}
                     size={20}
@@ -520,22 +495,9 @@ export default function TrailersScreen() {
                 ]}
                 pointerEvents="box-none"
               >
-                {/* Bottom Left: Film Narrative in Crystal Clear Glass Capsule */}
+                {/* Bottom Left: Film Narrative in Solid Dark Slate Card */}
                 <View style={styles.capsuleCardWrap} pointerEvents="box-none">
                   <View style={styles.pureGlassCapsule}>
-                    <BlurView intensity={75} tint="dark" style={StyleSheet.absoluteFill} />
-                    <LinearGradient
-                      colors={[
-                        'rgba(255, 255, 255, 0.16)',
-                        'rgba(255, 255, 255, 0.06)',
-                        'rgba(255, 255, 255, 0.02)',
-                      ]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                    <View style={styles.specularTopEdge} />
-
                     <View style={styles.capsuleInner}>
                       {/* Refractive Glass Tags */}
                       <View style={styles.glassTagsRow}>
@@ -578,7 +540,7 @@ export default function TrailersScreen() {
                         <Ionicons name="checkmark-circle" size={14} color={colors.cyan} />
                       </View>
 
-                      {/* Convex Glowing Liquid Gold CTA Button */}
+                      {/* Primary Electric Cyan CTA Button */}
                       <Pressable
                         onPress={() => handleWatch(item.movieId)}
                         style={({ pressed }) => [
@@ -589,18 +551,12 @@ export default function TrailersScreen() {
                         accessibilityLabel="To‘liq filmni ko‘rish"
                       >
                         <LinearGradient
-                          colors={['#FFEBA0', '#FFB428', '#EB7D0A']}
+                          colors={['#00C4E8', '#26DCFA']}
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 1 }}
                           style={StyleSheet.absoluteFill}
                         />
-                        {/* Top Half Specular Gloss Highlight */}
-                        <LinearGradient
-                          colors={['rgba(255, 255, 255, 0.70)', 'transparent']}
-                          style={styles.goldTopGloss}
-                          pointerEvents="none"
-                        />
-                        <Ionicons name="play" size={20} color="#0a0e1a" />
+                        <Ionicons name="play" size={20} color="#04131A" />
                         <Text style={styles.liquidAmberGoldText}>
                           To‘liq filmni ko‘rish
                         </Text>
@@ -609,7 +565,7 @@ export default function TrailersScreen() {
                   </View>
                 </View>
 
-                {/* Right Vertical Action Column: Spherical Liquid Glass Droplets */}
+                {/* Right Vertical Action Column: Solid Dark Action Buttons */}
                 <View style={styles.socialDropletsColumn} pointerEvents="box-none">
                   {/* 1. Like Button */}
                   <View style={styles.dropletActionItem}>
@@ -617,21 +573,12 @@ export default function TrailersScreen() {
                       onPress={() => toggleLike(item.id)}
                       style={({ pressed }) => [
                         styles.sphericalDropletBtn,
+                        isLiked && styles.sphericalDropletBtnActive,
                         pressed && styles.dropletPressed,
                       ]}
                       accessibilityRole="button"
                       accessibilityLabel="Yoqtirish"
                     >
-                      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={
-                          isLiked
-                            ? ['rgba(76, 215, 246, 0.35)', 'rgba(6, 182, 212, 0.15)']
-                            : ['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.05)']
-                        }
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.specularTopEdge} />
                       <Ionicons
                         name={isLiked ? 'heart' : 'heart-outline'}
                         size={22}
@@ -666,12 +613,6 @@ export default function TrailersScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Sharhlar"
                     >
-                      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.05)']}
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.specularTopEdge} />
                       <Ionicons name="chatbubble" size={21} color="#ffffff" />
                     </Pressable>
                     <Text style={styles.dropletLabel}>{item.comments}</Text>
@@ -683,21 +624,12 @@ export default function TrailersScreen() {
                       onPress={() => toggleBookmark(item.movieId)}
                       style={({ pressed }) => [
                         styles.sphericalDropletBtn,
+                        isSaved && styles.sphericalDropletBtnActive,
                         pressed && styles.dropletPressed,
                       ]}
                       accessibilityRole="button"
                       accessibilityLabel="Ro‘yxatga saqlash"
                     >
-                      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={
-                          isSaved
-                            ? ['rgba(76, 215, 246, 0.35)', 'rgba(6, 182, 212, 0.15)']
-                            : ['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.05)']
-                        }
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.specularTopEdge} />
                       <Ionicons
                         name={isSaved ? 'bookmark' : 'bookmark-outline'}
                         size={21}
@@ -718,27 +650,14 @@ export default function TrailersScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Do‘stlarga ulashish"
                     >
-                      <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={['rgba(255, 255, 255, 0.28)', 'rgba(255, 255, 255, 0.05)']}
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.specularTopEdge} />
                       <Ionicons name="share-social" size={21} color="#ffffff" />
                     </Pressable>
                     <Text style={styles.dropletSubtext}>Ulashish</Text>
                   </View>
 
-                  {/* 5. Sound Vinyl Disc in Liquid Glass Droplet */}
+                  {/* 5. Sound Vinyl Disc */}
                   <View style={styles.vinylDropletWrap}>
                     <View style={styles.vinylGlassDroplet}>
-                      <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
-                      <LinearGradient
-                        colors={['rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.05)']}
-                        style={StyleSheet.absoluteFill}
-                      />
-                      <View style={styles.specularTopEdge} />
-
                       {/* Spinning Vinyl Record */}
                       <Animated.View style={{ transform: [{ rotate: spinInterpolate }] }}>
                         <View style={styles.vinylDiscOuter}>
@@ -804,13 +723,6 @@ export default function TrailersScreen() {
 
           <View style={[styles.modalSheetWrap, { paddingBottom: insets.bottom + 16 }]}>
             <View style={styles.modalGlassCard}>
-              <BlurView intensity={85} tint="dark" style={StyleSheet.absoluteFill} />
-              <LinearGradient
-                colors={['rgba(255, 255, 255, 0.16)', 'rgba(255, 255, 255, 0.04)']}
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={styles.specularTopEdge} />
-
               <View style={styles.modalInner}>
                 <View style={styles.modalHandleBar} />
                 <View style={styles.modalHeaderRow}>
@@ -935,7 +847,7 @@ const styles = StyleSheet.create({
     marginTop: -2,
   },
 
-  /* Pure Glass Droplet Pill (Header & Badges) */
+  /* Droplet Pill (Header & Badges) */
   pureGlassDropletPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -944,31 +856,18 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.38)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
   },
   specularTopEdge: {
-    position: 'absolute',
-    top: 0,
-    left: 8,
-    right: 8,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.70)',
-    borderRadius: 1,
+    display: 'none',
   },
   statusCyanDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
     backgroundColor: colors.cyan,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 6,
   },
   statusPillText: {
     fontSize: 11,
@@ -989,7 +888,8 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
+    backgroundColor: '#18202C',
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 10 },
@@ -1013,24 +913,15 @@ const styles = StyleSheet.create({
     borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
-    overflow: 'hidden',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.5,
-    shadowRadius: 28,
+    backgroundColor: colors.cyan,
+    shadowColor: colors.cyan,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.45,
+    shadowRadius: 24,
     elevation: 12,
   },
   goldCrestSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 38,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
-    borderTopLeftRadius: 38,
-    borderTopRightRadius: 38,
+    display: 'none',
   },
 
   /* Top Meta Shelf: Live Badge & Audio Toggle */
@@ -1051,12 +942,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.38)',
-    overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
   },
   liveCyanDot: {
     width: 7,
@@ -1088,12 +975,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.40)',
-    overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
   },
   dropletPressed: {
     transform: [{ scale: 0.92 }],
@@ -1112,7 +995,7 @@ const styles = StyleSheet.create({
     zIndex: 30,
   },
 
-  /* Pure Glass Capsule (Bottom Left Film Card) */
+  /* Solid Dark Card (Bottom Left Film Card) */
   capsuleCardWrap: {
     flex: 1,
     minWidth: 0,
@@ -1120,7 +1003,8 @@ const styles = StyleSheet.create({
   pureGlassCapsule: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.32)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 16 },
@@ -1145,19 +1029,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: '#18202C',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   glassTagRatingText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#F5B041',
   },
   glassTagText: {
     fontSize: 11,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.92)',
+    color: '#CBD5E1',
   },
   glassTagFormatText: {
     fontSize: 10,
@@ -1174,12 +1058,12 @@ const styles = StyleSheet.create({
   capsuleYear: {
     fontSize: 15,
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.75)',
+    color: '#8492A6',
   },
   capsuleLogline: {
     fontSize: 12,
     lineHeight: 16,
-    color: 'rgba(255, 255, 255, 0.88)',
+    color: '#CBD5E1',
   },
 
   /* Dubbing Droplet Tag */
@@ -1190,18 +1074,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: '#18202C',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     alignSelf: 'flex-start',
   },
   dubbingIconOrb: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+    backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.35)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1211,22 +1095,20 @@ const styles = StyleSheet.create({
     color: '#ffffff',
   },
 
-  /* Liquid Amber-Gold CTA Button */
+  /* Solid Electric Cyan CTA Button */
   liquidAmberGoldBtn: {
     width: '100%',
     height: 44,
-    borderRadius: 12,
+    borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.90)',
     overflow: 'hidden',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
+    shadowColor: colors.cyan,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
     elevation: 8,
     marginTop: 2,
   },
@@ -1234,18 +1116,12 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.97 }],
   },
   goldTopGloss: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 22,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
+    display: 'none',
   },
   liquidAmberGoldText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0a0e1a',
+    color: '#04131A',
     letterSpacing: -0.2,
   },
 
@@ -1265,12 +1141,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.40)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+  },
+  sphericalDropletBtnActive: {
+    backgroundColor: 'rgba(26, 210, 243, 0.16)',
+    borderColor: 'rgba(26, 210, 243, 0.40)',
   },
   dropletLabel: {
     fontSize: 11,
@@ -1286,7 +1167,7 @@ const styles = StyleSheet.create({
   dropletSubtext: {
     fontSize: 10,
     fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: '#8492A6',
     textShadowColor: 'rgba(0, 0, 0, 0.9)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
@@ -1304,12 +1185,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.38)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     overflow: 'hidden',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
   },
   vinylDiscOuter: {
     width: 36,
@@ -1394,7 +1276,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.32)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#18202C',
     overflow: 'hidden',
   },
   modalInner: {
@@ -1405,7 +1288,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.20)',
     alignSelf: 'center',
   },
   modalHeaderRow: {
@@ -1420,14 +1303,16 @@ const styles = StyleSheet.create({
   },
   modalSubtitle: {
     fontSize: 12,
-    color: colors.onSurfaceVariant,
+    color: '#8492A6',
     marginTop: 2,
   },
   modalCloseBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: '#161D27',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1443,9 +1328,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(76, 215, 246, 0.18)',
+    backgroundColor: 'rgba(26, 210, 243, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
+    borderColor: 'rgba(26, 210, 243, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1465,11 +1350,11 @@ const styles = StyleSheet.create({
   },
   commentTime: {
     fontSize: 10,
-    color: colors.onSurfaceVariant,
+    color: '#8492A6',
   },
   commentText: {
     fontSize: 12,
-    color: '#dbe2e6',
+    color: '#CBD5E1',
     lineHeight: 16,
   },
   commentInputRow: {
@@ -1479,9 +1364,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     marginTop: 6,
   },
   commentTextInput: {

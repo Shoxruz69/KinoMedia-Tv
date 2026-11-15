@@ -374,13 +374,13 @@ export default function MovieDetailScreen() {
               transition={300}
             />
 
-            {/* Cinematic Gradient Vignettes */}
+            {/* Cinematic Gradient Vignettes fading into #080C12 */}
             <LinearGradient
               colors={[
                 'rgba(0, 0, 0, 0.70)',
                 'transparent',
-                'rgba(5, 11, 22, 0.75)',
-                '#050b16',
+                'rgba(8, 12, 18, 0.75)',
+                '#080C12',
               ]}
               locations={[0, 0.35, 0.75, 1]}
               style={StyleSheet.absoluteFill}
@@ -425,7 +425,7 @@ export default function MovieDetailScreen() {
               </View>
             </View>
 
-            {/* Center Radiant Glass Play Trigger */}
+            {/* Center Play Trigger */}
             <Pressable
               onPress={() => handleWatch()}
               accessibilityRole="button"
@@ -434,7 +434,7 @@ export default function MovieDetailScreen() {
             >
               <View style={styles.centerPlayGlassRing}>
                 <LinearGradient
-                  colors={['#12C2E9', '#26D7F8']}
+                  colors={['#00C4E8', '#26DCFA']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.centerPlayGradientCircle}
@@ -442,7 +442,7 @@ export default function MovieDetailScreen() {
                   <Ionicons
                     name="play"
                     size={28}
-                    color="#050811"
+                    color="#04131A"
                     style={{ marginLeft: 3 }}
                   />
                 </LinearGradient>
@@ -492,12 +492,12 @@ export default function MovieDetailScreen() {
               accessibilityLabel="Tomosha qilish"
             >
               <LinearGradient
-                colors={['#12C2E9', '#26D7F8']}
+                colors={['#00C4E8', '#26DCFA']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.cinematicWatchGradient}
               >
-                <Ionicons name="play" size={18} color="#05131D" />
+                <Ionicons name="play" size={18} color="#04131A" />
                 <Text style={styles.cinematicWatchText}>Tomosha qilish</Text>
               </LinearGradient>
             </Pressable>
@@ -977,9 +977,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.40)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -995,15 +995,15 @@ const styles = StyleSheet.create({
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(26, 210, 243, 0.20)',
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.45)',
+    borderColor: '#1AD2F3',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#4cd7f6',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.65,
-    shadowRadius: 24,
+    shadowRadius: 20,
     elevation: 8,
   },
   centerPlayGradientCircle: {
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
   },
   movieCenteredMeta: {
     fontSize: 12.5,
-    color: 'rgba(255, 255, 255, 0.70)',
+    color: '#8492A6',
     fontWeight: '500',
     textAlign: 'center',
     marginTop: 4,
@@ -1057,24 +1057,24 @@ const styles = StyleSheet.create({
   imdbGlassPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.40)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   imdbGlassPillText: {
-    color: '#FFB95F',
+    color: '#F5B041',
     fontSize: 11,
     fontWeight: '700',
   },
   kadrScorePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1085,9 +1085,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   technicalPill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1108,12 +1108,12 @@ const styles = StyleSheet.create({
   cinematicWatchBtn: {
     flex: 1,
     height: 48,
-    borderRadius: 9999,
+    borderRadius: 14,
     overflow: 'hidden',
-    shadowColor: '#19D3F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
+    shadowOpacity: 0.30,
+    shadowRadius: 20,
     elevation: 6,
   },
   cinematicWatchGradient: {
@@ -1124,18 +1124,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cinematicWatchText: {
-    color: '#05131D',
+    color: '#04131A',
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
   cinematicSquareBtn: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1144,7 +1144,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.14)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     marginHorizontal: 16,
     marginBottom: 14,
   },
@@ -1155,21 +1155,21 @@ const styles = StyleSheet.create({
   },
   detailTabLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.60)',
+    fontWeight: '500',
+    color: '#8492A6',
   },
   detailTabLabelActive: {
-    color: '#ffffff',
-    fontWeight: '800',
+    color: '#1AD2F3',
+    fontWeight: '700',
   },
   detailTabActiveUnderline: {
     position: 'absolute',
     bottom: -1,
     width: 32,
-    height: 3,
-    borderRadius: 1.5,
-    backgroundColor: '#19D3F3',
-    shadowColor: '#19D3F3',
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: '#1AD2F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
     shadowRadius: 5,
@@ -1181,12 +1181,16 @@ const styles = StyleSheet.create({
   detailSynopsisText: {
     fontSize: 13,
     lineHeight: 18,
-    color: 'rgba(255, 255, 255, 0.72)',
+    color: '#CBD5E1',
     marginBottom: 14,
   },
   metaTableCard: {
     width: '100%',
     marginBottom: 14,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 16,
   },
   metaTableContent: {
     padding: 14,
@@ -1199,7 +1203,7 @@ const styles = StyleSheet.create({
   },
   metaTableLabel: {
     fontSize: 12.5,
-    color: 'rgba(255, 255, 255, 0.50)',
+    color: '#8492A6',
     fontWeight: '500',
   },
   metaTableValue: {
@@ -1209,7 +1213,7 @@ const styles = StyleSheet.create({
   },
   metaTableDivider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     marginVertical: 2,
   },
   officialTrailerTouch: {
@@ -1218,6 +1222,10 @@ const styles = StyleSheet.create({
   },
   officialTrailerGlass: {
     width: '100%',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 16,
   },
   officialTrailerInner: {
     flexDirection: 'row',
@@ -1249,7 +1257,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    backgroundColor: '#1AD2F3',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1269,7 +1277,7 @@ const styles = StyleSheet.create({
   },
   trailerDurationText: {
     fontSize: 12,
-    color: 'rgba(255, 255, 255, 0.70)',
+    color: '#8492A6',
     fontWeight: '600',
   },
   // Reusable Section Glass Card
@@ -1458,7 +1466,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#ffffff',
   },
-  // 6. "Bosh rollarda" Redesigned Section (matching image_025826.jpg)
+  // 6. "Bosh rollarda" Redesigned Section
   castSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1473,8 +1481,8 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 18,
     borderRadius: 2,
-    backgroundColor: '#4cd7f6',
-    shadowColor: '#4cd7f6',
+    backgroundColor: '#1AD2F3',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.75,
     shadowRadius: 8,
@@ -1488,7 +1496,7 @@ const styles = StyleSheet.create({
   castCountLabel: {
     fontSize: 12,
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.65)',
+    color: '#8492A6',
   },
   leadActorSpotlightWrap: {
     alignItems: 'center',
@@ -1502,12 +1510,12 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     borderWidth: 1.5,
-    borderColor: 'rgba(76, 215, 246, 0.75)',
+    borderColor: 'rgba(26, 210, 243, 0.55)',
     padding: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    shadowColor: '#4cd7f6',
+    backgroundColor: '#131922',
+    shadowColor: '#1AD2F3',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.55,
+    shadowOpacity: 0.35,
     shadowRadius: 18,
     elevation: 8,
   },
@@ -1535,7 +1543,7 @@ const styles = StyleSheet.create({
   leadActorRoleText: {
     fontSize: 13,
     fontWeight: '500',
-    color: 'rgba(213, 228, 247, 0.85)',
+    color: '#CBD5E1',
     marginTop: 3,
     textAlign: 'center',
   },
@@ -1556,8 +1564,8 @@ const styles = StyleSheet.create({
     borderRadius: 29,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.28)',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#161D27',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.35,
@@ -1578,7 +1586,7 @@ const styles = StyleSheet.create({
   },
   supportingActorRole: {
     fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.60)',
+    color: '#8492A6',
     marginTop: 1,
     textAlign: 'center',
     width: '100%',
@@ -1593,9 +1601,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#050b16',
+    backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   trailerCardItemWide: {
     width: 172,
@@ -1624,7 +1632,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(76, 215, 246, 0.90)',
+    backgroundColor: '#1AD2F3',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
@@ -1637,9 +1645,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 6,
     left: 6,
-    backgroundColor: 'rgba(5, 11, 22, 0.80)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -1668,7 +1676,7 @@ const styles = StyleSheet.create({
   seeAllLinkText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4cd7f6',
+    color: '#1AD2F3',
   },
   similarGrid: {
     flexDirection: 'row',
@@ -1681,6 +1689,9 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: radii.card,
     overflow: 'hidden',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   similarInner: {
     padding: 0,
@@ -1693,7 +1704,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radii.card,
     borderTopRightRadius: radii.card,
     overflow: 'hidden',
-    backgroundColor: '#050b16',
+    backgroundColor: '#080C12',
   },
   similarPosterImage: {
     width: '100%',
@@ -1706,9 +1717,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: 'rgba(5, 11, 22, 0.85)',
+    backgroundColor: '#161D27',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderRadius: 4,
     paddingHorizontal: 4,
     paddingVertical: 1,
@@ -1732,6 +1743,6 @@ const styles = StyleSheet.create({
   },
   similarSubText: {
     fontSize: 10,
-    color: 'rgba(255, 255, 255, 0.55)',
+    color: '#8492A6',
   },
 });
