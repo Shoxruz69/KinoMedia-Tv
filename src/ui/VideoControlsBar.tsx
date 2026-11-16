@@ -181,8 +181,8 @@ export function VideoControlsBar({
               </TouchableOpacity>
             )}
 
-            {/* 10. Picture-in-Picture */}
-            {onTogglePiP && (
+            {/* 10. Picture-in-Picture (Available in Landscape) */}
+            {onTogglePiP && isLandscape && (
               <TouchableOpacity
                 onPress={onTogglePiP}
                 style={styles.iconToolBtn}
@@ -197,17 +197,18 @@ export function VideoControlsBar({
               </TouchableOpacity>
             )}
 
-            {/* 11. Landscape Fullscreen Toggle */}
+            {/* 11. Landscape Fullscreen Rotation Toggle (Far Right next to Volume) */}
             <TouchableOpacity
               onPress={onToggleOrientation}
-              style={styles.iconToolBtn}
+              style={[styles.iconToolBtn, styles.fullscreenBtn]}
               activeOpacity={0.75}
-              accessibilityLabel={isLandscape ? 'Kichraytirish' : 'To‘liq ekran'}
+              accessibilityRole="button"
+              accessibilityLabel={isLandscape ? 'Kichraytirish' : 'Gorizontal qilish (to‘liq ekran)'}
             >
               <Ionicons
-                name={isLandscape ? 'contract' : 'expand'}
+                name={isLandscape ? 'contract' : 'scan-outline'}
                 size={18}
-                color="rgba(255, 255, 255, 0.9)"
+                color="#FFFFFF"
               />
             </TouchableOpacity>
           </View>
@@ -340,6 +341,15 @@ const styles = StyleSheet.create({
     padding: 5,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  fullscreenBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    marginLeft: 2,
   },
 });
 export default VideoControlsBar;

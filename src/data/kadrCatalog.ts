@@ -9,6 +9,8 @@ export interface CatalogMovie {
   id: string;
   title: string;
   originalTitle: string;
+  russianTitle?: string;
+  bilingualSubtitle: string;
   year: number;
   rating: number;
   runtime?: number;
@@ -20,7 +22,7 @@ export interface CatalogMovie {
   posterBg: string;
   backdropBg: string;
   accentColor: string;
-  cast: (string | CastMember)[];
+  cast: CastMember[];
   director: string;
   type?: 'movie' | 'series';
 }
@@ -51,32 +53,64 @@ export const KNOWN_ACTOR_AVATARS: Record<string, { avatar: string; defaultRole?:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDhSEaTaePrUk2_o0i7S_ZTMeZvpc3KhRXErmenS-K9wAoTKJXdbnPNcy6SPBxCEJAtI37VzGrBhh7Y3rEyvStyulkBf0_9VDowSeee0feN2XH8Y4R-Ez0MlAeMkcKYzne_NU1hJlV0_Qk68DhhDKDrqV9PHEc7ZR0T8GoUPgQ9wkiRRv7QjJdhdDsmPu24gV_5H-c17Xwg6N9pmb5x8ULP8IcOeDT1xz92bunCwxgg',
     defaultRole: 'Feyd-Rauta',
   },
+  'matthew mcconaughey': {
+    avatar:
+      'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Kuper',
+  },
+  'anne hathaway': {
+    avatar:
+      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Brand',
+  },
+  'jessica chastain': {
+    avatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Murph',
+  },
   'paul mescal': {
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Lucius',
   },
   'pedro pascal': {
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Markus Akatsiy',
   },
   'cillian murphy': {
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'J. Robert Oppenheimer',
   },
   'ryan gosling': {
-    avatar: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Afitser K',
   },
   'leonardo dicaprio': {
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Dom Cobb',
   },
-  'matthew mcconaughey': {
-    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&auto=format&fit=crop&q=80',
-    defaultRole: 'Kuper',
+  'christian bale': {
+    avatar:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Bryus Ueyn (Betmen)',
+  },
+  'heath ledger': {
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Joker',
+  },
+  'russell crowe': {
+    avatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Maksimus',
   },
   'tom mison': {
-    avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=400&auto=format&fit=crop&q=80',
+    avatar:
+      'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Ichabod Crane',
   },
 };
@@ -89,9 +123,59 @@ export function getActorAvatar(key: string): string {
 
 export const KADR_CATALOG: CatalogMovie[] = [
   {
+    id: 'kadr-gladiator2',
+    title: 'Gladiator II',
+    originalTitle: 'Gladiator II',
+    russianTitle: 'Гладиатор 2',
+    bilingualSubtitle: 'Гладиатор 2 • Gladiator II',
+    year: 2024,
+    rating: 8.9,
+    runtime: 148,
+    tier: 'OBUNA',
+    isFree: false,
+    access: 'premium',
+    genres: ['Tarixiy', 'Jangari', 'Drama'],
+    description:
+      'Rim imperiyasining shafqatsiz imperatorlari hukmronligi ostida Lucius oʻz xalqi va sha’ni uchun Kolizey maydonida afsonaviy jangga kiradi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg',
+    backdropBg:
+      'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'g1',
+        name: 'Paul Mescal',
+        role: 'Lucius',
+        imageUrl: getActorAvatar('paul mescal'),
+      },
+      {
+        id: 'g2',
+        name: 'Pedro Pascal',
+        role: 'Markus Akatsiy',
+        imageUrl: getActorAvatar('pedro pascal'),
+      },
+      {
+        id: 'g3',
+        name: 'Denzel Washington',
+        role: 'Makrinus',
+        imageUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+      },
+      {
+        id: 'g4',
+        name: 'Connie Nielsen',
+        role: 'Lusilla',
+        imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+      },
+    ],
+    director: 'Ridley Scott',
+    type: 'movie',
+  },
+  {
     id: 'kadr-dune2',
     title: 'Dune: 2-Qism',
     originalTitle: 'Dune: Part Two',
+    russianTitle: 'Дюна: Часть вторая',
+    bilingualSubtitle: 'Дюна 2 • Dune: Part Two',
     year: 2024,
     rating: 8.8,
     runtime: 166,
@@ -141,55 +225,59 @@ export const KADR_CATALOG: CatalogMovie[] = [
     type: 'movie',
   },
   {
-    id: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    originalTitle: 'Gladiator II',
-    year: 2024,
+    id: 'kadr-interstellar',
+    title: 'Interstellar',
+    originalTitle: 'Interstellar',
+    russianTitle: 'Интерстеллар',
+    bilingualSubtitle: 'Интерстеллар • Interstellar',
+    year: 2014,
     rating: 8.9,
-    runtime: 148,
+    runtime: 169,
     tier: 'OBUNA',
     isFree: false,
     access: 'premium',
-    genres: ['Tarixiy', 'Jangari', 'Drama'],
+    genres: ['Kosmos', 'Drama', 'Ilmiy-fantastika'],
     description:
-      'Rim imperiyasining shafqatsiz imperatorlari hukmronligi ostida Lucius oʻz xalqi va sha’ni uchun Kolizey maydonida afsonaviy jangga kiradi.',
-    posterBg: 'https://image.tmdb.org/t/p/w1280/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg',
+      'Insoniyat halokat yoqasida turganda fazogirlar guruhi yangi yashash makonini topish uchun qurt tuynugi orqali koinot qaʼriga yoʻl oladi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
     backdropBg:
-      'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1280&auto=format&fit=crop&q=80',
     accentColor: '#1AD2F3',
     cast: [
       {
-        id: 'g1',
-        name: 'Paul Mescal',
-        role: 'Lucius',
-        imageUrl: getActorAvatar('paul mescal'),
+        id: 'int1',
+        name: 'Matthew McConaughey',
+        role: 'Kuper',
+        imageUrl: getActorAvatar('matthew mcconaughey'),
       },
       {
-        id: 'g2',
-        name: 'Pedro Pascal',
-        role: 'Markus Akatsiy',
-        imageUrl: getActorAvatar('pedro pascal'),
+        id: 'int2',
+        name: 'Anne Hathaway',
+        role: 'Brand',
+        imageUrl: getActorAvatar('anne hathaway'),
       },
       {
-        id: 'g3',
-        name: 'Denzel Washington',
-        role: 'Makrinus',
-        imageUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+        id: 'c1',
+        name: 'Timothée Chalamet',
+        role: 'Tom (Yosh)',
+        imageUrl: getActorAvatar('timothée chalamet'),
       },
       {
-        id: 'g4',
-        name: 'Connie Nielsen',
-        role: 'Lusilla',
-        imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
+        id: 'int3',
+        name: 'Jessica Chastain',
+        role: 'Murph',
+        imageUrl: getActorAvatar('jessica chastain'),
       },
     ],
-    director: 'Ridley Scott',
+    director: 'Christopher Nolan',
     type: 'movie',
   },
   {
     id: 'kadr-bladerunner2049',
     title: 'Blade Runner 2049',
     originalTitle: 'Blade Runner 2049',
+    russianTitle: 'Бегущий по лезвию 2049',
+    bilingualSubtitle: 'Бегущий по лезвию 2049 • Blade Runner 2049',
     year: 2017,
     rating: 8.8,
     runtime: 164,
@@ -227,55 +315,11 @@ export const KADR_CATALOG: CatalogMovie[] = [
     type: 'movie',
   },
   {
-    id: 'kadr-interstellar',
-    title: 'Interstellar',
-    originalTitle: 'Interstellar',
-    year: 2014,
-    rating: 8.9,
-    runtime: 169,
-    tier: 'OBUNA',
-    isFree: false,
-    access: 'premium',
-    genres: ['Kosmos', 'Drama', 'Ilmiy-fantastika'],
-    description:
-      'Insoniyat halokat yoqasida turganda fazogirlar guruhi yangi yashash makonini topish uchun qurt tuynugi orqali koinot qaʼriga yoʻl oladi.',
-    posterBg: 'https://image.tmdb.org/t/p/w1280/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
-    backdropBg:
-      'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
-    cast: [
-      {
-        id: 'int1',
-        name: 'Matthew McConaughey',
-        role: 'Kuper',
-        imageUrl: getActorAvatar('matthew mcconaughey'),
-      },
-      {
-        id: 'int2',
-        name: 'Anne Hathaway',
-        role: 'Brand',
-        imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
-      },
-      {
-        id: 'c1',
-        name: 'Timothée Chalamet',
-        role: 'Tom (Yosh)',
-        imageUrl: getActorAvatar('timothée chalamet'),
-      },
-      {
-        id: 'int3',
-        name: 'Jessica Chastain',
-        role: 'Murph',
-        imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-      },
-    ],
-    director: 'Christopher Nolan',
-    type: 'movie',
-  },
-  {
     id: 'kadr-oppenheimer',
     title: 'Oppenheimer',
     originalTitle: 'Oppenheimer',
+    russianTitle: 'Оппенгеймер',
+    bilingualSubtitle: 'Оппенгеймер • Oppenheimer',
     year: 2023,
     rating: 8.9,
     runtime: 180,
@@ -309,7 +353,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
         imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
       },
       {
-        id: 'c2',
+        id: 'op4',
         name: 'Florence Pugh',
         role: 'Jan Tatlock',
         imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
@@ -322,6 +366,8 @@ export const KADR_CATALOG: CatalogMovie[] = [
     id: 'kadr-inception',
     title: 'Inception',
     originalTitle: 'Inception',
+    russianTitle: 'Начало',
+    bilingualSubtitle: 'Начало • Inception',
     year: 2010,
     rating: 8.8,
     runtime: 148,
@@ -359,16 +405,102 @@ export const KADR_CATALOG: CatalogMovie[] = [
     type: 'movie',
   },
   {
+    id: 'kadr-sleepyhollow',
+    title: 'Uyqudagi vodiy',
+    originalTitle: 'Sleepy Hollow',
+    russianTitle: 'Сонная Лощина',
+    bilingualSubtitle: 'Сонная Лощина • Sleepy Hollow',
+    year: 2023,
+    rating: 8.2,
+    runtime: 45,
+    tier: 'BEPUL',
+    isFree: true,
+    access: 'free',
+    genres: ['Qo‘rqinchli', 'Triller', 'Drama'],
+    description:
+      'Ikabod Kreyn 250 yildan so‘ng zamonaviy Uyqudagi vodiy shahrida uyg‘onadi va qonxo‘r Boshsiz Chavandoz bilan to‘qnash keladi.',
+    posterBg: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
+    backdropBg:
+      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1280&auto=format&fit=crop&q=80',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'sh1',
+        name: 'Tom Mison',
+        role: 'Ichabod Crane',
+        imageUrl: getActorAvatar('tom mison'),
+      },
+      {
+        id: 'sh2',
+        name: 'Nicole Beharie',
+        role: 'Abbie Mills',
+        imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+      },
+    ],
+    director: 'Len Wiseman',
+    type: 'series',
+  },
+  {
+    id: 'kadr-darkknight',
+    title: 'Qora Ritsar: Tungi soyalar',
+    originalTitle: 'The Dark Knight',
+    russianTitle: 'Тёмный рыцарь',
+    bilingualSubtitle: 'Тёмный рыцарь • The Dark Knight',
+    year: 2008,
+    rating: 9.0,
+    runtime: 152,
+    tier: 'OBUNA',
+    isFree: false,
+    access: 'premium',
+    genres: ['Jangari', 'Kriminal', 'Drama', 'Triller'],
+    description:
+      'Betmen, leytenant Jeyms Gordon va prokuror Xarvi Dent Gotemda uyushgan jinoyatchilikka qarshi kurashadi. Ammo ularning yoʻlida anarxist Joker paydo boʻladi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+    backdropBg:
+      'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'dk1',
+        name: 'Christian Bale',
+        role: 'Bryus Ueyn (Betmen)',
+        imageUrl: getActorAvatar('christian bale'),
+      },
+      {
+        id: 'dk2',
+        name: 'Heath Ledger',
+        role: 'Joker',
+        imageUrl: getActorAvatar('heath ledger'),
+      },
+      {
+        id: 'dk3',
+        name: 'Aaron Eckhart',
+        role: 'Xarvi Dent',
+        imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+      },
+      {
+        id: 'dk4',
+        name: 'Gary Oldman',
+        role: 'Jeyms Gordon',
+        imageUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+      },
+    ],
+    director: 'Christopher Nolan',
+    type: 'movie',
+  },
+  {
     id: 'kadr-dune1',
     title: 'Dune: 1-Qism',
     originalTitle: 'Dune: Part One',
+    russianTitle: 'Дюна',
+    bilingualSubtitle: 'Дюна • Dune: Part One',
     year: 2021,
     rating: 8.5,
     runtime: 155,
     tier: 'BEPUL',
     isFree: true,
     access: 'free',
-    genres: ['Fantastika', 'Sarguzasht'],
+    genres: ['Fantastika', 'Sarguzasht', 'Drama'],
     description:
       'Pol Atreydes koinotdagi eng qimmatbaho resurs joylashgan xavfli Arrakis cho‘l sayyorasiga safar qiladi.',
     posterBg: 'https://image.tmdb.org/t/p/w1280/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
@@ -405,38 +537,46 @@ export const KADR_CATALOG: CatalogMovie[] = [
     type: 'movie',
   },
   {
-    id: 'kadr-sleepyhollow',
-    title: 'Uyqudagi vodiy',
-    originalTitle: 'Sleepy Hollow',
-    year: 2023,
-    rating: 8.2,
-    runtime: 45,
+    id: 'kadr-gladiator1',
+    title: 'Gladiator',
+    originalTitle: 'Gladiator',
+    russianTitle: 'Гладиатор',
+    bilingualSubtitle: 'Гладиатор • Gladiator',
+    year: 2000,
+    rating: 8.5,
+    runtime: 155,
     tier: 'BEPUL',
     isFree: true,
     access: 'free',
-    genres: ['Qo‘rqinchli', 'Triller', 'Drama'],
+    genres: ['Tarixiy', 'Jangari', 'Drama'],
     description:
-      'Ikabod Kreyn 250 yildan so‘ng zamonaviy Uyqudagi vodiy shahrida uyg‘onadi va qonxo‘r Boshsiz Chavandoz bilan to‘qnash keladi.',
-    posterBg: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
+      'Rim sarkardasi Maksimus xiyonat qurboniga aylanib, qulga va gladiatorga aylanadi. U imperatordan qasos olish uchun Kolizey maydoniga chiqadi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/ehGpN04zAplI9qaYSTMPguJC5x.jpg',
     backdropBg:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1280&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
     accentColor: '#1AD2F3',
     cast: [
       {
-        id: 'sh1',
-        name: 'Tom Mison',
-        role: 'Ichabod Crane',
-        imageUrl: getActorAvatar('tom mison'),
+        id: 'gl1',
+        name: 'Russell Crowe',
+        role: 'Maksimus',
+        imageUrl: getActorAvatar('russell crowe'),
       },
       {
-        id: 'sh2',
-        name: 'Nicole Beharie',
-        role: 'Abbie Mills',
-        imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+        id: 'gl2',
+        name: 'Joaquin Phoenix',
+        role: 'Kommodus',
+        imageUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+      },
+      {
+        id: 'g4',
+        name: 'Connie Nielsen',
+        role: 'Lusilla',
+        imageUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&auto=format&fit=crop&q=80',
       },
     ],
-    director: 'Len Wiseman',
-    type: 'series',
+    director: 'Ridley Scott',
+    type: 'movie',
   },
 ];
 
@@ -447,8 +587,27 @@ export function getCatalogMovie(id?: string): CatalogMovie | undefined {
   if (!id) return undefined;
   const cleanId = id.trim().toLowerCase();
   return KADR_CATALOG.find(
-    m => m.id.toLowerCase() === cleanId || m.id.toLowerCase().replace(/-/g, '') === cleanId.replace(/-/g, '')
+    m =>
+      m.id.toLowerCase() === cleanId ||
+      m.id.toLowerCase().replace(/-/g, '') === cleanId.replace(/-/g, '')
   );
+}
+
+/**
+ * Return formatted bilingual subtitle e.g. "Интерстеллар • Interstellar"
+ */
+export function getBilingualSubtitle(movie?: {
+  title?: string;
+  originalTitle?: string;
+  russianTitle?: string;
+  bilingualSubtitle?: string;
+}): string {
+  if (!movie) return '';
+  if (movie.bilingualSubtitle) return movie.bilingualSubtitle;
+  if (movie.russianTitle && movie.originalTitle) {
+    return `${movie.russianTitle} • ${movie.originalTitle}`;
+  }
+  return movie.originalTitle || movie.title || '';
 }
 
 /**
@@ -459,17 +618,88 @@ export function getMoviesByActor(actorName: string): CatalogMovie[] {
   const normalized = actorName.trim().toLowerCase();
 
   return KADR_CATALOG.filter(movie => {
-    // Check cast array (supports strings or CastMember objects)
     const inCast = movie.cast.some(person => {
       const pName = typeof person === 'string' ? person : person.name;
       return pName.trim().toLowerCase().includes(normalized);
     });
 
-    // Check director
     const isDirector = movie.director.toLowerCase().includes(normalized);
-
     return inCast || isDirector;
   });
+}
+
+/**
+ * Filter platform movies by genre
+ */
+export function getMoviesByGenre(genre: string): CatalogMovie[] {
+  if (!genre) return KADR_CATALOG;
+  const norm = genre.trim().toLowerCase();
+  return KADR_CATALOG.filter(m =>
+    m.genres.some(g => g.toLowerCase().includes(norm) || norm.includes(g.toLowerCase()))
+  );
+}
+
+/**
+ * Return Top 10 Weekly ranked movies
+ */
+export function getTop10WeeklyMovies(): CatalogMovie[] {
+  return KADR_CATALOG.slice(0, 10);
+}
+
+/**
+ * Filter catalog movies by search query & filter criteria
+ */
+export function filterCatalogMovies(filters: {
+  query?: string;
+  type?: string;
+  genre?: string;
+  tier?: string;
+  yearRange?: string;
+}): CatalogMovie[] {
+  let list = [...KADR_CATALOG];
+
+  if (filters.query && filters.query.trim().length > 0) {
+    const q = filters.query.trim().toLowerCase();
+    list = list.filter(m => {
+      const inTitle = m.title.toLowerCase().includes(q);
+      const inOrig = m.originalTitle.toLowerCase().includes(q);
+      const inRus = m.russianTitle ? m.russianTitle.toLowerCase().includes(q) : false;
+      const inDir = m.director.toLowerCase().includes(q);
+      const inCast = m.cast.some(c => c.name.toLowerCase().includes(q));
+      const inGenre = m.genres.some(g => g.toLowerCase().includes(q));
+      return inTitle || inOrig || inRus || inDir || inCast || inGenre;
+    });
+  }
+
+  if (filters.type && filters.type !== 'Barchasi') {
+    const t = filters.type.toLowerCase();
+    if (t === 'film') list = list.filter(m => m.type !== 'series');
+    if (t === 'serial') list = list.filter(m => m.type === 'series');
+    if (t === 'multfilm') list = list.filter(m => m.genres.some(g => g.toLowerCase().includes('anim')));
+  }
+
+  if (filters.genre && filters.genre !== 'Barchasi') {
+    const gNorm = filters.genre.toLowerCase();
+    list = list.filter(m => m.genres.some(g => g.toLowerCase().includes(gNorm)));
+  }
+
+  if (filters.tier && filters.tier !== 'Barchasi') {
+    const tierNorm = filters.tier.toUpperCase();
+    if (tierNorm === 'BEPUL') list = list.filter(m => m.tier === 'BEPUL' || m.isFree);
+    if (tierNorm === 'OBUNA') list = list.filter(m => m.tier === 'OBUNA' && !m.isFree);
+  }
+
+  if (filters.yearRange && filters.yearRange !== 'Barchasi') {
+    if (filters.yearRange === '2024–2026') {
+      list = list.filter(m => m.year >= 2024);
+    } else if (filters.yearRange === '2020–2023') {
+      list = list.filter(m => m.year >= 2020 && m.year <= 2023);
+    } else if (filters.yearRange === 'Klassika') {
+      list = list.filter(m => m.year < 2020);
+    }
+  }
+
+  return list;
 }
 
 /**
@@ -479,13 +709,15 @@ export function getActorInfo(actorName: string): { name: string; avatar: string;
   const norm = actorName.trim().toLowerCase();
   const known = KNOWN_ACTOR_AVATARS[norm];
 
-  // If found in catalog movies, grab exact role and image
   for (const movie of KADR_CATALOG) {
     for (const member of movie.cast) {
       if (typeof member !== 'string' && member.name.toLowerCase().includes(norm)) {
         return {
           name: member.name,
-          avatar: member.imageUrl || known?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400',
+          avatar:
+            member.imageUrl ||
+            known?.avatar ||
+            'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400',
           role: member.role || known?.defaultRole || 'Aktyor',
         };
       }

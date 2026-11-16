@@ -110,11 +110,18 @@ export default function WatchScreen() {
     p.play();
   });
 
-  // Keep screen awake while player is mounted
+  // Keep screen awake while player is mounted & monitor orientation
   useEffect(() => {
     activateKeepAwakeAsync().catch(() => { });
+    const sub = ScreenOrientation.addOrientationChangeListener(evt => {
+      const isLand =
+        evt.orientationInfo.orientation === ScreenOrientation.Orientation.LANDSCAPE_LEFT ||
+        evt.orientationInfo.orientation === ScreenOrientation.Orientation.LANDSCAPE_RIGHT;
+      setIsLandscape(isLand);
+    });
     return () => {
       deactivateKeepAwake().catch(() => { });
+      ScreenOrientation.removeOrientationChangeListener(sub);
       ScreenOrientation.unlockAsync().catch(() => { });
     };
   }, []);
@@ -326,15 +333,49 @@ export default function WatchScreen() {
 
   const toggleOrientation = async () => {
     try {
+      if (Platform.OS === 'web') {
+        const doc = typeof document !== 'undefined' ? document : null;
+        if (doc) {
+          if (!doc.fullscreenElement) {
+            await doc.documentElement.requestFullscreen?.();
+            try {
+              await (screen.orientation as any)?.lock?.('landscape');
+            } catch {}
+            setIsLandscape(true);
+          } else {
+            await doc.exitFullscreen?.();
+            try {
+              await (screen.orientation as any)?.lock?.('portrait');
+            } catch {}
+            setIsLandscape(false);
+          }
+          return;
+        }
+      }
+
       if (isLandscape) {
         await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
         setIsLandscape(false);
       } else {
-        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE_RIGHT);
+        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
         setIsLandscape(true);
       }
     } catch {
-      // Fallback
+      setIsLandscape(prev => !prev);
+    }
+  };
+
+  const handleBack = async () => {
+    if (isLandscape) {
+      try {
+        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+      } catch {}
+      setIsLandscape(false);
+    }
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)');
     }
   };
 
@@ -488,7 +529,7 @@ export default function WatchScreen() {
           <View style={styles.topBar}>
             <TouchableOpacity
               style={styles.iconButton}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+              onPress={handleBack}
               accessibilityLabel="Orqaga"
             >
               <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />

@@ -8,6 +8,7 @@ import {
   Share,
   Dimensions,
   Alert,
+  Modal,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,7 +30,8 @@ import { radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 import {
   getCatalogMovie,
-  getActorInfo,
+  getBilingualSubtitle,
+  getMoviesByGenre,
   CastMember,
 } from '../../src/data/kadrCatalog';
 import { z } from 'zod';
@@ -199,11 +201,12 @@ export default function MovieDetailScreen() {
 
   const toggleFavorite = useAppStore(s => s.toggleFavorite);
   const favorites = useAppStore(s => s.favorites);
-  const watchlist = useAppStore(s => s.watchlist);
-  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
   const addDownload = useAppStore(s => s.addDownload);
   const downloads = useAppStore(s => s.downloads);
   const user = useAppStore(s => s.user);
+
+  // Dedicated Genre Movies View / Modal State
+  const [selectedGenreModal, setSelectedGenreModal] = useState<string | null>(null);
 
   // Fetch movie details from API
   const { data, isLoading, isError, refetch } = useQuery({
@@ -222,10 +225,12 @@ export default function MovieDetailScreen() {
   const movie: Movie | undefined = data?.movie;
 
   const title = movie?.title || catalogMovie?.title || 'Dune: 2-Qism';
-  const originalTitle =
-    movie?.originalTitle || catalogMovie?.originalTitle || title;
+  const originalTitle = movie?.originalTitle || catalogMovie?.originalTitle || title;
+  const bilingualSubtitle = useMemo(() => {
+    return getBilingualSubtitle(catalogMovie || { title, originalTitle });
+  }, [catalogMovie, title, originalTitle]);
+
   const year = movie?.year || catalogMovie?.year || 2024;
-  const rating = movie?.rating || catalogMovie?.rating || 8.8;
   const runtime = movie?.runtime || catalogMovie?.runtime || 166;
   const director = movie?.director || catalogMovie?.director || 'Denis Villeneuve';
   const description =
@@ -248,37 +253,29 @@ export default function MovieDetailScreen() {
     catalogMovie?.backdropBg ||
     'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju';
 
-  // Resolved Cast members
+  // Resolved Cast members: lead actor is always index 0
   const resolvedCast: CastMember[] = useMemo(() => {
     if (catalogMovie?.cast && catalogMovie.cast.length > 0) {
-      return catalogMovie.cast.map((item, idx) => {
-        if (typeof item === 'string') {
-          const info = getActorInfo(item);
-          return {
-            id: `cast-${idx}`,
-            name: info.name,
-            role: info.role,
-            imageUrl: info.avatar,
-          };
-        }
-        return item;
-      });
+      return catalogMovie.cast;
     }
     return FALLBACK_CAST;
   }, [catalogMovie]);
 
-  // Featured Actor Spotlight State
-  const [activeActor, setActiveActor] = useState<CastMember | null>(null);
-  const featuredActor = activeActor || resolvedCast[0] || FALLBACK_CAST[0]!;
+  // Lead actor remains permanently fixed in the large teardrop frame
+  const leadActor: CastMember = resolvedCast[0] || FALLBACK_CAST[0]!;
 
   // Supporting actors row (up to 4 members)
   const supportingActors = useMemo(() => {
-    const list = resolvedCast.filter(a => a.name !== featuredActor.name);
-    return list.slice(0, 4);
-  }, [resolvedCast, featuredActor]);
+    return resolvedCast.slice(1, 5);
+  }, [resolvedCast]);
+
+  // Movies for the selected genre modal
+  const genreMovies = useMemo(() => {
+    if (!selectedGenreModal) return [];
+    return getMoviesByGenre(selectedGenreModal);
+  }, [selectedGenreModal]);
 
   const isFavorite = movie ? favorites.includes(movie.id) : favorites.includes(movieId);
-  const isWatchlist = movie ? watchlist.includes(movie.id) : watchlist.includes(movieId);
   const isDownloaded = downloads.some(
     d => d.movieId === (movie?.id || movieId) && d.status === 'completed'
   );
@@ -322,14 +319,6 @@ export default function MovieDetailScreen() {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
     toggleFavorite(targetId);
-  };
-
-  const handleToggleWatchlist = () => {
-    const targetId = movie?.id || movieId;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
-    toggleWatchlist(targetId);
   };
 
   const handleDownload = () => {
@@ -396,16 +385,6 @@ export default function MovieDetailScreen() {
         avatar: actor.imageUrl,
         role: actor.role,
       },
-    });
-  };
-
-  const handleGenrePress = (genreName: string) => {
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
-    router.push({
-      pathname: '/(tabs)/search',
-      params: { q: genreName },
     });
   };
 
@@ -541,38 +520,18 @@ export default function MovieDetailScreen() {
           </Pressable>
         </View>
 
-        {/* 2. CENTERED CINEMATIC TITLE & METADATA */}
+        {/* 2. CENTERED CINEMATIC TITLE & BILINGUAL SUBTITLE (NO BADGES) */}
         <View style={styles.movieHeaderCentered}>
-          <Text style={styles.movieCenteredTitle}>{originalTitle.toUpperCase()}</Text>
+          <Text style={styles.movieCenteredTitle}>{title.toUpperCase()}</Text>
+          {bilingualSubtitle ? (
+            <Text style={styles.movieBilingualSubtitle}>{bilingualSubtitle}</Text>
+          ) : null}
           <Text style={styles.movieCenteredMeta}>
-            {`${year}  •  ${genres[0] || 'Kino'}  •  ${formatRuntimeFull(runtime)}`}
+            {`${year}  •  ${genres.join(', ').toLowerCase()}  •  ${formatRuntimeFull(runtime)}`}
           </Text>
-
-          {/* Badges Row: ★ 8.8 IMDb, 👥 9.4 KADR, 4K HDR, Dolby Atmos */}
-          <View style={styles.movieCenteredBadgesRow}>
-            <View style={styles.badgePill}>
-              <Ionicons name="star" size={11} color="#FFB95F" />
-              <Text style={styles.imdbText}>
-                {` ${rating ? (rating >= 8.8 ? '8.8' : rating.toFixed(1)) : '8.8'} IMDb`}
-              </Text>
-            </View>
-
-            <View style={styles.badgePill}>
-              <Ionicons name="people" size={12} color="#1AD2F3" />
-              <Text style={styles.badgePillText}> 9.4 KADR</Text>
-            </View>
-
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>4K HDR</Text>
-            </View>
-
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>Dolby Atmos</Text>
-            </View>
-          </View>
         </View>
 
-        {/* 3. BIG ACTION BUTTONS ROW: [▶ Tomosha qilish] + [↓] + [+] */}
+        {/* 3. BIG ACTION BUTTONS ROW: [▶ Tomosha qilish] + [↓] ONLY */}
         <View style={styles.cinematicActionsRow}>
           <Pressable
             onPress={() => handleWatch()}
@@ -604,23 +563,9 @@ export default function MovieDetailScreen() {
               color={isDownloaded ? '#1AD2F3' : '#FFFFFF'}
             />
           </Pressable>
-
-          {/* Watchlist Add Button */}
-          <Pressable
-            onPress={handleToggleWatchlist}
-            style={styles.cinematicSquareBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Ro'yxatga qo'shish"
-          >
-            <Ionicons
-              name={isWatchlist ? 'checkmark' : 'add'}
-              size={22}
-              color={isWatchlist ? '#1AD2F3' : '#FFFFFF'}
-            />
-          </Pressable>
         </View>
 
-        {/* 4. INTERACTIVE GENRE CHIPS (Janri:) */}
+        {/* 4. INTERACTIVE GENRE CHIPS (Janri: opens dedicated modal) */}
         <View style={styles.genreChipsSection}>
           <Text style={styles.sectionSubHeading}>Janri:</Text>
           <ScrollView
@@ -631,7 +576,12 @@ export default function MovieDetailScreen() {
             {genres.map(genre => (
               <Pressable
                 key={genre}
-                onPress={() => handleGenrePress(genre)}
+                onPress={() => {
+                  try {
+                    void Haptics.selectionAsync();
+                  } catch {}
+                  setSelectedGenreModal(genre);
+                }}
                 style={styles.genreChip}
                 accessibilityRole="button"
                 accessibilityLabel={`Janr: ${genre}`}
@@ -768,7 +718,7 @@ export default function MovieDetailScreen() {
           </View>
         </View>
 
-        {/* 7. BOSH ROLLARDA (EXACT BLUEPRINT MATCHING image_c4bf9d.jpg & image_a141f0d7.jpg) */}
+        {/* 7. BOSH ROLLARDA (Fixed Lead Actor + Clickable Direct Filmography) */}
         <View style={styles.castSection}>
           {/* Header: Vertical Cyan Bar + "Bosh rollarda" + "14 ijodkor" */}
           <View style={styles.sectionHeaderRow}>
@@ -779,16 +729,16 @@ export default function MovieDetailScreen() {
             <Text style={styles.sectionCountText}>14 ijodkor</Text>
           </View>
 
-          {/* Center Featured Lead Actor Teardrop Portrait Frame (3 Rounded Corners 94px + 1 Squared Corner 8px) */}
+          {/* Center Featured Lead Actor Teardrop Portrait Frame (Fixed permanently to Lead Actor) */}
           <View style={styles.featuredActorSpotlight}>
             <Pressable
-              onPress={() => handleOpenActor(featuredActor)}
+              onPress={() => handleOpenActor(leadActor)}
               style={styles.leadTeardropFrame}
               accessibilityRole="button"
-              accessibilityLabel={`${featuredActor.name} filmlari`}
+              accessibilityLabel={`${leadActor.name} filmlari`}
             >
               <Image
-                source={{ uri: featuredActor.imageUrl }}
+                source={{ uri: leadActor.imageUrl }}
                 style={styles.leadTeardropImage}
                 contentFit="cover"
                 priority="high"
@@ -796,36 +746,20 @@ export default function MovieDetailScreen() {
               />
             </Pressable>
 
-            {/* Actor Name & Character Role */}
-            <Text style={styles.leadActorNameText}>{featuredActor.name}</Text>
-            <Text style={styles.leadActorRoleText}>{featuredActor.role}</Text>
-
-            {/* Clickable "Barcha filmlari >" pill */}
-            <Pressable
-              onPress={() => handleOpenActor(featuredActor)}
-              style={styles.allMoviesPill}
-              accessibilityRole="button"
-              accessibilityLabel={`${featuredActor.name} barcha filmlari`}
-            >
-              <Text style={styles.allMoviesPillText}>Barcha filmlari</Text>
-              <Ionicons name="chevron-forward" size={12} color="#1AD2F3" />
-            </Pressable>
+            {/* Actor Name & Character Role (No pill button below) */}
+            <Text style={styles.leadActorNameText}>{leadActor.name}</Text>
+            <Text style={styles.leadActorRoleText}>{leadActor.role}</Text>
           </View>
 
-          {/* Bottom Row: 4 Supporting Actors in Equal Columns */}
+          {/* Bottom Row: Supporting Actors - Tapping directly opens that actor's filmography */}
           <View style={styles.supportingCastRow}>
             {supportingActors.map(actor => (
               <Pressable
                 key={actor.id}
-                onPress={() => {
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
-                  setActiveActor(actor);
-                }}
+                onPress={() => handleOpenActor(actor)}
                 style={styles.supportingCastCol}
                 accessibilityRole="button"
-                accessibilityLabel={actor.name}
+                accessibilityLabel={`${actor.name} filmlari`}
               >
                 <View style={styles.supportingAvatarRing}>
                   <Image
@@ -946,6 +880,82 @@ export default function MovieDetailScreen() {
           </View>
         </View>
       </ScrollView>
+
+      {/* DEDICATED GENRE MOVIES VIEW / MODAL */}
+      <Modal
+        visible={selectedGenreModal !== null}
+        animationType="slide"
+        transparent={false}
+        onRequestClose={() => setSelectedGenreModal(null)}
+      >
+        <View style={[styles.genreModalContainer, { paddingTop: insets.top }]}>
+          {/* Header */}
+          <View style={styles.genreModalHeader}>
+            <Pressable
+              onPress={() => setSelectedGenreModal(null)}
+              style={styles.circleSolidBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Yopish"
+            >
+              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+            </Pressable>
+
+            <View style={styles.genreModalTitleCol}>
+              <Text style={styles.genreModalTitle} numberOfLines={1}>
+                {selectedGenreModal ? `${selectedGenreModal} filmlari` : 'Filmlar'}
+              </Text>
+              <Text style={styles.genreModalSubtitle}>
+                {`${genreMovies.length} ta film mavjud`}
+              </Text>
+            </View>
+
+            <View style={{ width: 40 }} />
+          </View>
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.genreModalScroll,
+              { paddingBottom: insets.bottom + 32 },
+            ]}
+          >
+            {genreMovies.length === 0 ? (
+              <View style={styles.genreModalEmpty}>
+                <Ionicons name="film-outline" size={44} color="#8492A6" />
+                <Text style={styles.genreModalEmptyTitle}>
+                  Ushbu janrda filmlar topilmadi
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.genreModalGrid}>
+                {genreMovies.map(item => (
+                  <MovieCard
+                    key={item.id}
+                    movie={{
+                      id: item.id,
+                      title: item.title,
+                      rating: item.rating,
+                      posterBg: item.posterBg,
+                      year: item.year,
+                      tier: item.tier,
+                      isFree: item.isFree,
+                    }}
+                    width={(SCREEN_WIDTH - 32 - 20) / 3}
+                    height={Math.round(((SCREEN_WIDTH - 32 - 20) / 3) * 1.52)}
+                    onPress={() => {
+                      setSelectedGenreModal(null);
+                      router.push({
+                        pathname: '/movie/[id]',
+                        params: { id: item.id },
+                      });
+                    }}
+                  />
+                ))}
+              </View>
+            )}
+          </ScrollView>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -1033,7 +1043,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
 
-  // 2. Centered Title & Metadata
+  // 2. Centered Title & Bilingual Subtitle
   movieHeaderCentered: {
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -1041,48 +1051,27 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   movieCenteredTitle: {
-    fontSize: 26,
+    fontSize: 25,
     fontWeight: '900',
     color: '#FFFFFF',
     textAlign: 'center',
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
+  },
+  movieBilingualSubtitle: {
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: '#8492A6',
+    marginTop: 4,
+    textAlign: 'center',
   },
   movieCenteredMeta: {
     fontSize: 13,
-    color: '#8492A6',
+    color: '#64748B',
     marginTop: 6,
     textAlign: 'center',
   },
-  movieCenteredBadgesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 12,
-    flexWrap: 'wrap',
-  },
-  badgePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 10,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-  },
-  imdbText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFB95F',
-  },
-  badgePillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#CBD5E1',
-  },
 
-  // 3. Action Buttons Row
+  // 3. Action Buttons Row (Tomosha Qilish + Download Only)
   cinematicActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1335,7 +1324,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
 
-  // 7. Bosh Rollarda (Exact Match to image_c4bf9d.jpg & image_a141f0d7.jpg)
+  // 7. Bosh Rollarda (Fixed Lead Actor)
   castSection: {
     marginTop: 24,
     backgroundColor: 'transparent',
@@ -1382,23 +1371,6 @@ const styles = StyleSheet.create({
     color: '#8492A6',
     marginTop: 2,
     textAlign: 'center',
-  },
-  allMoviesPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 14,
-    marginTop: 8,
-  },
-  allMoviesPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#1AD2F3',
   },
   supportingCastRow: {
     flexDirection: 'row',
@@ -1518,5 +1490,54 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     marginTop: 4,
+  },
+
+  // 10. Dedicated Genre Movies Modal
+  genreModalContainer: {
+    flex: 1,
+    backgroundColor: '#080C12',
+  },
+  genreModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  genreModalTitleCol: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  genreModalTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  genreModalSubtitle: {
+    fontSize: 12,
+    color: '#8492A6',
+    marginTop: 2,
+  },
+  genreModalScroll: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  genreModalGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  genreModalEmpty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 80,
+    gap: 12,
+  },
+  genreModalEmptyTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#8492A6',
   },
 });

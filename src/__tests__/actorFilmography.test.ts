@@ -2,6 +2,10 @@ import {
   getMoviesByActor,
   getActorInfo,
   getCatalogMovie,
+  getBilingualSubtitle,
+  getTop10WeeklyMovies,
+  getMoviesByGenre,
+  filterCatalogMovies,
   KADR_CATALOG,
 } from '../data/kadrCatalog';
 
@@ -49,14 +53,43 @@ describe('Actor Filmography & KADR Catalog', () => {
     expect(sleepy?.type).toBe('series');
   });
 
-  it('verifies that all movies in catalog have required metadata', () => {
+  it('verifies that all movies in catalog have required metadata and bilingual titles', () => {
+    expect(KADR_CATALOG.length).toBeGreaterThanOrEqual(10);
     for (const movie of KADR_CATALOG) {
       expect(movie.id).toBeTruthy();
       expect(movie.title).toBeTruthy();
+      expect(movie.bilingualSubtitle).toBeTruthy();
       expect(movie.rating).toBeGreaterThan(0);
       expect(movie.posterBg).toBeTruthy();
       expect(movie.backdropBg).toBeTruthy();
       expect(movie.genres.length).toBeGreaterThan(0);
+      expect(movie.cast.length).toBeGreaterThan(0);
     }
+  });
+
+  it('formats bilingual subtitle correctly', () => {
+    const sub = getBilingualSubtitle({
+      title: 'Interstellar',
+      russianTitle: 'Интерстеллар',
+      originalTitle: 'Interstellar',
+    });
+    expect(sub).toBe('Интерстеллар • Interstellar');
+  });
+
+  it('returns top 10 weekly movies in order', () => {
+    const top10 = getTop10WeeklyMovies();
+    expect(top10.length).toBe(10);
+    expect(top10[0]?.title).toBe('Gladiator II');
+    expect(top10[1]?.title).toBe('Dune: 2-Qism');
+  });
+
+  it('filters catalog movies by genre and search query', () => {
+    const dramaMovies = getMoviesByGenre('Drama');
+    expect(dramaMovies.length).toBeGreaterThan(0);
+    expect(dramaMovies.every(m => m.genres.some(g => g.toLowerCase().includes('drama')))).toBe(true);
+
+    const searched = filterCatalogMovies({ query: 'Oppenheimer' });
+    expect(searched.length).toBe(1);
+    expect(searched[0]?.title).toBe('Oppenheimer');
   });
 });
