@@ -1,6 +1,7 @@
 import {
   getMoviesByActor,
   getActorInfo,
+  getDirectorAvatar,
   getCatalogMovie,
   getBilingualSubtitle,
   getTop10WeeklyMovies,
@@ -91,5 +92,33 @@ describe('Actor Filmography & KADR Catalog', () => {
     const searched = filterCatalogMovies({ query: 'Oppenheimer' });
     expect(searched.length).toBe(1);
     expect(searched[0]?.title).toBe('Oppenheimer');
+  });
+
+  it('returns movies directed by Denis Villeneuve / Deni Vilnyov on KADR platform', () => {
+    const movies = getMoviesByActor('Denis Villeneuve');
+    expect(movies.length).toBeGreaterThan(0);
+    expect(movies.some(m => m.title.includes('Dune'))).toBe(true);
+
+    const moviesByAlias = getMoviesByActor('Deni Vilnyov');
+    expect(moviesByAlias.length).toBeGreaterThan(0);
+    expect(moviesByAlias.some(m => m.title.includes('Dune'))).toBe(true);
+  });
+
+  it('returns valid avatar for director', () => {
+    const avatar = getDirectorAvatar('Denis Villeneuve');
+    expect(avatar).toBeTruthy();
+    expect(avatar).toContain('http');
+  });
+
+  it('ensures Dune 2 lead actor is Timothée Chalamet and excluded from supporting cast', () => {
+    const dune = getCatalogMovie('kadr-dune2');
+    expect(dune).toBeDefined();
+    const lead = dune!.cast[0];
+    expect(lead?.name).toBe('Timothée Chalamet');
+
+    const supporting = dune!.cast.slice(1);
+    expect(supporting.length).toBeGreaterThan(3);
+    expect(supporting.some(s => s.name === 'Timothée Chalamet')).toBe(false);
+    expect(supporting.some(s => s.name === 'Zendaya')).toBe(true);
   });
 });

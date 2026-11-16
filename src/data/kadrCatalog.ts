@@ -113,12 +113,82 @@ export const KNOWN_ACTOR_AVATARS: Record<string, { avatar: string; defaultRole?:
       'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=400&auto=format&fit=crop&q=80',
     defaultRole: 'Ichabod Crane',
   },
+  'josh brolin': {
+    avatar:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Gurni Xallik',
+  },
+  'florence pugh': {
+    avatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Malika Irulan',
+  },
+  'dave bautista': {
+    avatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rabban',
+  },
+  'denis villeneuve': {
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'deni vilnyov': {
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'christopher nolan': {
+    avatar:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'kristofer nolan': {
+    avatar:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'ridley scott': {
+    avatar:
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'metin gunay': {
+    avatar:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
+  'len wiseman': {
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    defaultRole: 'Rejissyor',
+  },
 };
 
 export function getActorAvatar(key: string): string {
   const norm = key.toLowerCase().trim();
   const found = KNOWN_ACTOR_AVATARS[norm];
   return found?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400';
+}
+
+export function getDirectorAvatar(directorName: string): string {
+  const norm = (directorName || '').toLowerCase().trim();
+  const found = KNOWN_ACTOR_AVATARS[norm];
+  if (found?.avatar) return found.avatar;
+
+  if (norm.includes('villeneuve') || norm.includes('vilnyov')) {
+    return 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80';
+  }
+  if (norm.includes('nolan')) {
+    return 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80';
+  }
+  if (norm.includes('scott')) {
+    return 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&auto=format&fit=crop&q=80';
+  }
+  if (norm.includes('gunay')) {
+    return 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80';
 }
 
 export const KADR_CATALOG: CatalogMovie[] = [
@@ -219,6 +289,18 @@ export const KADR_CATALOG: CatalogMovie[] = [
         name: 'Austin Butler',
         role: 'Feyd-Rauta',
         imageUrl: getActorAvatar('austin butler'),
+      },
+      {
+        id: 'c6',
+        name: 'Josh Brolin',
+        role: 'Gurni Xallik',
+        imageUrl: getActorAvatar('josh brolin'),
+      },
+      {
+        id: 'c7',
+        name: 'Florence Pugh',
+        role: 'Malika Irulan',
+        imageUrl: getActorAvatar('florence pugh'),
       },
     ],
     director: 'Denis Villeneuve',
@@ -611,19 +693,31 @@ export function getBilingualSubtitle(movie?: {
 }
 
 /**
- * Filter ONLY platform-available movies for the clicked actor
+ * Filter ONLY platform-available movies for the clicked actor or director
  */
 export function getMoviesByActor(actorName: string): CatalogMovie[] {
   if (!actorName) return [];
   const normalized = actorName.trim().toLowerCase();
 
+  const aliases = [normalized];
+  if (normalized.includes('villeneuve') || normalized.includes('vilnyov')) {
+    aliases.push('villeneuve', 'vilnyov');
+  }
+  if (normalized.includes('nolan')) {
+    aliases.push('nolan');
+  }
+  if (normalized.includes('scott')) {
+    aliases.push('scott');
+  }
+
   return KADR_CATALOG.filter(movie => {
     const inCast = movie.cast.some(person => {
-      const pName = typeof person === 'string' ? person : person.name;
-      return pName.trim().toLowerCase().includes(normalized);
+      const pName = (typeof person === 'string' ? person : person.name).toLowerCase();
+      return aliases.some(alias => pName.includes(alias));
     });
 
-    const isDirector = movie.director.toLowerCase().includes(normalized);
+    const dir = movie.director.toLowerCase();
+    const isDirector = aliases.some(alias => dir.includes(alias));
     return inCast || isDirector;
   });
 }

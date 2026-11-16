@@ -32,6 +32,7 @@ import {
   getCatalogMovie,
   getBilingualSubtitle,
   getMoviesByGenre,
+  getDirectorAvatar,
   CastMember,
 } from '../../src/data/kadrCatalog';
 import { z } from 'zod';
@@ -81,6 +82,20 @@ const FALLBACK_CAST: CastMember[] = [
     role: 'Feyd-Rauta',
     imageUrl:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDhSEaTaePrUk2_o0i7S_ZTMeZvpc3KhRXErmenS-K9wAoTKJXdbnPNcy6SPBxCEJAtI37VzGrBhh7Y3rEyvStyulkBf0_9VDowSeee0feN2XH8Y4R-Ez0MlAeMkcKYzne_NU1hJlV0_Qk68DhhDKDrqV9PHEc7ZR0T8GoUPgQ9wkiRRv7QjJdhdDsmPu24gV_5H-c17Xwg6N9pmb5x8ULP8IcOeDT1xz92bunCwxgg',
+  },
+  {
+    id: 'c6',
+    name: 'Josh Brolin',
+    role: 'Gurni Xallik',
+    imageUrl:
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'c7',
+    name: 'Florence Pugh',
+    role: 'Malika Irulan',
+    imageUrl:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
   },
 ];
 
@@ -264,10 +279,14 @@ export default function MovieDetailScreen() {
   // Lead actor remains permanently fixed in the large teardrop frame
   const leadActor: CastMember = resolvedCast[0] || FALLBACK_CAST[0]!;
 
-  // Supporting actors row (up to 4 members)
+  // Supporting actors row: strictly excluding the lead actor (index 0) so they do NOT appear twice!
   const supportingActors = useMemo(() => {
-    return resolvedCast.slice(1, 5);
+    return resolvedCast.slice(1);
   }, [resolvedCast]);
+
+  const directorAvatar = useMemo(() => {
+    return getDirectorAvatar(director);
+  }, [director]);
 
   // Movies for the selected genre modal
   const genreMovies = useMemo(() => {
@@ -384,6 +403,20 @@ export default function MovieDetailScreen() {
         name: encodeURIComponent(actor.name),
         avatar: actor.imageUrl,
         role: actor.role,
+      },
+    });
+  };
+
+  const handleOpenDirector = () => {
+    try {
+      void Haptics.selectionAsync();
+    } catch {}
+    router.push({
+      pathname: '/actor/[name]',
+      params: {
+        name: encodeURIComponent(director),
+        avatar: directorAvatar,
+        role: 'Rejissyor',
       },
     });
   };
@@ -697,11 +730,6 @@ export default function MovieDetailScreen() {
           {/* Solid Metadata Card (#131922 - Zero Liquid Glass) */}
           <View style={styles.solidMetaCard}>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Rejissyor</Text>
-              <Text style={styles.metaValue}>{director}</Text>
-            </View>
-            <View style={styles.metaDivider} />
-            <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Davlat</Text>
               <Text style={styles.metaValue}>AQSH, Kanada</Text>
             </View>
@@ -718,7 +746,7 @@ export default function MovieDetailScreen() {
           </View>
         </View>
 
-        {/* 7. BOSH ROLLARDA (Fixed Lead Actor + Clickable Direct Filmography) */}
+        {/* 7. BOSH ROLLARDA (Two-Tier: Top Lead Spotlight + Bottom Pinned Director & Scrollable Cast) */}
         <View style={styles.castSection}>
           {/* Header: Vertical Cyan Bar + "Bosh rollarda" + "14 ijodkor" */}
           <View style={styles.sectionHeaderRow}>
@@ -729,11 +757,14 @@ export default function MovieDetailScreen() {
             <Text style={styles.sectionCountText}>14 ijodkor</Text>
           </View>
 
-          {/* Center Featured Lead Actor Teardrop Portrait Frame (Fixed permanently to Lead Actor) */}
+          {/* 1. Top Tier: Main Lead Actor Spotlight (Teardrop Portrait — Excluded from bottom list) */}
           <View style={styles.featuredActorSpotlight}>
             <Pressable
               onPress={() => handleOpenActor(leadActor)}
-              style={styles.leadTeardropFrame}
+              style={({ pressed }) => [
+                styles.leadTeardropFrame,
+                pressed && styles.leadTeardropPressed,
+              ]}
               accessibilityRole="button"
               accessibilityLabel={`${leadActor.name} filmlari`}
             >
@@ -746,37 +777,80 @@ export default function MovieDetailScreen() {
               />
             </Pressable>
 
-            {/* Actor Name & Character Role (No pill button below) */}
+            {/* Lead Actor Name & Role */}
             <Text style={styles.leadActorNameText}>{leadActor.name}</Text>
             <Text style={styles.leadActorRoleText}>{leadActor.role}</Text>
           </View>
 
-          {/* Bottom Row: Supporting Actors - Tapping directly opens that actor's filmography */}
-          <View style={styles.supportingCastRow}>
-            {supportingActors.map(actor => (
+          {/* 2. Bottom Tier: Pinned "Rejissyor:" Column (Left) + Horizontally Scrollable "Rollarda:" Track (Right) */}
+          <View style={styles.castTwoTierRow}>
+            {/* Left Pinned Director Column (Stays fixed while cast scrolls behind its border) */}
+            <View style={styles.directorFixedCol}>
+              <Text style={styles.subTierLabel}>Rejissyor:</Text>
               <Pressable
-                key={actor.id}
-                onPress={() => handleOpenActor(actor)}
-                style={styles.supportingCastCol}
+                onPress={handleOpenDirector}
+                style={({ pressed }) => [
+                  styles.personPressable,
+                  pressed && styles.personPressed,
+                ]}
                 accessibilityRole="button"
-                accessibilityLabel={`${actor.name} filmlari`}
+                accessibilityLabel={`${director} filmlari`}
               >
-                <View style={styles.supportingAvatarRing}>
+                <View style={styles.circleAvatarRing}>
                   <Image
-                    source={{ uri: actor.imageUrl }}
-                    style={styles.supportingAvatarImage}
+                    source={{ uri: directorAvatar }}
+                    style={styles.circleAvatarImage}
                     contentFit="cover"
                     transition={200}
                   />
                 </View>
-                <Text style={styles.supportingActorName} numberOfLines={1}>
-                  {actor.name}
+                <Text style={styles.directorNameText} numberOfLines={1}>
+                  {director}
                 </Text>
-                <Text style={styles.supportingActorRole} numberOfLines={1}>
-                  {actor.role}
+                <Text style={styles.directorRoleText} numberOfLines={1}>
+                  Rejissyor
                 </Text>
               </Pressable>
-            ))}
+            </View>
+
+            {/* Right Horizontally Scrollable Cast Track (Clips cleanly behind pinned Director) */}
+            <View style={styles.castScrollContainer}>
+              <Text style={styles.subTierLabel}>Rollarda:</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                nestedScrollEnabled={true}
+                contentContainerStyle={styles.castScrollRail}
+              >
+                {supportingActors.map(actor => (
+                  <Pressable
+                    key={actor.id}
+                    onPress={() => handleOpenActor(actor)}
+                    style={({ pressed }) => [
+                      styles.personPressable,
+                      pressed && styles.personPressed,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${actor.name} filmlari`}
+                  >
+                    <View style={styles.circleAvatarRing}>
+                      <Image
+                        source={{ uri: actor.imageUrl }}
+                        style={styles.circleAvatarImage}
+                        contentFit="cover"
+                        transition={200}
+                      />
+                    </View>
+                    <Text style={styles.supportingActorName} numberOfLines={1}>
+                      {actor.name}
+                    </Text>
+                    <Text style={styles.supportingActorRole} numberOfLines={1}>
+                      {actor.role}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
           </View>
         </View>
 
@@ -1324,22 +1398,21 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
 
-  // 7. Bosh Rollarda (Fixed Lead Actor)
+  // 7. Bosh Rollarda (Two-Tier: Top Lead Spotlight + Bottom Pinned Director & Scrollable Cast)
   castSection: {
     marginTop: 24,
-    backgroundColor: 'transparent',
+    backgroundColor: '#080C12',
   },
   featuredActorSpotlight: {
     alignItems: 'center',
     marginTop: 4,
-    marginBottom: 16,
   },
   leadTeardropFrame: {
-    width: 188,
-    height: 188,
-    borderTopLeftRadius: 94,
-    borderTopRightRadius: 94,
-    borderBottomLeftRadius: 94,
+    width: 184,
+    height: 184,
+    borderTopLeftRadius: 92,
+    borderTopRightRadius: 92,
+    borderBottomLeftRadius: 92,
     borderBottomRightRadius: 8,
     borderWidth: 2,
     borderColor: '#1AD2F3',
@@ -1351,12 +1424,16 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 8,
   },
+  leadTeardropPressed: {
+    transform: [{ scale: 0.96 }],
+    opacity: 0.9,
+  },
   leadTeardropImage: {
     width: '100%',
     height: '100%',
-    borderTopLeftRadius: 92,
-    borderTopRightRadius: 92,
-    borderBottomLeftRadius: 92,
+    borderTopLeftRadius: 90,
+    borderTopRightRadius: 90,
+    borderBottomLeftRadius: 90,
     borderBottomRightRadius: 6,
   },
   leadActorNameText: {
@@ -1372,41 +1449,93 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: 'center',
   },
-  supportingCastRow: {
+  castTwoTierRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    width: '100%',
+    marginTop: 24,
+    paddingTop: 8,
     paddingHorizontal: 16,
-    marginTop: 4,
   },
-  supportingCastCol: {
+  directorFixedCol: {
+    flexShrink: 0,
+    paddingRight: 14,
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: '#080C12',
+    zIndex: 10,
     alignItems: 'center',
-    width: (SCREEN_WIDTH - 32 - 24) / 4,
   },
-  supportingAvatarRing: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 1.5,
+  subTierLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 10,
+    alignSelf: 'flex-start',
+  },
+  castScrollContainer: {
+    flex: 1,
+    minWidth: 0,
+    paddingLeft: 14,
+    overflow: 'hidden',
+  },
+  castScrollRail: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    paddingBottom: 4,
+    paddingRight: 16,
+  },
+  personPressable: {
+    alignItems: 'center',
+    width: 72,
+  },
+  personPressed: {
+    transform: [{ scale: 0.95 }],
+    opacity: 0.85,
+  },
+  circleAvatarRing: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.15)',
     overflow: 'hidden',
     backgroundColor: '#131922',
   },
-  supportingAvatarImage: {
+  circleAvatarImage: {
     width: '100%',
     height: '100%',
+  },
+  directorNameText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    marginTop: 8,
+    maxWidth: 72,
+  },
+  directorRoleText: {
+    fontSize: 10,
+    color: '#8492A6',
+    textAlign: 'center',
+    marginTop: 2,
+    maxWidth: 72,
   },
   supportingActorName: {
     fontSize: 11,
     fontWeight: '600',
     color: '#FFFFFF',
     textAlign: 'center',
-    marginTop: 6,
+    marginTop: 8,
+    maxWidth: 70,
   },
   supportingActorRole: {
     fontSize: 10,
     color: '#8492A6',
     textAlign: 'center',
-    marginTop: 1,
+    marginTop: 2,
+    maxWidth: 70,
   },
 
   // 8. Trailers & Stills

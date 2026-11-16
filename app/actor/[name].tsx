@@ -124,7 +124,9 @@ export default function ActorFilmographyScreen() {
               <Ionicons name="film-outline" size={42} color="#8492A6" />
               <Text style={styles.emptyTitle}>Hozircha filmlar mavjud emas</Text>
               <Text style={styles.emptyDesc}>
-                Ushbu aktyor ishtirokidagi yangi filmlar tez orada platformaga qo'shiladi.
+                {actorInfo.role === 'Rejissyor'
+                  ? "Ushbu rejissyor tomonidan suratga olingan yangi filmlar tez orada platformaga qo'shiladi."
+                  : "Ushbu aktyor ishtirokidagi yangi filmlar tez orada platformaga qo'shiladi."}
               </Text>
             </View>
           ) : (
