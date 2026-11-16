@@ -27,8 +27,7 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
 }
 
-/* Transparent Liquid Glass ONLY for Bottom Nav & Video Player Controls */
-.kadr-glass-bottom-nav,
+/* Transparent Liquid Glass ONLY for Video Player Controls */
 .kadr-glass-player-bar {
   background: linear-gradient(
     135deg,
@@ -45,9 +44,29 @@
     inset 0 -1px 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Bottom Nav Items: Preserve Electric Cyan (#1AD2F3) on Active Tab */
+/* Reverted Solid Dark Bottom Navigation Bar (NO Liquid Glass) */
+nav.bottom-nav-dock,
+.kadr-glass-bottom-nav {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  border-radius: 0 !important;
+  background: #0d131c !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Bottom Nav Items: Electric Cyan (#1AD2F3) on Active Tab, Muted Cool Gray (#8492A6) on Inactive */
 .kadr-nav-item {
-  color: rgba(255, 255, 255, 0.65);
+  color: #8492a6 !important;
+  background: transparent !important;
   transition: color 0.2s ease, transform 0.15s ease;
   text-decoration: none;
   display: flex;
@@ -62,7 +81,9 @@
 .kadr-nav-item.is-active .nav-icon,
 .kadr-nav-item.is-active .nav-label {
   color: #1ad2f3 !important;
-  background: transparent !important;
+  filter: none !important;
+  font-weight: 700 !important;
+}
 }
 .kadr-nav-item.is-active .nav-icon {
   filter: drop-shadow(0 0 8px rgba(26, 210, 243, 0.70));
