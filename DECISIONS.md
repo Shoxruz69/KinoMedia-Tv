@@ -380,5 +380,19 @@ This document tracks all design and implementation decisions made in accordance 
   - **Store & Splash Assets (`scripts/generate-assets.mjs` & `assets/`)**: Generated pixel-perfect `icon.png` (1024x1024), `adaptive-icon.png`, `adaptive-icon-monochrome.png`, `splash.png` (1242x2688), and `favicon.png` on `#080C12` background.
   - **Expo Configuration (`app.json`)**: Updated background color to `#080C12` matching the Obsidian Dark cinema aesthetic.
 
+## 27. Transparent Liquid Glass Exclusively for Bottom Navigation & Video Player Controls
+- **Strict Scope Boundary**:
+  - Rest of the app (movie cards, hero banners, headers, profile screens, auth modals) remains strictly in the sleek Obsidian Dark theme (`#080C12` / `#131922`).
+- **Floating Liquid Glass Bottom Navigation Bar (`app/(tabs)/_layout.tsx`)**:
+  - Floating crystal-clear capsule pill (`left: 12, right: 12, bottom: Math.max(insets.bottom, 12)`, `borderRadius: 36`).
+  - Low-alpha glass fill `rgba(255, 255, 255, 0.06)`, `BlurView` intensity 45 (`tint="dark"`), refractive border `1px solid rgba(255, 255, 255, 0.24)`, top inner specular highlight line `rgba(255, 255, 255, 0.45)`.
+  - Scrolling movie posters and content underneath refract visibly through the transparent glass dock.
+  - **Active Tab State**: Active tab icon and label turn bright Electric Cyan (`#1AD2F3`) with subtle cyan glow (`shadowColor: '#1AD2F3', shadowOpacity: 0.85, shadowRadius: 8`), while inactive tabs remain muted silver-gray (`rgba(255, 255, 255, 0.65)`).
+- **Floating Liquid Glass Video Player Bottom Controls (`src/ui/VideoControlsBar.tsx` & `app/watch/[id].tsx`)**:
+  - Unified floating glass capsule bar active across both portrait mode and horizontal landscape fullscreen mode (`image_c59522.jpg`).
+  - Crystal Liquid Glass surface: `rgba(255, 255, 255, 0.07)`, `BlurView` intensity 45 (`tint="dark"`), border `1px solid rgba(255, 255, 255, 0.25)`, top specular highlight `rgba(255, 255, 255, 0.45)`, `borderRadius: 24` in portrait and `9999` in landscape.
+  - Controls row: Play/Pause circular glass button (`w-9 h-9`, border `rgba(255,255,255,0.35)`), `-10s` and `+10s` skip buttons, current timestamp, interactive progress scrubber track with cyan fill and glowing white thumb orb, total duration, playback speed selector, quality selector, volume/mute toggle, PiP toggle, and landscape/fullscreen toggle.
+
+
 
 

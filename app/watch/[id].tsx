@@ -22,6 +22,7 @@ import { MovieSchema, Movie } from '../../src/api/schemas';
 import { parseWebVTT, getActiveCueText, VttCue } from '../../src/features/player/vttParser';
 import { useAppStore } from '../../src/store';
 import { ErrorState } from '../../src/components/ErrorState';
+import { VideoControlsBar } from '../../src/ui/VideoControlsBar';
 
 const SPEEDS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 const QUALITIES = ['Avto', '1080p', '720p', '480p'];
@@ -271,6 +272,51 @@ export default function WatchScreen() {
     resetHideTimer();
   };
 
+  const handleSeekTo = (targetSeconds: number) => {
+    if (!player) return;
+    const clamped = Math.max(0, Math.min(duration || 0, targetSeconds));
+    player.currentTime = clamped;
+    setCurrentTime(clamped);
+    resetHideTimer();
+  };
+
+  const [isMuted, setIsMuted] = useState(false);
+  const handleToggleMute = () => {
+    if (!player) return;
+    const next = !isMuted;
+    player.muted = next;
+    setIsMuted(next);
+    resetHideTimer();
+  };
+
+  const handleTogglePiP = () => {
+    try {
+      if (player && typeof (player as any).startPictureInPicture === 'function') {
+        (player as any).startPictureInPicture();
+      }
+    } catch {
+      // ignore
+    }
+    resetHideTimer();
+  };
+
+  const handleToggleSpeed = () => {
+    const SPEEDS_ORDER = [1.0, 1.25, 1.5, 2.0, 0.5, 0.75];
+    const currIdx = SPEEDS_ORDER.indexOf(playbackSpeed);
+    const nextSpeed = SPEEDS_ORDER[(currIdx + 1) % SPEEDS_ORDER.length] ?? 1.0;
+    setPlaybackSpeed(nextSpeed);
+    if (player) {
+      player.playbackRate = nextSpeed;
+    }
+    resetHideTimer();
+  };
+
+  const handleToggleQuality = () => {
+    setActiveSettingsTab('quality');
+    setSettingsModalVisible(true);
+    resetHideTimer();
+  };
+
   const handleSkipIntro = () => {
     if (!player || !movie?.introRange) return;
     const target = movie.introRange.end;
@@ -352,7 +398,6 @@ export default function WatchScreen() {
     currentTime >= movie.introRange.start &&
     currentTime <= movie.introRange.end;
 
-  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
     <View style={styles.container}>
@@ -491,129 +536,28 @@ export default function WatchScreen() {
             </View>
           )}
 
-          {/* Center Playback Controls */}
-          <View style={styles.centerControls}>
-            <TouchableOpacity
-              style={styles.centerIconButton}
-              onPress={() => handleSeekBy(-10)}
-              accessibilityLabel="10 soniya orqaga"
-            >
-              <Ionicons name="play-back" size={32} color={tokens.colors.textPrimary} />
-              <Text style={styles.seekSecondsText}>10</Text>
-            </TouchableOpacity>
+          {/* Spacer */}
+          <View style={{ flex: 1 }} />
 
-            <TouchableOpacity
-              style={styles.playPauseButton}
-              onPress={handlePlayPause}
-              accessibilityLabel={isPlaying ? "To'xtatish" : "Davom ettirish"}
-            >
-              <Ionicons
-                name={isPlaying ? 'pause' : 'play'}
-                size={40}
-                color={tokens.colors.background}
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.centerIconButton}
-              onPress={() => handleSeekBy(10)}
-              accessibilityLabel="10 soniya oldinga"
-            >
-              <Ionicons name="play-forward" size={32} color={tokens.colors.textPrimary} />
-              <Text style={styles.seekSecondsText}>10</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Bottom Controls */}
-          <View style={styles.bottomControls}>
-            {/* Progress Bar */}
-            <View style={styles.progressContainer}>
-              <Text style={styles.timeLabel}>{formatTime(currentTime)}</Text>
-              <View style={styles.progressBarBackground}>
-                <View style={[styles.progressBarFill, { width: `${progressPercent}%` }]} />
-              </View>
-              <Text style={styles.timeLabel}>{formatTime(duration)}</Text>
-            </View>
-
-            {/* Bottom Row Tools */}
-            <View style={styles.bottomToolRow}>
-              {/* Playback speed indicator/button */}
-              <TouchableOpacity
-                style={styles.toolPill}
-                onPress={() => {
-                  setActiveSettingsTab('speed');
-                  setSettingsModalVisible(true);
-                }}
-              >
-                <Text style={styles.toolPillText}>{playbackSpeed}x</Text>
-              </TouchableOpacity>
-
-              {/* Subtitles pill */}
-              <TouchableOpacity
-                style={[
-                  styles.toolPill,
-                  selectedSubtitle !== 'off' && styles.toolPillActive,
-                ]}
-                onPress={() => {
-                  setActiveSettingsTab('subs');
-                  setSettingsModalVisible(true);
-                }}
-              >
-                <Ionicons
-                  name="chatbubble-ellipses-outline"
-                  size={16}
-                  color={
-                    selectedSubtitle !== 'off'
-                      ? tokens.colors.background
-                      : tokens.colors.textPrimary
-                  }
-                />
-                <Text
-                  style={[
-                    styles.toolPillText,
-                    selectedSubtitle !== 'off' && styles.toolPillTextActive,
-                  ]}
-                >
-                  {selectedSubtitle.toUpperCase()}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Audio dubbing pill */}
-              <TouchableOpacity
-                style={styles.toolPill}
-                onPress={() => {
-                  setActiveSettingsTab('audio');
-                  setSettingsModalVisible(true);
-                }}
-              >
-                <Ionicons name="volume-high-outline" size={16} color={tokens.colors.textPrimary} />
-                <Text style={styles.toolPillText}>{selectedAudio.toUpperCase()}</Text>
-              </TouchableOpacity>
-
-              {/* Sleep timer status pill */}
-              {sleepTimerMinutes !== 0 && (
-                <View style={[styles.toolPill, styles.toolPillActive]}>
-                  <Ionicons name="moon-outline" size={14} color={tokens.colors.background} />
-                  <Text style={styles.toolPillTextActive}>{sleepTimerMinutes}m</Text>
-                </View>
-              )}
-
-              <View style={{ flex: 1 }} />
-
-              {/* Orientation toggle */}
-              <TouchableOpacity
-                style={styles.iconButton}
-                onPress={toggleOrientation}
-                accessibilityLabel="Ekranni aylantirish"
-              >
-                <Ionicons
-                  name={isLandscape ? 'contract' : 'expand'}
-                  size={20}
-                  color={tokens.colors.textPrimary}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+          {/* Transparent Liquid Glass Bottom Controls Bar */}
+          <VideoControlsBar
+            isPlaying={isPlaying}
+            onPlayPause={handlePlayPause}
+            onSeekBy={handleSeekBy}
+            currentTime={currentTime}
+            duration={duration}
+            onSeekTo={handleSeekTo}
+            playbackSpeed={playbackSpeed}
+            onToggleSpeed={handleToggleSpeed}
+            selectedQuality={selectedQuality}
+            onToggleQuality={handleToggleQuality}
+            isMuted={isMuted}
+            onToggleMute={handleToggleMute}
+            onTogglePiP={handleTogglePiP}
+            isLandscape={isLandscape}
+            onToggleOrientation={toggleOrientation}
+            style={styles.playerBarFloating}
+          />
         </Animated.View>
       )}
 
@@ -968,10 +912,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'space-between',
-    paddingVertical: Platform.OS === 'ios' ? 44 : 24,
-    paddingHorizontal: tokens.spacing.lg,
+    paddingVertical: Platform.OS === 'ios' ? 44 : 20,
+    paddingHorizontal: 12,
+  },
+  playerBarFloating: {
+    marginBottom: Platform.OS === 'ios' ? 14 : 8,
   },
   topBar: {
     flexDirection: 'row',

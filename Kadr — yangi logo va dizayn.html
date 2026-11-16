@@ -26,6 +26,50 @@
   border-color: var(--border-dark) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
 }
+
+/* Transparent Liquid Glass ONLY for Bottom Nav & Video Player Controls */
+.kadr-glass-bottom-nav,
+.kadr-glass-player-bar {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 14px 36px -6px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Bottom Nav Items: Preserve Electric Cyan (#1AD2F3) on Active Tab */
+.kadr-nav-item {
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.2s ease, transform 0.15s ease;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.kadr-nav-item:active {
+  transform: scale(0.92);
+}
+.kadr-nav-item.is-active,
+.kadr-nav-item.is-active .nav-icon,
+.kadr-nav-item.is-active .nav-label {
+  color: #1ad2f3 !important;
+  background: transparent !important;
+}
+.kadr-nav-item.is-active .nav-icon {
+  filter: drop-shadow(0 0 8px rgba(26, 210, 243, 0.70));
+}
+.kadr-nav-item.is-active .nav-label {
+  font-weight: 700;
+}
 :root{--bg:#150509;--card:#2a0f19;--txt:#fff3dc;--mut:#bf9f92;--a:#ffc21a;--g:linear-gradient(135deg,#ffd35c,#ffa800);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
@@ -158,17 +202,65 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
 <div class="row"><div class="pos" style="background:linear-gradient(160deg,#ffc21a,#6a1228)"><em></em></div><div class="pos" style="background:linear-gradient(160deg,#f2d8a8,#4a0d1c)"><em></em></div><div class="pos" style="background:linear-gradient(160deg,#ff8a00,#3a0a18)"><em></em></div></div>
 <div class="t">Trendda 🔥</div>
 <div class="row"><div class="pos" style="background:linear-gradient(160deg,#d9ab62,#220611)"></div><div class="pos" style="background:linear-gradient(160deg,#ffe9b0,#7a1a30)"></div><div class="pos" style="background:linear-gradient(160deg,#ff6a4d,#2a0812)"></div></div>
-<div class="nav"><span class="on">🏠<br>Bosh</span><span>🔍<br>Qidiruv</span><span>👥<br>Birga</span><span>👤<br>Profil</span></div>
+<nav style="position:absolute; bottom:10px; left:8px; right:8px; z-index:50;">
+  <div class="kadr-glass-bottom-nav" style="border-radius:9999px; padding:6px 4px;">
+    <div style="display:grid; grid-template-columns:repeat(5, 1fr); align-items:center;">
+      <a href="#asosiy" class="kadr-nav-item is-active">
+        <span class="nav-icon" style="font-size:15px;">🏠</span>
+        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Asosiy</span>
+      </a>
+      <a href="#kashf" class="kadr-nav-item">
+        <span class="nav-icon" style="font-size:15px;">🔍</span>
+        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Kashf</span>
+      </a>
+      <a href="#trailer" class="kadr-nav-item">
+        <span class="nav-icon" style="font-size:15px;">▶️</span>
+        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Trailer</span>
+      </a>
+      <a href="#sevimli" class="kadr-nav-item">
+        <span class="nav-icon" style="font-size:15px;">❤️</span>
+        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Sevimli</span>
+      </a>
+      <a href="#profil" class="kadr-nav-item">
+        <span class="nav-icon" style="font-size:15px;">👤</span>
+        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Profil</span>
+      </a>
+    </div>
+  </div>
+</nav>
 </div>
 
-<div class="ph">
-<div class="big"><div class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#111"/></svg></div></div>
-<h3>Kino nomi</h3>
-<div class="meta">2026 · 2s 05d · 16+ · 8.4 ★</div>
-<div class="btn">▶ Ko‘rish</div>
-<div class="acts"><div class="act"><i>👥</i>Birga</div><div class="act"><i>⬇️</i>Yuklash</div><div class="act"><i>＋</i>Ro‘yxat</div><div class="act"><i>↗️</i>Ulashish</div></div>
-<div class="chips"><div class="chip on">🇺🇿 O‘zbekcha</div><div class="chip">Rus</div><div class="chip">Subtitr</div><div class="chip">1080p</div></div>
-<div class="meta">Tavsif: syujet haqida ikki-uch jumla…</div>
+<div class="ph" style="padding:0; overflow:hidden;">
+  <div style="width:100%; height:100%; position:relative; background:#080C12;">
+    <img src="assets/art/trailer-gladiator2.jpg" alt="Player scene" style="width:100%; height:100%; object-fit:cover;" />
+    
+    <!-- Top Bar -->
+    <div style="position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
+      <span style="font-size:16px; color:#fff;">‹</span>
+      <span style="font-size:12px; font-weight:700; color:#fff;">Gladiator II</span>
+      <span style="font-size:14px; color:#fff;">⚙</span>
+    </div>
+
+    <!-- Floating Transparent Liquid Glass Bottom Controls Bar -->
+    <div class="kadr-glass-player-bar" style="position:absolute; bottom:12px; left:8px; right:8px; z-index:50; border-radius:9999px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
+      <!-- Play/Pause Glass Orb -->
+      <button type="button" style="width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; padding:0; flex-shrink:0;">▶</button>
+      <!-- -10s / +10s -->
+      <span style="font-size:9px; color:rgba(255,255,255,0.85); font-weight:700;">-10</span>
+      <span style="font-size:9px; color:rgba(255,255,255,0.85); font-weight:700;">+10</span>
+      <!-- Time + Scrubber -->
+      <span style="font-size:9px; font-weight:600; color:rgba(255,255,255,0.9); font-variant-numeric:tabular-nums;">18:54</span>
+      <div style="position:relative; flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); display:flex; align-items:center;">
+        <div style="height:100%; width:72%; border-radius:2px; background:#1AD2F3;"></div>
+        <span style="width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,0.9); margin-left:-4px;"></span>
+      </div>
+      <span style="font-size:9px; font-weight:500; color:rgba(255,255,255,0.75); font-variant-numeric:tabular-nums;">26:11</span>
+      <!-- Speed, Quality, Fullscreen -->
+      <span style="font-size:9px; font-weight:700; color:rgba(255,255,255,0.9);">1x</span>
+      <span style="font-size:9px; font-weight:700; color:rgba(255,255,255,0.9);">Auto</span>
+      <span style="font-size:10px; color:rgba(255,255,255,0.9);">⛶</span>
+    </div>
+  </div>
 </div>
 
 <div class="ph">
