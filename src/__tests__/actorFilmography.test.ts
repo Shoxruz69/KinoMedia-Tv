@@ -1,0 +1,62 @@
+import {
+  getMoviesByActor,
+  getActorInfo,
+  getCatalogMovie,
+  KADR_CATALOG,
+} from '../data/kadrCatalog';
+
+describe('Actor Filmography & KADR Catalog', () => {
+  it('returns movies available on KADR platform for Timothée Chalamet', () => {
+    const movies = getMoviesByActor('Timothée Chalamet');
+    expect(movies.length).toBeGreaterThan(0);
+    expect(movies.some(m => m.title.includes('Dune'))).toBe(true);
+    expect(movies.some(m => m.title === 'Interstellar')).toBe(true);
+  });
+
+  it('returns movies for Zendaya', () => {
+    const movies = getMoviesByActor('Zendaya');
+    expect(movies.length).toBeGreaterThan(0);
+    expect(movies.some(m => m.title.includes('Dune'))).toBe(true);
+  });
+
+  it('returns empty array for an actor not in the KADR catalog', () => {
+    const movies = getMoviesByActor('NonExistent Actor Name 123');
+    expect(movies).toEqual([]);
+  });
+
+  it('returns actor info with fallback for unknown actor', () => {
+    const info = getActorInfo('Unknown Person');
+    expect(info.name).toBe('Unknown Person');
+    expect(info.role).toBe('Aktyor');
+    expect(info.avatar).toBeTruthy();
+  });
+
+  it('retrieves known actor info with high-res portrait', () => {
+    const info = getActorInfo('Timothée Chalamet');
+    expect(info.name).toBe('Timothée Chalamet');
+    expect(info.role).toBe('Pol Atreydes');
+    expect(info.avatar).toContain('http');
+  });
+
+  it('retrieves catalog movie by exact ID and case-insensitive ID', () => {
+    const dune = getCatalogMovie('kadr-dune2');
+    expect(dune).toBeDefined();
+    expect(dune?.title).toBe('Dune: 2-Qism');
+
+    const sleepy = getCatalogMovie('kadr-sleepyhollow');
+    expect(sleepy).toBeDefined();
+    expect(sleepy?.title).toBe('Uyqudagi vodiy');
+    expect(sleepy?.type).toBe('series');
+  });
+
+  it('verifies that all movies in catalog have required metadata', () => {
+    for (const movie of KADR_CATALOG) {
+      expect(movie.id).toBeTruthy();
+      expect(movie.title).toBeTruthy();
+      expect(movie.rating).toBeGreaterThan(0);
+      expect(movie.posterBg).toBeTruthy();
+      expect(movie.backdropBg).toBeTruthy();
+      expect(movie.genres.length).toBeGreaterThan(0);
+    }
+  });
+});

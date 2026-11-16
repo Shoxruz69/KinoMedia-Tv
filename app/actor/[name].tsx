@@ -1,0 +1,299 @@
+import React, { useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Dimensions,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import * as Haptics from 'expo-haptics';
+
+import { MovieCard } from '../../src/components/MovieCard';
+import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const GRID_PADDING = 16;
+const GRID_GAP = 10;
+const GRID_COLS = 3;
+const CARD_WIDTH = Math.floor(
+  (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS
+);
+const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52);
+
+/**
+ * Actor Filmography Screen (video_2.mp4 specification)
+ * Shows ONLY movies and series available on the KADR platform for the selected actor.
+ * Zero Liquid Glass - Solid Obsidian Dark (#080C12) + Electric Cyan (#1AD2F3).
+ */
+export default function ActorFilmographyScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ name: string; avatar?: string; role?: string }>();
+
+  const rawName = params.name ? decodeURIComponent(params.name) : 'Aktyor';
+  const actorInfo = useMemo(() => {
+    const info = getActorInfo(rawName);
+    return {
+      name: info.name,
+      avatar: params.avatar || info.avatar,
+      role: params.role || info.role,
+    };
+  }, [rawName, params.avatar, params.role]);
+
+  // Query platform catalog for movies featuring this actor
+  const actorMovies = useMemo(() => {
+    return getMoviesByActor(rawName);
+  }, [rawName]);
+
+  const handleMoviePress = (movie: any) => {
+    try {
+      void Haptics.selectionAsync();
+    } catch {
+      // fallback
+    }
+    router.push({
+      pathname: '/movie/[id]',
+      params: { id: movie.id },
+    });
+  };
+
+  return (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      {/* 1. TOP NAVIGATION BAR */}
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          style={styles.circleBackBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Orqaga"
+        >
+          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+        </Pressable>
+
+        <Text style={styles.topBarTitle} numberOfLines={1}>
+          {actorInfo.name}
+        </Text>
+
+        <View style={styles.topBarSpacer} />
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + 48 },
+        ]}
+      >
+        {/* 2. ACTOR HERO (Circular Portrait + Name + Character Role) */}
+        <View style={styles.actorHeroSection}>
+          <View style={styles.portraitRing}>
+            <Image
+              source={{ uri: actorInfo.avatar }}
+              style={styles.portraitImage}
+              contentFit="cover"
+              transition={250}
+            />
+          </View>
+
+          <Text style={styles.actorNameHeading}>{actorInfo.name}</Text>
+          <Text style={styles.actorRoleSub}>{actorInfo.role}</Text>
+
+          {/* Platform Availability Pill */}
+          <View style={styles.platformBadgePill}>
+            <Ionicons name="film-outline" size={13} color="#1AD2F3" />
+            <Text style={styles.platformBadgeText}>
+              KADR dagi filmlari ({actorMovies.length})
+            </Text>
+          </View>
+        </View>
+
+        {/* 3. PLATFORM-FILTERED MOVIES GRID (ONLY MOVIES AVAILABLE ON KADR!) */}
+        <View style={styles.gridSection}>
+          <View style={styles.gridSectionHeader}>
+            <View style={styles.headerCyanBar} />
+            <Text style={styles.gridSectionTitle}>Filmlar va seriallar</Text>
+          </View>
+
+          {actorMovies.length === 0 ? (
+            <View style={styles.emptyWrap}>
+              <Ionicons name="film-outline" size={42} color="#8492A6" />
+              <Text style={styles.emptyTitle}>Hozircha filmlar mavjud emas</Text>
+              <Text style={styles.emptyDesc}>
+                Ushbu aktyor ishtirokidagi yangi filmlar tez orada platformaga qo'shiladi.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.moviesGrid}>
+              {actorMovies.map(movie => (
+                <MovieCard
+                  key={movie.id}
+                  movie={{
+                    id: movie.id,
+                    title: movie.title,
+                    rating: movie.rating,
+                    posterBg: movie.posterBg,
+                    year: movie.year,
+                    tier: movie.tier,
+                    isFree: movie.isFree,
+                    access: movie.access,
+                  }}
+                  width={CARD_WIDTH}
+                  height={CARD_HEIGHT}
+                  onPress={() => handleMoviePress(movie)}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#080C12',
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    height: 54,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  circleBackBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topBarTitle: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+    flex: 1,
+    textAlign: 'center',
+    marginHorizontal: 10,
+  },
+  topBarSpacer: {
+    width: 38,
+  },
+  scrollContent: {
+    paddingTop: 16,
+  },
+  actorHeroSection: {
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+  },
+  portraitRing: {
+    width: 132,
+    height: 132,
+    borderRadius: 66,
+    borderWidth: 2,
+    borderColor: 'rgba(26, 210, 243, 0.65)',
+    padding: 3,
+    backgroundColor: '#131922',
+    shadowColor: '#1AD2F3',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 8,
+    marginBottom: 12,
+  },
+  portraitImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 63,
+  },
+  actorNameHeading: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+    textAlign: 'center',
+  },
+  actorRoleSub: {
+    color: '#8492A6',
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  platformBadgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(26, 210, 243, 0.35)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 9999,
+    marginTop: 12,
+  },
+  platformBadgeText: {
+    color: '#1AD2F3',
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  gridSection: {
+    marginTop: 18,
+    paddingHorizontal: GRID_PADDING,
+  },
+  gridSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 14,
+  },
+  headerCyanBar: {
+    width: 4,
+    height: 18,
+    borderRadius: 2,
+    backgroundColor: '#1AD2F3',
+  },
+  gridSectionTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  moviesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: GRID_GAP,
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  emptyDesc: {
+    color: '#8492A6',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+});
