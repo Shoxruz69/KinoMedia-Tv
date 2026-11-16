@@ -22,15 +22,6 @@ import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { localArt } from '../../assets/art';
 import { radii, spacing } from '../../src/theme/tokens';
 
-const WALLPAPER_TITLES: Record<string, string> = {
-  'wallpaper-interstellar': 'Interstellar',
-  'wallpaper-dune': 'Dune: 2-Qism',
-  'wallpaper-bladerunner': 'Blade Runner 2049',
-  'wallpaper-gladiator': 'Gladiator II',
-  'wallpaper-oppenheimer': 'Oppenheimer',
-  'wallpaper-matrix': 'Matrix Neo',
-};
-
 type ProfileSheetType =
   | null
   | 'downloads'
@@ -151,7 +142,6 @@ export default function ProfileScreen() {
   const activeProfile = useAppStore(s => s.activeProfile);
   const logout = useAppStore(s => s.logout);
   const favorites = useAppStore(s => s.favorites);
-  const selectedWallpaper = useAppStore(s => s.selectedWallpaper);
 
   // Active Bottom Sheet / Modal state
   const [activeSheet, setActiveSheet] = useState<ProfileSheetType>(null);
@@ -172,14 +162,6 @@ export default function ProfileScreen() {
   const [cacheSize, setCacheSize] = useState('340 MB');
   const [isClearingCache, setIsClearingCache] = useState(false);
   const [isCacheCleaned, setIsCacheCleaned] = useState(false);
-
-  // Active wallpaper metadata
-  const currentWallpaperKey =
-    (selectedWallpaper as keyof typeof localArt) || 'wallpaper-interstellar';
-  const currentWallpaperThumb =
-    localArt[currentWallpaperKey] || localArt['wallpaper-interstellar'];
-  const currentWallpaperTitle =
-    WALLPAPER_TITLES[selectedWallpaper] || 'Interstellar';
 
   // Calculated storage size for downloads
   const totalDownloadBytes = downloadList.reduce((acc, item) => {
@@ -308,12 +290,12 @@ export default function ProfileScreen() {
               <View style={styles.heroInfoCol}>
                 <View style={styles.userNameRow}>
                   <Text style={styles.userNameText}>
-                    {activeProfile?.name || 'Sardor Aliyev'}
+                    {activeProfile?.name || 'Shoxruz'}
                   </Text>
                   <Ionicons name="checkmark-circle" size={18} color="#ffffff" />
                 </View>
                 <Text style={styles.userHandleText}>
-                  {user?.phone ? `@sardor_kadr • ${user.phone}` : '@sardor_kadr • +998 90 ••••• 77'}
+                  {`@${(activeProfile?.name || 'shoxruz').toLowerCase().replace(/\s+/g, '_')} • ${user?.phone || '+998 90 123 45 67'}`}
                 </Text>
                 <View style={styles.rankPill}>
                   <Ionicons name="ribbon-outline" size={13} color="#ffffff" />
@@ -369,65 +351,7 @@ export default function ProfileScreen() {
             </View>
           </GlassSurface>
 
-          {/* B. Ilova Foni & Atmosfera Section */}
-          <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionHeaderTitle}>ILOVA FONI & ATMOSFERA</Text>
-              <View style={styles.activeWallpaperIndicatorPill}>
-                <View style={styles.pulseDot} />
-                <Text style={styles.activeWallpaperIndicatorText}>
-                  {currentWallpaperTitle}
-                </Text>
-              </View>
-            </View>
-
-            <Pressable
-              onPress={() => {
-                triggerHaptic('selection');
-                router.push('/(auth)/wallpaper');
-              }}
-              style={styles.wallpaperBannerTouch}
-            >
-              <GlassSurface
-                variant="card"
-                radius={radii.card}
-                style={styles.wallpaperBannerGlass}
-                contentStyle={styles.wallpaperBannerInner}
-              >
-                <View style={styles.wallpaperThumbWrap}>
-                  <Image
-                    source={currentWallpaperThumb}
-                    style={styles.wallpaperThumbImage}
-                    contentFit="cover"
-                  />
-                  <View style={styles.wallpaperThumbOverlay}>
-                    <Ionicons name="color-palette-outline" size={18} color="#ffffff" />
-                  </View>
-                </View>
-
-                <View style={styles.wallpaperBannerInfo}>
-                  <View style={styles.wallpaperTitleRow}>
-                    <Text style={styles.wallpaperBannerTitle}>
-                      Kinematik Fonni Tanlash
-                    </Text>
-                    <View style={styles.countBadgePill}>
-                      <Text style={styles.countBadgeText}>10 FON</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.wallpaperBannerSub}>
-                    Interstellar, Dune 2, Matrix va boshqa afsonaviy fonlar
-                  </Text>
-                </View>
-
-                <View style={styles.selectBtnGlass}>
-                  <Text style={styles.selectBtnText}>Tanlash</Text>
-                  <Ionicons name="sparkles" size={13} color="#ffffff" />
-                </View>
-              </GlassSurface>
-            </Pressable>
-          </View>
-
-          {/* C. Tezkor Statistika Vidjeti (3 Column Glass Triplet) */}
+          {/* B. Tezkor Statistika Vidjeti (3 Column Glass Triplet) */}
           <View style={styles.statsTripletRow}>
             {/* Stat 1: Tomosha vaqti -> Opens History Sheet */}
             <Pressable

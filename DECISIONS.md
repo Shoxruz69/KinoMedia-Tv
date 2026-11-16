@@ -350,26 +350,18 @@ This document tracks all design and implementation decisions made in accordance 
 - **Verification & Mathematical Helpers (`src/ui/heroCarouselMath.ts`)**:
   - Exported `computePagingOffset` and `calculateSettledIndex` with unit tests in `src/__tests__/heroCarouselMath.test.ts`.
 
-## 24. Rock-Solid Smooth Horizontal Curtain Hero Slider (Zero rotateY, Zero Desync)
-- **Elimination of rotateY Squashing & Jitter**:
-  - Completely replaced `rotateY(-108deg)` 3D transforms with a pure, high-performance horizontal curtain slide (`translate3d` / `translateX`). Posters remain flat, crisp, and full-bleed at all times with zero vertical squashing or perspective distortion.
-- **Self-Contained Slide Architecture (Zero Image/Title Desynchronization)**:
-  - Each slide card encapsulates its own artwork image, dark outgoing scrim, bottom gradient scrim, and centered `<h2>` / `<Text>` movie title inside a single `overflow: hidden` container.
-  - Image and title are inextricably bound together in the same component tree, guaranteeing that a movie title can never lag behind or mismatch its corresponding artwork during fast bidirectional swipes.
-- **Symmetric Bidirectional Physics & Natural Cinema Depth**:
-  - **Swiping Left (Next Slide, `dir = 1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the right (`width -> 0`) at 1:1 finger tracking speed with top curtain depth shadow (`0 0 32px rgba(0,0,0,0.75)` / `elevation: 16`).
-    - Outgoing slide (base layer, `zIndex: 10`) slips left subtly behind it (`0 -> -0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Swiping Right (Previous Slide, `dir = -1`)**:
-    - Incoming slide (top layer, `zIndex: 20`) glides in smoothly from the left (`-width -> 0`) at 1:1 finger tracking speed.
-    - Outgoing slide (base layer, `zIndex: 10`) slips right subtly behind it (`0 -> 0.32 * width`) with a soft dark scrim overlay (`opacity: 0 -> 0.45`).
-  - **Timing & Curves**: Apple-standard deceleration curve `Easing.bezier(0.22, 1, 0.36, 1)`, `340ms - 420ms` duration.
-- **Singleton Timer Management & Strict Gesture Locks**:
-  - Cancel any running timer immediately on gesture start (`onBegin`), preventing timer collision and abrupt jumps while dragging.
-  - Single timeout instance restarted only after transition settles and finger is released.
-  - Direct tap (< 6px movement) smoothly opens movie detail view (`onSlidePress(movieId)`).
-- **Interactive Prototype & Math Verification**:
-  - Updated `Kadr — yangi logo va dizayn.html` with drop-in horizontal curtain slider and singleton auto-play controller.
-  - Added `computeCurtainSlider` math helper in `src/ui/heroCarouselMath.ts` and unit tests in `src/__tests__/heroCarouselMath.test.ts`.
+## 25. Redesign Auth / Registration in Obsidian Dark + Electric Cyan & Remove Wallpaper Picker Everywhere
+- **Removal of Wallpaper Picker ("Orqa fon tanlash") System**:
+  - Removed wallpaper picker onboarding step: Completed registration or Telegram login navigates the user **directly to `Asosiy` (Home)** (`/(tabs)`), completely bypassing the old wallpaper screen.
+  - Removed wallpaper settings from `Profil` (`app/(tabs)/profile.tsx`): Completely removed `"ILOVA FONI & ATMOSFERA"` / `"Kinematik Fonni Tanlash"` section and obsolete wallpaper picker route/modal links.
+  - Standardized background canvas globally to clean, solid Obsidian Dark cinema canvas (`#080C12`) with subtle top ambient cyan glow (`rgba(26, 210, 243, 0.08)`).
+- **Sleek Obsidian Dark + Electric Cyan Auth Screen (`src/ui/AuthScreen.tsx` & `app/(auth)/phone.tsx`)**:
+  - Rebuilt registration screen with:
+    1. **Ismingiz (Full Name)**: Dark slate input box (`#0D131C` / `#131922`), `person-outline` icon, `#1AD2F3` active focus border, min 2 chars validation.
+    2. **Telefon raqamingiz (+998)**: Dark slate input with fixed `+998` badge and vertical divider, auto-formatting phone digits (`XX XXX XX XX`), 9-digit validation.
+    3. **Primary CTA ("Davom etish")**: Full-width Electric Cyan button (`#1AD2F3`, bold `#04131A` text), validates fields, saves user profile (`name`, `phone`) to Zustand store (`user`, `profiles`, `activeProfile`), and navigates directly to `/(tabs)`.
+    4. **Telegram Fast Login ("Telegram orqali kirish")**: Dedicated button (`#131F2B`, border `rgba(42, 171, 238, 0.45)`) with official `#2AABEE` Telegram paper-plane SVG, sets user profile and navigates directly to `/(tabs)`.
+  - Profile screen dynamically displays the user's registered name (`activeProfile.name`) and handle/phone (`user.phone`).
+
 
 
