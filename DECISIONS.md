@@ -38,8 +38,8 @@ This document tracks all design and implementation decisions made in accordance 
   - Full-bleed backdrop with scaled cosmic/movie imagery, darkened with a vertical `#0A0E1A` gradient (40%/30%/60% alpha), and 3 large chromatic glowing orbs (cyan, amber, blue) animated with smooth 20-30s drift loops in Reanimated.
 - **Local Asset Autonomy**:
   - All 10 design images from `liquid/code.html` downloaded into `assets/art/` and statically indexed in `assets/art/index.ts`. No runtime remote image dependency.
-- **Stitch Glass-Sphere Logo**:
-  - Exact SVG implementation in `src/components/KadrLogo.tsx` with top sky-blue gradient `#7DD3FC → #0284C7`, bottom amber `#FDE047 → #D97706`, white highlight ellipses, 2.6px split line, and 1.2px rim, paired with `KADR` (with 6px cyan glowing dot) and `CINEMA AI` uppercase subtitle.
+- **Stitch Glass-Sphere Logo (Updated to Official Logo in Section 26)**:
+  - SVG implementation in `src/components/KadrLogo.tsx` paired with `Kadr •` and `KINO BIR ZUMDA` uppercase subtitle (previously `CINEMA AI`).
 - **Floating 5-Tab Bar & Hero Carousel**:
   - Floating pill container with sliding spring lens capsule behind active tab.
   - Parallax push hero carousel with Reanimated progress mapping (`translateX = (1 - p) * W` for incoming, `-p * 0.3 * W` with scrim dimming for outgoing).
@@ -362,6 +362,23 @@ This document tracks all design and implementation decisions made in accordance 
     3. **Primary CTA ("Davom etish")**: Full-width Electric Cyan button (`#1AD2F3`, bold `#04131A` text), validates fields, saves user profile (`name`, `phone`) to Zustand store (`user`, `profiles`, `activeProfile`), and navigates directly to `/(tabs)`.
     4. **Telegram Fast Login ("Telegram orqali kirish")**: Dedicated button (`#131F2B`, border `rgba(42, 171, 238, 0.45)`) with official `#2AABEE` Telegram paper-plane SVG, sets user profile and navigates directly to `/(tabs)`.
   - Profile screen dynamically displays the user's registered name (`activeProfile.name`) and handle/phone (`user.phone`).
+
+## 26. Official Kadr Brand Logo & Tagline Update ("Kadr • KINO BIR ZUMDA")
+- **Official Brand Mark & Split Glass-Sphere Geometry (`src/components/KadrLogo.tsx`)**:
+  - Implemented the official split glass sphere geometry matching `image_cfa88e.png`:
+    - **Top Hemisphere**: Glossy sky-blue to deep-cyan gradient (`#BAE6FD` → `#38BDF8` → `#0284C7`) with oval specular highlight (`#FFFFFF` 85% opacity, rotated -12°), curved white edge reflection along upper rim, and soft cyan ambient glow (`#38BDF8`).
+    - **Bottom Hemisphere**: Glossy golden-yellow to warm-amber gradient (`#FDE047` → `#F59E0B` → `#D97706`) with warm inner reflection arc (`#FEF08A` 45% opacity) and bottom rim highlight.
+    - **Center Divider**: Crisp tilted white light-beam line from `(4, 54)` to `(96, 46)` with `strokeWidth: 2.8` and rounded caps.
+    - **Obsidian Dark App Tile (`showAppTile={true}`)**: Dark rounded-square tile `#0B1018` with subtle border `rgba(255, 255, 255, 0.12)` and shadow matching `image_cfa88e.png`.
+- **Wordmark & Tagline Standardization**:
+  - **Brand Name**: Exact title-case bold **`Kadr`** (`fontWeight: '800'`), followed immediately by glowing electric cyan dot `•` (`#26D7F8`).
+  - **Tagline**: Fully retired `"CINEMA AI"` across all screens, headers, auth, splash, and documentation, replacing it with **`"KINO BIR ZUMDA"`** in cyan (`#26D7F8`, uppercase, tracking `0.16em` / `1.6px - 2.2px`).
+- **Global Application**:
+  - **Top App Headers**: Left-aligned compact 36px/38px Glass Sphere + horizontal `Kadr •` and `KINO BIR ZUMDA` stack across `Asosiy`, `Qidiruv`, `Treylerlar`, `Sevimlilar`, `Profil`. Clean right side.
+  - **Auth Screen (`src/ui/AuthScreen.tsx`)**: Hero 84px dark obsidian app tile housing the 60px Glass Sphere, with centered stacked `Kadr •` (`28px`) and `KINO BIR ZUMDA` (`10.5px`).
+  - **Welcome Screen (`app/(auth)/welcome.tsx`)**: Stacked hero logo with dark obsidian tile and official tagline.
+  - **Store & Splash Assets (`scripts/generate-assets.mjs` & `assets/`)**: Generated pixel-perfect `icon.png` (1024x1024), `adaptive-icon.png`, `adaptive-icon-monochrome.png`, `splash.png` (1242x2688), and `favicon.png` on `#080C12` background.
+  - **Expo Configuration (`app.json`)**: Updated background color to `#080C12` matching the Obsidian Dark cinema aesthetic.
 
 
 

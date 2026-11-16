@@ -159,11 +159,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         >
           {/* Brand Logo Header */}
           <View style={styles.header}>
-            <KadrLogo size={46} />
-            <Text style={styles.brandTitle}>
-              KADR <Text style={{ color: '#1AD2F3' }}>•</Text>
-            </Text>
-            <Text style={styles.brandSub}>CINEMA AI</Text>
+            <KadrLogo size={60} layout="stacked" showAppTile={true} />
           </View>
 
           {/* Form Card */}
@@ -296,20 +292,6 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     marginBottom: 28,
-  },
-  brandTitle: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-    marginTop: 10,
-  },
-  brandSub: {
-    color: '#8492A6',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 2.5,
-    marginTop: 2,
   },
   card: {
     backgroundColor: '#131922',

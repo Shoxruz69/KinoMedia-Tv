@@ -79,7 +79,7 @@ export default function PartyHubScreen() {
       {/* Top Header matching Screen 6 */}
       <View style={styles.topBar}>
         <View style={styles.topLogoRow}>
-          <KadrLogo size={24} />
+          <KadrLogo size={24} layout="emblem" />
           <Text style={styles.topBarTitle}>BIRGA KO‘RISH</Text>
         </View>
         <TouchableOpacity

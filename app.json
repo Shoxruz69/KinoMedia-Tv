@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "kadr",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#150509",
+    "backgroundColor": "#080C12",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "uz.kadr.app",
@@ -18,7 +18,7 @@
       "userInterfaceStyle": "dark",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#150509",
+        "backgroundColor": "#080C12",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -32,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#150509",
+          "backgroundColor": "#080C12",
           "image": "./assets/splash.png",
           "imageWidth": 200
         }

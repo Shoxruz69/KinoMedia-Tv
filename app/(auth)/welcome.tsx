@@ -48,11 +48,7 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
       <View style={styles.centerSection}>
-        <KadrLogo size={96} />
-        <Text style={styles.brandTitle}>
-          Kadr<Text style={styles.brandAccent}>.</Text>
-        </Text>
-        <Text style={styles.tagline}>{t('auth.welcomeTitle', 'Kino bir zumda')}</Text>
+        <KadrLogo size={80} layout="stacked" showAppTile={true} />
         <Text style={styles.subtitle}>{t('auth.welcomeSubtitle', 'Sevimli filmlar va seriallar yuqori sifatda')}</Text>
       </View>
 
