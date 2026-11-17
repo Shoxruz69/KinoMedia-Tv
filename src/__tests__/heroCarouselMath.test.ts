@@ -5,6 +5,9 @@ import {
   computeCurtainSlider,
   computePagingOffset,
   calculateSettledIndex,
+  calculateVerticalSettledIndex,
+  computeVerticalCardInterpolation,
+  VERTICAL_SNAP_INTERVAL,
 } from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
@@ -205,5 +208,43 @@ describe('Native Horizontal Paging Math', () => {
     expect(calculateSettledIndex(-100, width, total)).toBe(0);
     expect(calculateSettledIndex(3000, width, total)).toBe(4);
     expect(calculateSettledIndex(0, 0, total)).toBe(0);
+  });
+});
+
+describe('CineRama Vertical Hero Banner Math', () => {
+  const snap = VERTICAL_SNAP_INTERVAL; // 328
+  const total = 5;
+
+  it('calculates settled index correctly from vertical scroll offset', () => {
+    expect(calculateVerticalSettledIndex(0, snap, total)).toBe(0);
+    expect(calculateVerticalSettledIndex(320, snap, total)).toBe(1);
+    expect(calculateVerticalSettledIndex(340, snap, total)).toBe(1);
+    expect(calculateVerticalSettledIndex(656, snap, total)).toBe(2);
+  });
+
+  it('clamps vertical settled index safely within bounds', () => {
+    expect(calculateVerticalSettledIndex(-100, snap, total)).toBe(0);
+    expect(calculateVerticalSettledIndex(2500, snap, total)).toBe(4);
+    expect(calculateVerticalSettledIndex(0, 0, total)).toBe(0);
+  });
+
+  it('computes scale and opacity correctly for active center card', () => {
+    // Exactly at index 1
+    const res = computeVerticalCardInterpolation(328, 1, snap);
+    expect(res.scale).toBeCloseTo(1.0);
+    expect(res.opacity).toBeCloseTo(1.0);
+  });
+
+  it('computes scale and opacity correctly for adjacent peeking cards', () => {
+    // When scroll is at index 0 (scrollY = 0), card 1 is one interval away
+    const res = computeVerticalCardInterpolation(0, 1, snap);
+    expect(res.scale).toBeCloseTo(0.90);
+    expect(res.opacity).toBeCloseTo(0.42);
+  });
+
+  it('computes smooth half-way transition during vertical swipe', () => {
+    const res = computeVerticalCardInterpolation(164, 1, snap); // half-way to card 1
+    expect(res.scale).toBeCloseTo(0.95);
+    expect(res.opacity).toBeCloseTo(0.71);
   });
 });

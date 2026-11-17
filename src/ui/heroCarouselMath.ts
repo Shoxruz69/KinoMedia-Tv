@@ -46,6 +46,44 @@ export function calculateSettledIndex(
   return Math.max(0, Math.min(total - 1, raw));
 }
 
+export const VERTICAL_CARD_HEIGHT = 316;
+export const VERTICAL_CARD_SPACING = 12;
+export const VERTICAL_SNAP_INTERVAL = 328; // 316 + 12
+export const VERTICAL_STAGE_HEIGHT = 364;
+
+/**
+ * Calculates settled index from vertical scroll offset
+ */
+export function calculateVerticalSettledIndex(
+  offsetY: number,
+  snapInterval: number = VERTICAL_SNAP_INTERVAL,
+  total: number = 5
+): number {
+  if (snapInterval <= 0 || total <= 0) return 0;
+  const raw = Math.round(offsetY / snapInterval);
+  return Math.max(0, Math.min(total - 1, raw));
+}
+
+/**
+ * Computes scale and opacity for vertical peeking cards based on scroll position
+ * Active center card: scale = 1.0, opacity = 1.0
+ * Inactive peeking cards: scale = 0.90, opacity = 0.42
+ */
+export function computeVerticalCardInterpolation(
+  scrollY: number,
+  index: number,
+  snapInterval: number = VERTICAL_SNAP_INTERVAL
+): { scale: number; opacity: number } {
+  const currentOffset = index * snapInterval;
+  const diff = Math.abs(scrollY - currentOffset);
+  const progress = Math.min(1, diff / snapInterval);
+
+  return {
+    scale: 1 - progress * 0.1, // 1.0 -> 0.90
+    opacity: 1 - progress * 0.58, // 1.0 -> 0.42
+  };
+}
+
 export interface CurtainSliderTransform {
   incomingTranslateX: number;
   outgoingTranslateX: number;

@@ -17,7 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { KadrBrand } from '../../src/components/KadrLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
-import { HeroCarousel } from '../../src/ui/HeroCarousel';
+import { VerticalHeroBanner } from '../../src/ui/VerticalHeroBanner';
 import { MovieCard } from '../../src/components/MovieCard';
 import { Row } from '../../src/components/Row';
 import { RowSkeleton } from '../../src/components/Skeleton';
@@ -169,8 +169,8 @@ export default function HomeScreen() {
             />
           }
         >
-          {/* 1. Hero Parallax Carousel on Top */}
-          <HeroCarousel onSlidePress={handleMoviePress} />
+          {/* 1. CineRama-style Vertical Hero Banner on Top (Up/Down Paging & Peek) */}
+          <VerticalHeroBanner onSlidePress={handleMoviePress} />
 
           {/* 2. Section: Davom ettirish (Continue Watching Landscape Cards) */}
           <View style={styles.sectionWrap}>
