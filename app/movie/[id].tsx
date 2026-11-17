@@ -496,13 +496,13 @@ export default function MovieDetailScreen() {
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Top Navigation Row: Back Button + Centered Title + Share & Fav Buttons */}
+          {/* Top Navigation Row: Back Button + Centered Title + Prominent Share Button Alone */}
           <View style={[styles.heroNavRow, { paddingTop: insets.top + 8 }]}>
             <Pressable
               onPress={() => safeBack(router)}
               accessibilityRole="button"
               accessibilityLabel="Orqaga"
-              style={styles.circleSolidBtn}
+              style={styles.backBtn}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
@@ -512,29 +512,15 @@ export default function MovieDetailScreen() {
               {title}
             </Text>
 
-            <View style={styles.topRightActionsRow}>
-              <Pressable
-                onPress={handleShare}
-                accessibilityRole="button"
-                accessibilityLabel="Ulashish"
-                style={styles.circleSolidBtn}
-              >
-                <Ionicons name="share-social-outline" size={18} color="#FFFFFF" />
-              </Pressable>
-
-              <Pressable
-                onPress={handleToggleFav}
-                accessibilityRole="button"
-                accessibilityLabel="Sevimlilar"
-                style={styles.circleSolidBtn}
-              >
-                <Ionicons
-                  name={isFavorite ? 'heart' : 'heart-outline'}
-                  size={19}
-                  color={isFavorite ? '#FF4D6D' : '#FFFFFF'}
-                />
-              </Pressable>
-            </View>
+            {/* Slightly Larger Share Button Alone in Top-Right Corner */}
+            <Pressable
+              onPress={handleShare}
+              accessibilityRole="button"
+              accessibilityLabel="Ulashish"
+              style={styles.shareBtnLarge}
+            >
+              <Ionicons name="share-social-outline" size={22} color="#FFFFFF" />
+            </Pressable>
           </View>
 
           {/* Center Play Button Trigger */}
@@ -573,36 +559,54 @@ export default function MovieDetailScreen() {
           </Text>
         </View>
 
-        {/* 3. BIG ACTION BUTTONS ROW: [▶ Tomosha qilish] + [↓] ONLY */}
-        <View style={styles.cinematicActionsRow}>
-          <Pressable
-            onPress={() => handleWatch()}
-            style={styles.cinematicWatchBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Tomosha qilish"
-          >
-            <LinearGradient
-              colors={['#00C4E8', '#26DCFA']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.cinematicWatchGradient}
-            >
-              <Ionicons name="play" size={19} color="#04131A" />
-              <Text style={styles.cinematicWatchText}>Tomosha qilish</Text>
-            </LinearGradient>
-          </Pressable>
-
-          {/* Download Button */}
+        {/* 3. BALANCED 3-BUTTON CTA ROW: [ Download (Left) ] + [ ▶ Tomosha qilish (Center) ] + [ Like Heart (Right) ] */}
+        <View style={styles.ctaRow}>
+          {/* 1. Left: Download / Yuklanmalar */}
           <Pressable
             onPress={handleDownload}
-            style={styles.cinematicSquareBtn}
             accessibilityRole="button"
             accessibilityLabel="Yuklab olish"
+            style={({ pressed }) => [
+              styles.sideActionBtn,
+              pressed && { opacity: 0.85 },
+            ]}
           >
             <Ionicons
               name={isDownloaded ? 'checkmark-circle' : 'download-outline'}
-              size={20}
+              size={22}
               color={isDownloaded ? '#1AD2F3' : '#FFFFFF'}
+            />
+          </Pressable>
+
+          {/* 2. Center: Primary Cyan Watch Button */}
+          <Pressable
+            onPress={() => handleWatch()}
+            accessibilityRole="button"
+            accessibilityLabel="Tomosha qilish"
+            style={({ pressed }) => [
+              styles.watchPrimaryBtn,
+              pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
+            ]}
+          >
+            <Ionicons name="play" size={18} color="#04131A" />
+            <Text style={styles.watchPrimaryText}>Tomosha qilish</Text>
+          </Pressable>
+
+          {/* 3. Right: Like / Favorite Heart Button */}
+          <Pressable
+            onPress={handleToggleFav}
+            accessibilityRole="button"
+            accessibilityLabel="Sevimlilar"
+            style={({ pressed }) => [
+              styles.sideActionBtn,
+              isFavorite && styles.sideActionBtnLiked,
+              pressed && { opacity: 0.85 },
+            ]}
+          >
+            <Ionicons
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={22}
+              color={isFavorite ? '#FF4D6D' : '#FFFFFF'}
             />
           </Pressable>
         </View>
@@ -992,7 +996,7 @@ export default function MovieDetailScreen() {
           <View style={styles.genreModalHeader}>
             <Pressable
               onPress={() => setSelectedGenreModal(null)}
-              style={styles.circleSolidBtn}
+              style={styles.backBtn}
               accessibilityRole="button"
               accessibilityLabel="Yopish"
             >
@@ -1093,20 +1097,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 12,
   },
-  circleSolidBtn: {
+  backBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topRightActionsRow: {
-    flexDirection: 'row',
+  shareBtnLarge: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
   },
   centerPlayBtnWrap: {
     position: 'absolute',
@@ -1172,47 +1181,48 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // 3. Action Buttons Row (Tomosha Qilish + Download Only)
-  cinematicActionsRow: {
+  // 3. Balanced 3-Button Primary CTA Row: [ Download (Left) ] + [ ▶ Tomosha qilish (Center) ] + [ Like Heart (Right) ]
+  ctaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     paddingHorizontal: 16,
-    gap: 12,
-    marginTop: 14,
+    marginTop: 16,
   },
-  cinematicWatchBtn: {
-    flex: 1,
-    height: 50,
+  sideActionBtn: {
+    width: 52,
+    height: 52,
     borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 5,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cinematicWatchGradient: {
-    width: '100%',
-    height: '100%',
+  sideActionBtnLiked: {
+    borderColor: 'rgba(255, 77, 109, 0.45)',
+    backgroundColor: 'rgba(255, 77, 109, 0.10)',
+  },
+  watchPrimaryBtn: {
+    flex: 1,
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: '#1AD2F3',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    shadowColor: '#1AD2F3',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 6,
   },
-  cinematicWatchText: {
+  watchPrimaryText: {
+    color: '#04131A',
     fontSize: 15,
     fontWeight: '800',
-    color: '#04131A',
-  },
-  cinematicSquareBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    letterSpacing: -0.2,
   },
 
   // 4. Interactive Genre Chips

@@ -57,13 +57,15 @@ export default function WelcomeScreen() {
           title={t('auth.loginPhone', 'Telefon raqami bilan kirish')}
           onPress={() => router.push('/(auth)/phone')}
           variant="primary"
-          style={styles.actionBtn}
+          style={styles.phoneBtn}
+          textStyle={styles.phoneBtnText}
         />
         <Button
           title={t('auth.loginTelegram', 'Telegram orqali kirish')}
           onPress={() => router.push('/(auth)/telegram')}
           variant="secondary"
-          style={styles.actionBtn}
+          style={styles.telegramBtn}
+          textStyle={styles.telegramBtnText}
         />
         <Button
           title={t('auth.continueAsGuest', 'Mehmon sifatida kirish')}
@@ -71,6 +73,7 @@ export default function WelcomeScreen() {
           loading={guestLoading}
           variant="ghost"
           style={styles.guestBtn}
+          textStyle={styles.guestBtnText}
         />
       </View>
     </View>
@@ -97,12 +100,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   brandAccent: {
-    color: colors.gold,
+    color: colors.cyan,
   },
   tagline: {
     fontSize: typography.sizes.title,
     fontWeight: typography.fontWeights.bold,
-    color: colors.gold,
+    color: colors.cyan,
     marginTop: spacing.xs,
   },
   subtitle: {
@@ -115,12 +118,40 @@ const styles = StyleSheet.create({
   buttonSection: {
     width: '100%',
   },
-  actionBtn: {
+  phoneBtn: {
     marginVertical: spacing.xs,
     width: '100%',
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: '#1AD2F3',
+  },
+  phoneBtnText: {
+    color: '#04131A',
+    fontWeight: '800',
+    fontSize: 15,
+  },
+  telegramBtn: {
+    marginVertical: spacing.xs,
+    width: '100%',
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  telegramBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 15,
   },
   guestBtn: {
     marginTop: spacing.xs,
     width: '100%',
+    height: 48,
+  },
+  guestBtnText: {
+    color: '#1AD2F3',
+    fontWeight: '700',
+    fontSize: 14,
   },
 });

@@ -63,14 +63,14 @@ export function Button({
     switch (variant) {
       case 'primary':
         variantStyle = {
-          backgroundColor: colors.gold,
+          backgroundColor: colors.primary,
         };
         break;
       case 'secondary':
         variantStyle = {
-          backgroundColor: colors.surface,
+          backgroundColor: '#131922',
           borderWidth: 1,
-          borderColor: colors.border,
+          borderColor: 'rgba(255, 255, 255, 0.12)',
         };
         break;
       case 'danger':
@@ -91,13 +91,13 @@ export function Button({
   const getTextColor = () => {
     switch (variant) {
       case 'primary':
-        return colors.textDark;
+        return '#04131A';
       case 'secondary':
-        return colors.cream;
+        return '#FFFFFF';
       case 'danger':
         return '#FFFFFF';
       case 'ghost':
-        return colors.gold;
+        return colors.primary;
     }
   };
 
