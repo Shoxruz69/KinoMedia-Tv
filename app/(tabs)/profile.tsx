@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 
 import { useAppStore } from '../../src/store';
-import { KadrBrand } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { localArt } from '../../assets/art';
@@ -194,7 +194,7 @@ export default function ProfileScreen() {
   };
 
   const handleSupportOpen = async () => {
-    const url = 'https://t.me/kadr_support_bot';
+    const url = 'https://t.me/kinomedia_support_bot';
     try {
       const supported = await Linking.canOpenURL(url);
       if (supported) {
@@ -241,7 +241,7 @@ export default function ProfileScreen() {
         {/* 1. Transparent Glass Header (Pure Liquid Glass Bar without right icons) */}
         <View style={[styles.header, { paddingTop: insets.top }]}>
           <View style={styles.headerInner}>
-            <KadrBrand size={38} />
+            <KinoMediaLogo size={34} />
           </View>
         </View>
 
@@ -313,7 +313,7 @@ export default function ProfileScreen() {
                   </View>
                   <View>
                     <View style={styles.proBadgeRow}>
-                      <Text style={styles.proTitleText}>Kadr PRO</Text>
+                      <Text style={styles.proTitleText}>KinoMedia PRO</Text>
                       <View style={styles.proActiveTag}>
                         <Text style={styles.proActiveTagText}>FAOL</Text>
                       </View>
@@ -483,7 +483,7 @@ export default function ProfileScreen() {
                 <View style={styles.storageLegendItem}>
                   <View style={styles.storageLegendDot} />
                   <Text style={styles.storageLegendLabel}>
-                    Kadr filmlari ({totalDownloadGbFormatted})
+                    KinoMedia filmlari ({totalDownloadGbFormatted})
                   </Text>
                 </View>
                 <Text style={styles.storageLegendTotal}>
@@ -705,7 +705,7 @@ export default function ProfileScreen() {
                       </View>
                     </View>
                     <Text style={styles.rowSubText}>
-                      Telegram orqali tezkor aloqa: @kadr_support_bot
+                      Telegram orqali tezkor aloqa: @kinomedia_support_bot
                     </Text>
                   </View>
                 </View>
@@ -718,7 +718,7 @@ export default function ProfileScreen() {
 
               <View style={styles.rowDivider} />
 
-              {/* Row 3: Kadr ilova versiyasi */}
+              {/* Row 3: KinoMedia ilova versiyasi */}
               <View style={styles.menuRowItem}>
                 <View style={styles.menuRowLeft}>
                   <View style={styles.rowIconOrb}>
@@ -729,7 +729,7 @@ export default function ProfileScreen() {
                     />
                   </View>
                   <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Kadr ilova versiyasi</Text>
+                    <Text style={styles.rowTitleText}>KinoMedia ilova versiyasi</Text>
                     <Text style={styles.rowSubText}>
                       v4.2.0-liquid (Sapphire Glass Edition)
                     </Text>
@@ -760,7 +760,7 @@ export default function ProfileScreen() {
             </Pressable>
 
             <Text style={styles.legalFooterText}>
-              Kadr Inc. • Toshkent, O'zbekiston • Maxfiylik kelishuvi
+              KinoMedia Tv Inc. • Toshkent, O'zbekiston • Maxfiylik kelishuvi
             </Text>
           </View>
         </ScrollView>
@@ -1374,7 +1374,7 @@ export default function ProfileScreen() {
                 <View style={styles.sheetContentWrap}>
                   <View style={styles.sheetHeaderRow}>
                     <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Kadr PRO Obunasi</Text>
+                      <Text style={styles.sheetTitleText}>KinoMedia PRO Obunasi</Text>
                       <Text style={styles.sheetSubText}>
                         4K Ultra HD, Dolby Atmos va barcha filmlar ochiq
                       </Text>
@@ -1488,7 +1488,7 @@ export default function ProfileScreen() {
                         <Ionicons name="gift-outline" size={17} color="#ffffff" />
                       </View>
                       <View style={styles.notifTextCol}>
-                        <Text style={styles.notifTitle}>Kadr PRO imtiyozi</Text>
+                        <Text style={styles.notifTitle}>KinoMedia PRO imtiyozi</Text>
                         <Text style={styles.notifBody}>
                           Sizning PRO obunangiz faol. Barcha filmlardan internetsiz foydalanishingiz mumkin.
                         </Text>

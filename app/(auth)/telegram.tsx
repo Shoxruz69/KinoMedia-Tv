@@ -152,7 +152,7 @@ export default function TelegramScreen() {
             <ActivityIndicator size="large" color={colors.gold} />
           ) : (
             <>
-              <Text style={styles.cardTitle}>@kadr_auth_bot</Text>
+              <Text style={styles.cardTitle}>@kinomedia_auth_bot</Text>
               <Text style={styles.cardDesc}>
                 Tugmani bosing va botda "Start" tugmasini yuboring.
               </Text>

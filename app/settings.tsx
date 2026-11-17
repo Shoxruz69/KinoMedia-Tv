@@ -223,8 +223,8 @@ export default function SettingsScreen() {
 
         {/* App Version Info */}
         <View style={styles.versionContainer}>
-          <Text style={styles.versionText}>Kadr v1.0.0 (Build 2026.11)</Text>
-          <Text style={styles.versionSub}>«Kino bir zumda» — Barcha huquqlar himoyalangan</Text>
+          <Text style={styles.versionText}>KinoMedia Tv v1.0.0 (Build 2026.11)</Text>
+          <Text style={styles.versionSub}>«KinoMedia Tv» — Barcha huquqlar himoyalangan</Text>
         </View>
       </ScrollView>
 

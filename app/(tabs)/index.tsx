@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KadrBrand } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { VerticalHeroBanner } from '../../src/ui/VerticalHeroBanner';
@@ -164,7 +164,7 @@ export default function HomeScreen() {
       <View style={[styles.container, { paddingTop: insets.top }]}>
         {/* Header: Pure Liquid Glass Bar without right profile avatar */}
         <View style={styles.header}>
-          <KadrBrand size={38} />
+          <KinoMediaLogo size={34} />
         </View>
 
         <ScrollView

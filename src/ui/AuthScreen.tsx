@@ -15,7 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { KadrLogo } from '../components/KadrLogo';
+import { KinoMediaLogo } from '../components/KinoMediaLogo';
 import { useAppStore } from '../store';
 
 export interface AuthScreenProps {
@@ -159,7 +159,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         >
           {/* Brand Logo Header */}
           <View style={styles.header}>
-            <KadrLogo size={60} layout="stacked" showAppTile={true} />
+            <KinoMediaLogo size={76} layout="stacked" />
           </View>
 
           {/* Form Card */}

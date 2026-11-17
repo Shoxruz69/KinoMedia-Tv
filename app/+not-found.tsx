@@ -26,7 +26,7 @@ export default function NotFoundScreen() {
           style={{ marginBottom: tokens.spacing.md }}
         />
         <Text style={styles.errorCode}>404</Text>
-        <Text style={styles.title}>Kadr topilmadi</Text>
+        <Text style={styles.title}>Sahifa topilmadi</Text>
         <Text style={styles.message}>
           Kechirasiz, siz qidirayotgan sahifa yoki film mavjud emas yoki boshqa manzilga
           ko‘chirilgan bo‘lishi mumkin.

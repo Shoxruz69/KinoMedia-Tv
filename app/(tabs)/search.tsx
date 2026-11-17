@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 
-import { KadrBrand } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { MovieCard } from '../../src/components/MovieCard';
 import { useAppStore } from '../../src/store';
 import {
@@ -172,9 +172,9 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* 1. Header with Kadr Brand Logo */}
+      {/* 1. Header with KinoMedia Brand Logo */}
       <View style={styles.header}>
-        <KadrBrand size={38} />
+        <KinoMediaLogo size={34} />
       </View>
 
       <ScrollView

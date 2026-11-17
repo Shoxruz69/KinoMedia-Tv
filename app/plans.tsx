@@ -87,7 +87,7 @@ export default function PlansScreen() {
         // Open web browser for mock payment
         const result = await WebBrowser.openAuthSessionAsync(
           res.checkoutUrl,
-          'kadr://billing/return'
+          'kinomedia://billing/return'
         );
 
         // Check payment status
@@ -140,7 +140,7 @@ export default function PlansScreen() {
           <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Kadr Premium</Text>
+        <Text style={styles.headerTitle}>KinoMedia PRO</Text>
         <View style={styles.iconButton} />
       </View>
 
@@ -148,7 +148,7 @@ export default function PlansScreen() {
         {/* Hero banner */}
         <View style={styles.heroBanner}>
           <Text style={styles.heroBadge}>VIP OBUNA</Text>
-          <Text style={styles.heroTitle}>Kino bir zumda, cheklovlarsiz</Text>
+          <Text style={styles.heroTitle}>KinoMedia Tv bilan cheklovlarsiz</Text>
           <Text style={styles.heroSub}>
             O‘zbekiston va jahon kinosining eng sara durdonalari yuqori sifatda
           </Text>
@@ -262,7 +262,7 @@ export default function PlansScreen() {
             <Ionicons name="checkmark-circle" size={54} color={tokens.colors.gold} style={{ marginBottom: tokens.spacing.sm }} />
             <Text style={styles.successTitle}>Tabriklaymiz!</Text>
             <Text style={styles.successText}>
-              Kadr Premium obunangiz muvaffaqiyatli faollashtirildi. Barcha filmlarni
+              KinoMedia PRO obunangiz muvaffaqiyatli faollashtirildi. Barcha filmlarni
               cheklovlarsiz tomosha qilishingiz mumkin!
             </Text>
             <Button

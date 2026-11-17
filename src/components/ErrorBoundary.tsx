@@ -2,7 +2,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Button } from './Button';
 import { colors, spacing, typography } from '../theme/tokens';
-import { KadrLogo } from './KadrLogo';
+import { KinoMediaLogo } from './KinoMediaLogo';
 
 interface Props {
   children: ReactNode;
@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <View style={styles.container}>
-          <KadrLogo size={72} />
+          <KinoMediaLogo size={72} layout="stacked" />
           <Text style={styles.title}>Kutilmagan xatolik yuz berdi</Text>
           <Text style={styles.subtitle}>
             Ilova ishida nosozlik aniqlandi. Iltimos, qayta yuklash tugmasini bosing.

@@ -110,7 +110,7 @@
     "createRoom": "Xona yaratish",
     "joinRoom": "Kodni kiritib qo'shilish",
     "roomCode": "Xona kodi",
-    "enterCodePlaceholder": "6 xonali kod (masalan, KADR26)",
+    "enterCodePlaceholder": "6 xonali kod (masalan, KINO26)",
     "members": "Qatnashchilar",
     "host": "Mezbon",
     "chatPlaceholder": "Fikr bildiring...",
@@ -119,7 +119,7 @@
     "controlAll": "Hamma boshqarishi mumkin",
     "leaveRoom": "Xonani tark etish",
     "copied": "Kod nusxalandi!",
-    "shareInvite": "Kadr ilovasida birga ko'ramiz! Xona kodi: {{code}}"
+    "shareInvite": "KinoMedia ilovasida birga ko'ramiz! Xona kodi: {{code}}"
   },
   "night": {
     "title": "Kino kechasi",
@@ -212,7 +212,7 @@
     "kidsPin": "Bolalar profili PIN-kodi",
     "about": "Ilova haqida",
     "version": "Versiya {{version}}",
-    "legalDisclaimer": "Kadr ilovasi faqat qonuniy va litsenziyalangan kontentni uzatishga mo'ljallangan platforma hisoblanadi.",
+    "legalDisclaimer": "KinoMedia Tv ilovasi faqat qonuniy va litsenziyalangan kontentni uzatishga mo'ljallangan platforma hisoblanadi.",
     "deleteAccount": "Hisobni o'chirish",
     "deleteAccountConfirm": "Hisobingiz va barcha ma'lumotlaringiz butunlay o'chiriladi. Rozimisiz?"
   }

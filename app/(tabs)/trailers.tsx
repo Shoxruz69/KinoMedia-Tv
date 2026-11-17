@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KadrBrand } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
 import { useAppStore } from '../../src/store';
@@ -56,7 +56,7 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Jangari, Tarixiy',
     quality: '4K HDR',
     logline: 'Rim imperiyasi qulash arafasida. Yangi qahramon afsonaviy Kolizey qumlarida sharaf va ozodlik uchun kurashga kirishadi.',
-    dubbing: 'Kadr PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
     artKey: 'trailer-gladiator2',
     likes: '42.8k',
     comments: '1.4k',
@@ -70,7 +70,7 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Fantastika, Sarguzasht',
     quality: 'IMAX 70mm',
     logline: 'Pol Atreydes va Fremenlar imperiyaga qarshi misli ko\u2018rilmagan muqaddas qasos jangini boshlaydilar.',
-    dubbing: 'Kadr PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
     artKey: 'poster-dune2',
     likes: '58.2k',
     comments: '2.1k',
@@ -84,7 +84,7 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Kiberpank, Neo-noir',
     quality: 'Dolby Atmos',
     logline: 'Yashirin sirlar jamiyatning so\u2018nggi qoldiqlarini ham butunlay yo\u2018q qilib yuborishi mumkin bo\u2018lgan dahshatli haqiqat.',
-    dubbing: 'Kadr PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
     artKey: 'poster-bladerunner2049',
     likes: '34.6k',
     comments: '980',
@@ -98,7 +98,7 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Kosmos, Drama',
     quality: 'IMAX 70mm',
     logline: 'Insoniyat kelajagi uchun yulduzlararo sayohatga chiqqan tadqiqotchilar jamoasining buyuk qahramonlik missiyasi.',
-    dubbing: 'Kadr PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
     artKey: 'genre-scifi',
     likes: '71.5k',
     comments: '3.4k',
@@ -286,7 +286,7 @@ export default function TrailersScreen() {
       showToast('Havola nusxalandi!', 'link');
       await Share.share({
         title: item.title,
-        message: `Kadr ilovasida "${item.title}" treylerini tomosha qiling!`,
+        message: `KinoMedia ilovasida "${item.title}" treylerini tomosha qiling!`,
       });
     } catch {
       // dismiss
@@ -346,15 +346,7 @@ export default function TrailersScreen() {
 
         <View style={styles.headerInnerRow} pointerEvents="box-none">
           {/* Logo & Title */}
-          <View style={styles.brandTitleRow}>
-            <KadrBrand size={36} />
-            <View style={styles.brandTextCol}>
-              <Text style={styles.brandTitleText}>
-                Kadr<Text style={styles.brandCyanDot}>•</Text>
-              </Text>
-              <Text style={styles.brandSubtitleText}>KINO BIR ZUMDA</Text>
-            </View>
-          </View>
+          <KinoMediaLogo size={32} />
 
           {/* Top Right Quick Status Pill */}
           <View style={styles.pureGlassDropletPill}>

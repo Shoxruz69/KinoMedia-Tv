@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Kadr",
-    "slug": "kadr",
+    "name": "KinoMedia Tv",
+    "slug": "kinomedia-tv",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "kadr",
+    "scheme": "kinomedia",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#080C12",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "uz.kadr.app",
+      "bundleIdentifier": "uz.kinomedia.app",
       "userInterfaceStyle": "dark"
     },
     "android": {
-      "package": "uz.kadr.app",
+      "package": "uz.kinomedia.app",
       "userInterfaceStyle": "dark",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

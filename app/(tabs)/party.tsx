@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { KadrLogo } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { Button } from '../../src/components/Button';
 import { apiClient } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
@@ -79,7 +79,7 @@ export default function PartyHubScreen() {
       {/* Top Header matching Screen 6 */}
       <View style={styles.topBar}>
         <View style={styles.topLogoRow}>
-          <KadrLogo size={24} layout="emblem" />
+          <KinoMediaLogo size={24} layout="emblem" />
           <Text style={styles.topBarTitle}>BIRGA KO‘RISH</Text>
         </View>
         <TouchableOpacity
@@ -95,11 +95,11 @@ export default function PartyHubScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Screen 6: Kadr Live Lounge Mock Banner */}
+      {/* Screen 6: KinoMedia Live Lounge Mock Banner */}
       <View style={styles.liveLoungeBanner}>
         <View style={styles.bannerHeader}>
           <Ionicons name="film-outline" size={18} color={tokens.colors.gold} />
-          <Text style={styles.bannerTitle}>Kadr Live Lounge</Text>
+          <Text style={styles.bannerTitle}>KinoMedia Live Lounge</Text>
         </View>
         <Text style={styles.bannerSubtitle}>
           Do‘stlar bilan bir vaqtda tomosha qiling va his eting
@@ -130,7 +130,7 @@ export default function PartyHubScreen() {
           <TextInput
             value={code}
             onChangeText={text => setCode(text.toUpperCase())}
-            placeholder="KADR26"
+            placeholder="KINO26"
             placeholderTextColor={tokens.colors.textMuted}
             autoCapitalize="characters"
             maxLength={8}

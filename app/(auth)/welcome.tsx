@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { KadrLogo } from '../../src/components/KadrLogo';
+import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { Button } from '../../src/components/Button';
 import { useAppStore } from '../../src/store';
 import { apiClient, setTokens } from '../../src/api/client';
@@ -48,7 +48,7 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
       <View style={styles.centerSection}>
-        <KadrLogo size={80} layout="stacked" showAppTile={true} />
+        <KinoMediaLogo size={76} layout="stacked" />
         <Text style={styles.subtitle}>{t('auth.welcomeSubtitle', 'Sevimli filmlar va seriallar yuqori sifatda')}</Text>
       </View>
 

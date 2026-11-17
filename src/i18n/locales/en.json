@@ -119,7 +119,7 @@
     "controlAll": "Everyone can control",
     "leaveRoom": "Leave Room",
     "copied": "Code copied!",
-    "shareInvite": "Let's watch together on Kadr! Room code: {{code}}"
+    "shareInvite": "Let's watch together on KinoMedia! Room code: {{code}}"
   },
   "night": {
     "title": "Movie Night",
@@ -212,7 +212,7 @@
     "kidsPin": "Kids Profile PIN",
     "about": "About",
     "version": "Version {{version}}",
-    "legalDisclaimer": "Kadr is a platform designed exclusively for streaming licensed content.",
+    "legalDisclaimer": "KinoMedia Tv is a platform designed exclusively for streaming licensed content.",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirm": "Your account and data will be permanently deleted. Are you sure?"
   }
