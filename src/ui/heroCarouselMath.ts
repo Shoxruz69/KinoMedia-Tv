@@ -46,11 +46,11 @@ export function calculateSettledIndex(
   return Math.max(0, Math.min(total - 1, raw));
 }
 
-export const VERTICAL_CARD_HEIGHT = 298;
-export const VERTICAL_CARD_SPACING = 10;
-export const VERTICAL_SNAP_INTERVAL = 308; // 298 + 10
+export const VERTICAL_CARD_HEIGHT = 296;
+export const VERTICAL_CARD_SPACING = 12;
+export const VERTICAL_SNAP_INTERVAL = 308; // 296 + 12
 export const VERTICAL_STAGE_HEIGHT = 368;
-export const VERTICAL_LOOP_MULTIPLIER = 40;
+export const VERTICAL_LOOP_MULTIPLIER = 30;
 
 /**
  * Wraps an index safely within [0, total - 1] using modulo arithmetic for infinite looping

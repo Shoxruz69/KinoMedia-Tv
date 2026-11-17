@@ -214,7 +214,7 @@ describe('Native Horizontal Paging Math', () => {
 });
 
 describe('CineRama Vertical Hero Banner Math', () => {
-  const snap = VERTICAL_SNAP_INTERVAL; // 308 (298 + 10)
+  const snap = VERTICAL_SNAP_INTERVAL; // 308 (296 + 12)
   const total = 5;
 
   it('calculates settled index correctly from vertical scroll offset', () => {
