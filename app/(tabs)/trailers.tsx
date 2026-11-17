@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,8 @@ import {
   Animated,
   Easing,
   useWindowDimensions,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -19,6 +21,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import Svg, { Path } from 'react-native-svg';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
@@ -36,14 +40,19 @@ interface TrailerItem {
   logline: string;
   dubbing: string;
   artKey: keyof typeof localArt;
+  videoUrl: string;
   likes: string;
   comments: string;
 }
 
 interface CommentEntry {
+  id: string;
   user: string;
+  initials: string;
+  avatarColor: string;
   text: string;
   time: string;
+  likes: number;
 }
 
 const TRAILER_FEED: TrailerItem[] = [
@@ -56,8 +65,9 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Jangari, Tarixiy',
     quality: '4K HDR',
     logline: 'Rim imperiyasi qulash arafasida. Yangi qahramon afsonaviy Kolizey qumlarida sharaf va ozodlik uchun kurashga kirishadi.',
-    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'trailer-gladiator2',
+    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
     likes: '42.8k',
     comments: '1.4k',
   },
@@ -69,9 +79,10 @@ const TRAILER_FEED: TrailerItem[] = [
     rating: '8.8',
     genres: 'Fantastika, Sarguzasht',
     quality: 'IMAX 70mm',
-    logline: 'Pol Atreydes va Fremenlar imperiyaga qarshi misli ko\u2018rilmagan muqaddas qasos jangini boshlaydilar.',
-    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    logline: 'Pol Atreydes va Fremenlar imperiyaga qarshi misli ko‘rilmagan muqaddas qasos jangini boshlaydilar.',
+    dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'poster-dune2',
+    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
     likes: '58.2k',
     comments: '2.1k',
   },
@@ -83,9 +94,10 @@ const TRAILER_FEED: TrailerItem[] = [
     rating: '8.8',
     genres: 'Kiberpank, Neo-noir',
     quality: 'Dolby Atmos',
-    logline: 'Yashirin sirlar jamiyatning so\u2018nggi qoldiqlarini ham butunlay yo\u2018q qilib yuborishi mumkin bo\u2018lgan dahshatli haqiqat.',
-    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    logline: 'Yashirin sirlar jamiyatning so‘nggi qoldiqlarini ham butunlay yo‘q qilib yuborishi mumkin bo‘lgan dahshatli haqiqat.',
+    dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'poster-bladerunner2049',
+    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
     likes: '34.6k',
     comments: '980',
   },
@@ -98,48 +110,394 @@ const TRAILER_FEED: TrailerItem[] = [
     genres: 'Kosmos, Drama',
     quality: 'IMAX 70mm',
     logline: 'Insoniyat kelajagi uchun yulduzlararo sayohatga chiqqan tadqiqotchilar jamoasining buyuk qahramonlik missiyasi.',
-    dubbing: 'KinoMedia PRO Dublyaj \u2022 Rasmiy O\u2018zbekcha',
+    dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'genre-scifi',
+    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
     likes: '71.5k',
     comments: '3.4k',
   },
 ];
 
 const DEFAULT_COMMENTS: CommentEntry[] = [
-  { user: 'Jasur B.', text: 'Dahshatli film bo\u2018libdi, dublyajga gap yo\u2018q! 10/10', time: '5d avval' },
-  { user: 'Madina K.', text: 'Kinozalda ko\u2018rgan edim, yana qayta ko\u2018rishga tayyorman!', time: '12d avval' },
-  { user: 'Sardor', text: 'O\u2018zbek tilida professional dublyaj qilingani juda ajoyib!', time: '20d avval' },
-  { user: 'Ulug\u2018bek M.', text: 'Ridli Skott yana bir haqiqiy epik durdona yaratibdi.', time: '1s avval' },
+  {
+    id: 'c1',
+    user: 'Jasur B.',
+    initials: 'JB',
+    avatarColor: '#0B4F71',
+    text: 'Dahshatli film bo‘libdi, dublyajga gap yo‘q! 10/10',
+    time: '5d avval',
+    likes: 24,
+  },
+  {
+    id: 'c2',
+    user: 'Madina K.',
+    initials: 'MK',
+    avatarColor: '#1AD2F3',
+    text: 'Kinozalda ko‘rgan edim, yana qayta ko‘rishga tayyorman!',
+    time: '12d avval',
+    likes: 18,
+  },
+  {
+    id: 'c3',
+    user: 'Sardor A.',
+    initials: 'SA',
+    avatarColor: '#F59E0B',
+    text: 'O‘zbek tilida professional dublyaj qilingani juda ajoyib!',
+    time: '20d avval',
+    likes: 15,
+  },
+  {
+    id: 'c4',
+    user: 'Ulug‘bek M.',
+    initials: 'UM',
+    avatarColor: '#8B5CF6',
+    text: 'Ridli Skott yana bir haqiqiy epik durdona yaratibdi.',
+    time: '1s avval',
+    likes: 9,
+  },
 ];
+
+interface TrailerSlideProps {
+  item: TrailerItem;
+  isActive: boolean;
+  isMuted: boolean;
+  isPaused: boolean;
+  containerHeight: number;
+  windowWidth: number;
+  bottomOffset: number;
+  isLiked: boolean;
+  isSaved: boolean;
+  spinInterpolate: Animated.AnimatedInterpolation<string>;
+  pulseAnim: Animated.Value;
+  bar1Anim: Animated.Value;
+  bar2Anim: Animated.Value;
+  bar3Anim: Animated.Value;
+  onTogglePlayPause: () => void;
+  onToggleLike: () => void;
+  onToggleBookmark: () => void;
+  onOpenComments: () => void;
+  onShare: () => void;
+  onWatch: (movieId: string) => void;
+}
+
+const TrailerSlide = React.memo(function TrailerSlide({
+  item,
+  isActive,
+  isMuted,
+  isPaused,
+  containerHeight,
+  windowWidth,
+  bottomOffset,
+  isLiked,
+  isSaved,
+  spinInterpolate,
+  pulseAnim,
+  bar1Anim,
+  bar2Anim,
+  bar3Anim,
+  onTogglePlayPause,
+  onToggleLike,
+  onToggleBookmark,
+  onOpenComments,
+  onShare,
+  onWatch,
+}: TrailerSlideProps) {
+  // 3. Initialize real HD trailer video stream via expo-video
+  const player = useVideoPlayer(item.videoUrl, p => {
+    p.loop = true;
+    p.muted = isMuted;
+    if (isActive && !isPaused) {
+      p.play();
+    }
+  });
+
+  // Keep player audio mute in sync
+  useEffect(() => {
+    if (!player) return;
+    player.muted = isMuted;
+  }, [player, isMuted]);
+
+  // Video playback lifecycle: Play only centered trailer, immediately pause off-screen trailers
+  useEffect(() => {
+    if (!player) return;
+    if (isActive && !isPaused) {
+      player.play();
+    } else {
+      player.pause();
+      if (!isActive) {
+        try {
+          player.currentTime = 0;
+        } catch {
+          // ignore seek bounds
+        }
+      }
+    }
+  }, [player, isActive, isPaused]);
+
+  return (
+    <View style={[styles.page, { height: containerHeight, width: windowWidth }]}>
+      {/* Background Poster Thumbnail (Instant Fallback before stream buffers) */}
+      <Image
+        source={localArt[item.artKey]}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+      />
+
+      {/* Real HD Playable Movie Trailer Stream */}
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+      />
+
+      {/* Subtle Cinematic Vignette Fades Top & Bottom */}
+      <LinearGradient
+        colors={['rgba(0, 0, 0, 0.40)', 'transparent', 'rgba(0, 0, 0, 0.78)']}
+        locations={[0, 0.35, 1]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+
+      {/* Tap anywhere on backdrop to Toggle Play / Pause */}
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={onTogglePlayPause}
+      />
+
+      {/* 4. Custom Brand Pause ("Stop") Indicator Using New KinoMedia Tv Play Triangle */}
+      {isPaused && (
+        <View style={styles.centerPlayOverlay} pointerEvents="none">
+          <View style={styles.pauseBrandBadge}>
+            <Svg width={30} height={30} viewBox="0 0 100 100">
+              {/* Amber-Gold Right Highlight Edge */}
+              <Path
+                d="M 32 18 L 84 48 C 89 51 89 57 84 60 L 32 90 C 27 93 22 89.5 22 84 L 22 24 C 22 18.5 27 15 32 18 Z"
+                fill="#F59E0B"
+              />
+              {/* Sky-Blue Rounded Play Triangle */}
+              <Path
+                d="M 27 19 L 77 48 C 82 51 82 57 77 60 L 27 89 C 22.5 91.6 17 88.2 17 83 L 17 25 C 17 19.8 22.5 16.4 27 19 Z"
+                fill="#29B6F6"
+              />
+            </Svg>
+          </View>
+        </View>
+      )}
+
+      {/* Top Floating Premyera Treyleri Badge */}
+      <View
+        style={[styles.topMetaShelf, { top: 68 }]}
+        pointerEvents="box-none"
+      >
+        <View style={styles.premyeraBadge}>
+          <Animated.View style={[styles.liveCyanDot, { opacity: pulseAnim }]} />
+          <Text style={styles.premyeraText}>PREMYERA TREYLERI</Text>
+
+          {/* Equalizer Audio Visualizer Bars */}
+          <View style={styles.equalizerRow}>
+            <Animated.View style={[styles.equalizerBar, { height: bar1Anim, backgroundColor: '#ffffff' }]} />
+            <Animated.View style={[styles.equalizerBar, { height: bar2Anim, backgroundColor: colors.cyan }]} />
+            <Animated.View style={[styles.equalizerBar, { height: bar3Anim, backgroundColor: '#ffffff' }]} />
+          </View>
+        </View>
+      </View>
+
+      {/* Bottom Interactive Area */}
+      <View
+        style={[styles.bottomDeckRow, { bottom: bottomOffset }]}
+        pointerEvents="box-none"
+      >
+        {/* 5. Left: Clean Solid Obsidian Dark Movie Info Card */}
+        <View style={styles.infoCardWrap} pointerEvents="box-none">
+          <View style={styles.obsidianInfoCard}>
+            {/* Title & Year + Star Rating */}
+            <View style={styles.infoTitleRow}>
+              <Text style={styles.infoMovieTitle} numberOfLines={1}>
+                {item.title}{' '}
+                <Text style={styles.infoMovieYear}>({item.year})</Text>
+              </Text>
+              <View style={styles.ratingBadge}>
+                <Ionicons name="star" size={12} color="#F59E0B" />
+                <Text style={styles.ratingBadgeText}>{item.rating}</Text>
+              </View>
+            </View>
+
+            {/* Compact Genre Text */}
+            <Text style={styles.infoGenresText} numberOfLines={1}>
+              {item.genres}
+            </Text>
+
+            {/* 2-Line Clean Synopsis */}
+            <Text style={styles.infoSynopsisText} numberOfLines={2}>
+              {item.logline}
+            </Text>
+
+            {/* Verified Channel Badge (KinoMedia Tv • Rasmiy O'zbekcha) */}
+            <View style={styles.verifiedChannelBadge}>
+              <Ionicons name="film-outline" size={13} color={colors.cyan} />
+              <Text style={styles.channelBadgeText} numberOfLines={1}>
+                KinoMedia Tv • Rasmiy O‘zbekcha
+              </Text>
+              <Ionicons name="checkmark-circle" size={14} color={colors.cyan} />
+            </View>
+
+            {/* Full-width Solid Electric Cyan CTA Button */}
+            <Pressable
+              onPress={() => onWatch(item.movieId)}
+              style={({ pressed }) => [
+                styles.ctaWatchButton,
+                pressed && styles.ctaButtonPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="To‘liq filmni ko‘rish"
+            >
+              <Ionicons name="play" size={18} color="#04131A" />
+              <Text style={styles.ctaWatchText}>To‘liq filmni ko‘rish</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Right Vertical Action Stack */}
+        <View style={styles.socialDropletsColumn} pointerEvents="box-none">
+          {/* 1. Like */}
+          <View style={styles.dropletActionItem}>
+            <Pressable
+              onPress={onToggleLike}
+              style={({ pressed }) => [
+                styles.sphericalDropletBtn,
+                isLiked && styles.sphericalDropletBtnActive,
+                pressed && styles.dropletPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Yoqtirish"
+            >
+              <Ionicons
+                name={isLiked ? 'heart' : 'heart-outline'}
+                size={22}
+                color={isLiked ? colors.cyan : '#ffffff'}
+              />
+            </Pressable>
+            <Text style={[styles.dropletLabel, isLiked && styles.dropletLabelActive]}>
+              {isLiked ? '42.9k' : item.likes}
+            </Text>
+          </View>
+
+          {/* 2. Comments */}
+          <View style={styles.dropletActionItem}>
+            <Pressable
+              onPress={onOpenComments}
+              style={({ pressed }) => [
+                styles.sphericalDropletBtn,
+                pressed && styles.dropletPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Fikrlar"
+            >
+              <Ionicons name="chatbubble" size={21} color="#ffffff" />
+            </Pressable>
+            <Text style={styles.dropletLabel}>{item.comments}</Text>
+          </View>
+
+          {/* 3. Sevimlilar (Renamed from Ro'yxat, synced with Sevimlilar store!) */}
+          <View style={styles.dropletActionItem}>
+            <Pressable
+              onPress={onToggleBookmark}
+              style={({ pressed }) => [
+                styles.sphericalDropletBtn,
+                isSaved && styles.sphericalDropletBtnActive,
+                pressed && styles.dropletPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Sevimlilarga saqlash"
+            >
+              <Ionicons
+                name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                size={21}
+                color={isSaved ? colors.cyan : '#ffffff'}
+              />
+            </Pressable>
+            <Text style={[styles.dropletSubtext, isSaved && styles.dropletSubtextActive]}>
+              Sevimlilar
+            </Text>
+          </View>
+
+          {/* 4. Ulashish (Share) */}
+          <View style={styles.dropletActionItem}>
+            <Pressable
+              onPress={onShare}
+              style={({ pressed }) => [
+                styles.sphericalDropletBtn,
+                pressed && styles.dropletPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Do‘stlarga ulashish"
+            >
+              <Ionicons name="share-social" size={21} color="#ffffff" />
+            </Pressable>
+            <Text style={styles.dropletSubtext}>Ulashish</Text>
+          </View>
+
+          {/* 5. Sound Vinyl Disc */}
+          <View style={styles.vinylDropletWrap}>
+            <View style={styles.vinylGlassDroplet}>
+              <Animated.View style={{ transform: [{ rotate: spinInterpolate }] }}>
+                <View style={styles.vinylDiscOuter}>
+                  <View style={styles.vinylGrooveRing}>
+                    <View style={styles.vinylCenterLabel}>
+                      <View style={styles.vinylCenterHole} />
+                    </View>
+                  </View>
+                </View>
+              </Animated.View>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Bottom Progress Scrubber Rail */}
+      <View style={[styles.scrubberRail, { bottom: bottomOffset - 8 }]} pointerEvents="none">
+        <LinearGradient
+          colors={[colors.cyan, '#38BDF8']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.scrubberFill, { width: '88%' }]}
+        />
+      </View>
+    </View>
+  );
+});
 
 export default function TrailersScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
-  // Watchlist & Store
-  const watchlist = useAppStore(s => s.watchlist);
-  const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
+  // App Store & Favorites
+  const favorites = useAppStore(s => s.favorites);
+  const toggleFavorite = useAppStore(s => s.toggleFavorite);
   const activeProfile = useAppStore(s => s.activeProfile);
 
   // Dynamic layout height for exact snapping
   const [containerHeight, setContainerHeight] = useState(windowHeight);
 
   // States
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [pausedIds, setPausedIds] = useState<string[]>([]);
   const [activeCommentsTrailer, setActiveCommentsTrailer] = useState<TrailerItem | null>(null);
   const [newCommentText, setNewCommentText] = useState('');
   const [customComments, setCustomComments] = useState<Record<string, CommentEntry[]>>({});
+  const [commentLikes, setCommentLikes] = useState<Record<string, boolean>>({});
 
   // Toast notification state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastIcon, setToastIcon] = useState<keyof typeof Ionicons.glyphMap>('heart');
+  const [toastIcon, setToastIcon] = useState<keyof typeof Ionicons.glyphMap>('bookmark');
   const toastAnim = useRef(new Animated.Value(0)).current;
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const showToast = (message: string, icon: keyof typeof Ionicons.glyphMap) => {
+  const showToast = useCallback((message: string, icon: keyof typeof Ionicons.glyphMap) => {
     setToastMessage(message);
     setToastIcon(icon);
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
@@ -157,7 +515,7 @@ export default function TrailersScreen() {
         useNativeDriver: true,
       }).start(() => setToastMessage(null));
     }, 2200);
-  };
+  }, [toastAnim]);
 
   // Continuous spinning vinyl disc animation (6s loop)
   const spinAnim = useRef(new Animated.Value(0)).current;
@@ -179,15 +537,13 @@ export default function TrailersScreen() {
     outputRange: ['0deg', '360deg'],
   });
 
-  // Pulsing dot & bouncing 'Keyingisi' indicator
+  // Pulsing dot & audio visualizer equalizer bars
   const pulseAnim = useRef(new Animated.Value(1)).current;
-  const bounceAnim = useRef(new Animated.Value(0)).current;
   const bar1Anim = useRef(new Animated.Value(8)).current;
   const bar2Anim = useRef(new Animated.Value(14)).current;
   const bar3Anim = useRef(new Animated.Value(6)).current;
 
   useEffect(() => {
-    // Pulse loop
     const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, { toValue: 0.35, duration: 800, useNativeDriver: true }),
@@ -196,16 +552,6 @@ export default function TrailersScreen() {
     );
     pulseLoop.start();
 
-    // Bounce loop
-    const bounceLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bounceAnim, { toValue: -4, duration: 600, useNativeDriver: true }),
-        Animated.timing(bounceAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
-      ])
-    );
-    bounceLoop.start();
-
-    // Audio equalizer bars
     const barLoop = Animated.loop(
       Animated.sequence([
         Animated.parallel([
@@ -224,52 +570,56 @@ export default function TrailersScreen() {
 
     return () => {
       pulseLoop.stop();
-      bounceLoop.stop();
       barLoop.stop();
     };
-  }, [pulseAnim, bounceAnim, bar1Anim, bar2Anim, bar3Anim]);
+  }, [pulseAnim, bar1Anim, bar2Anim, bar3Anim]);
 
-  // Handlers
-  const toggleMute = () => {
+  // 1. Top-Right Mute / Unmute handler
+  const toggleMute = useCallback(() => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {
       // fallback
     }
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    showToast(nextMuted ? 'Ovoz o‘chirildi' : 'Ovoz yoqildi', nextMuted ? 'volume-mute' : 'volume-high');
-  };
+    setIsMuted(prev => {
+      const next = !prev;
+      showToast(next ? 'Ovoz o‘chirildi' : 'Ovoz yoqildi', next ? 'volume-mute' : 'volume-high');
+      return next;
+    });
+  }, [showToast]);
 
-  const toggleLike = (id: string) => {
+  const toggleLike = useCallback((id: string) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {
       // fallback
     }
-    const alreadyLiked = likedIds.includes(id);
-    setLikedIds(prev =>
-      alreadyLiked ? prev.filter(x => x !== id) : [...prev, id]
-    );
-    if (!alreadyLiked) {
-      showToast('Sevimlilar ro‘yxatiga qo‘shildi', 'heart');
-    }
-  };
+    setLikedIds(prev => {
+      const alreadyLiked = prev.includes(id);
+      if (!alreadyLiked) {
+        showToast('Yoqtirildi', 'heart');
+      }
+      return alreadyLiked ? prev.filter(x => x !== id) : [...prev, id];
+    });
+  }, [showToast]);
 
-  const toggleBookmark = (movieId: string) => {
+  // 5. Sevimlilar Toggle Handler (Directly synced with Sevimlilar store)
+  const toggleBookmark = useCallback((movieId: string) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {
       // fallback
     }
-    const alreadySaved = watchlist.includes(movieId);
-    toggleWatchlist(movieId);
-    if (!alreadySaved) {
-      showToast('Mening ro‘yxatimga saqlandi', 'bookmark');
-    }
-  };
+    const alreadySaved = favorites.includes(movieId);
+    toggleFavorite(movieId);
+    showToast(
+      alreadySaved ? 'Sevimlilardan o‘chirildi' : 'Sevimlilar ro‘yxatiga qo‘shildi',
+      'bookmark'
+    );
+  }, [favorites, toggleFavorite, showToast]);
 
-  const togglePlayPause = (id: string) => {
+  // 4. Tap-to-Pause interaction
+  const togglePlayPause = useCallback((id: string) => {
     try {
       Haptics.selectionAsync();
     } catch {
@@ -278,9 +628,9 @@ export default function TrailersScreen() {
     setPausedIds(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleShare = async (item: TrailerItem) => {
+  const handleShare = useCallback(async (item: TrailerItem) => {
     try {
       Haptics.selectionAsync();
       showToast('Havola nusxalandi!', 'link');
@@ -291,9 +641,9 @@ export default function TrailersScreen() {
     } catch {
       // dismiss
     }
-  };
+  }, [showToast]);
 
-  const handleWatch = (movieId: string) => {
+  const handleWatch = useCallback((movieId: string) => {
     if (!canNavigate(`movie:${movieId}`)) return;
     try {
       Haptics.selectionAsync();
@@ -304,9 +654,10 @@ export default function TrailersScreen() {
       pathname: '/movie/[id]',
       params: { id: movieId },
     });
-  };
+  }, [router]);
 
-  const handleAddComment = () => {
+  // 6. Comments Submission
+  const handleAddComment = useCallback(() => {
     if (!newCommentText.trim() || !activeCommentsTrailer) return;
     try {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -314,17 +665,46 @@ export default function TrailersScreen() {
       // fallback
     }
     const trailerId = activeCommentsTrailer.id;
+    const authorName = activeProfile?.name || 'Siz';
     const commentObj: CommentEntry = {
-      user: activeProfile?.name || 'Siz',
+      id: `c-user-${Date.now()}`,
+      user: authorName,
+      initials: authorName.slice(0, 2).toUpperCase(),
+      avatarColor: '#00C4E8',
       text: newCommentText.trim(),
       time: 'Hozirgina',
+      likes: 0,
     };
     setCustomComments(prev => ({
       ...prev,
       [trailerId]: [commentObj, ...(prev[trailerId] || [])],
     }));
     setNewCommentText('');
-  };
+  }, [newCommentText, activeCommentsTrailer, activeProfile]);
+
+  const toggleCommentLike = useCallback((commentId: string) => {
+    try {
+      Haptics.selectionAsync();
+    } catch {
+      // fallback
+    }
+    setCommentLikes(prev => ({
+      ...prev,
+      [commentId]: !prev[commentId],
+    }));
+  }, []);
+
+  // Strict 1-video-per-swipe viewability tracker
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ index?: number | null }> }) => {
+    const first = viewableItems[0];
+    if (first && first.index != null) {
+      setActiveIndex(first.index);
+    }
+  }).current;
+
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 60,
+  }).current;
 
   return (
     <View
@@ -336,27 +716,38 @@ export default function TrailersScreen() {
         }
       }}
     >
-      {/* 1. Fixed Top Glass Header */}
+      {/* 1. Fixed Top Bar: Single Clean KinoMedia Logo (Left) + Circular Mute Speaker Button (Right) */}
       <View style={[styles.topHeader, { paddingTop: Math.max(insets.top, 14) }]} pointerEvents="box-none">
         <LinearGradient
-          colors={['rgba(0, 0, 0, 0.70)', 'rgba(0, 0, 0, 0.25)', 'transparent']}
+          colors={['rgba(0, 0, 0, 0.75)', 'rgba(0, 0, 0, 0.25)', 'transparent']}
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
 
         <View style={styles.headerInnerRow} pointerEvents="box-none">
-          {/* Logo & Title */}
-          <KinoMediaLogo size={32} />
+          {/* Clean KinoMedia Tv Brand (Left) */}
+          <KinoMediaLogo size={30} />
 
-          {/* Top Right Quick Status Pill */}
-          <View style={styles.pureGlassDropletPill}>
-            <Animated.View style={[styles.statusCyanDot, { opacity: pulseAnim }]} />
-            <Text style={styles.statusPillText}>HD 60FPS</Text>
-          </View>
+          {/* Top-Right Circular Mute / Unmute Speaker Button (HD 60FPS badge deleted!) */}
+          <Pressable
+            onPress={toggleMute}
+            style={({ pressed }) => [
+              styles.topSoundDroplet,
+              pressed && styles.dropletPressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={isMuted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}
+          >
+            <Ionicons
+              name={isMuted ? 'volume-mute' : 'volume-high'}
+              size={20}
+              color="#ffffff"
+            />
+          </Pressable>
         </View>
       </View>
 
-      {/* 2. Floating Toast Feedback */}
+      {/* Floating Toast Feedback */}
       {toastMessage && (
         <Animated.View
           style={[
@@ -381,328 +772,55 @@ export default function TrailersScreen() {
         </Animated.View>
       )}
 
-      {/* 3. Full-Screen Vertical Short-Video Reel Pager */}
+      {/* 2. Instagram Reels-Style Strict 1-Video-Per-Swipe Vertical Feed */}
       <FlatList
         data={TRAILER_FEED}
         keyExtractor={item => item.id}
-        pagingEnabled={Platform.OS === 'ios'}
-        showsVerticalScrollIndicator={false}
+        pagingEnabled={true}
+        disableIntervalMomentum={true}
+        decelerationRate="fast"
         snapToInterval={containerHeight}
         snapToAlignment="start"
-        decelerationRate="fast"
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        maxToRenderPerBatch={2}
+        windowSize={3}
+        initialNumToRender={1}
+        removeClippedSubviews={Platform.OS === 'android'}
         getItemLayout={(_, index) => ({
           length: containerHeight,
           offset: containerHeight * index,
           index,
         })}
-        renderItem={({ item }) => {
-          const isLiked = likedIds.includes(item.id);
-          const isSaved = watchlist.includes(item.movieId);
-          const isPaused = pausedIds.includes(item.id);
-
-          return (
-            <View style={[styles.page, { height: containerHeight, width: windowWidth }]}>
-              {/* Cinematic Full-Bleed Video Still / Backdrop */}
-              <Image
-                source={localArt[item.artKey]}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-              />
-
-              {/* Subtle Cinematic Dark Fades Top & Bottom (Zero heavy blue washes) */}
-              <LinearGradient
-                colors={['rgba(0, 0, 0, 0.45)', 'transparent', 'rgba(0, 0, 0, 0.78)']}
-                locations={[0, 0.35, 1]}
-                style={StyleSheet.absoluteFill}
-                pointerEvents="none"
-              />
-
-              {/* Tap to Toggle Play / Pause */}
-              <Pressable
-                style={StyleSheet.absoluteFill}
-                onPress={() => togglePlayPause(item.id)}
-              />
-
-              {/* Center Play Tap Feedback Overlay (Liquid Amber-Gold Orb) */}
-              {isPaused && (
-                <Pressable
-                  style={styles.centerPlayOverlay}
-                  onPress={() => togglePlayPause(item.id)}
-                >
-                  <View style={styles.centerPlayGoldOrb}>
-                    <LinearGradient
-                      colors={['#FFEBA0', '#FFB428', '#EB7D0A']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                    <View style={styles.goldCrestSpecular} />
-                    <Ionicons name="play" size={36} color="#0a0e1a" style={{ marginLeft: 4 }} />
-                  </View>
-                </Pressable>
-              )}
-
-              {/* Top Floating Meta Shelf: Sound Toggle & Premyera Treyleri */}
-              <View
-                style={[
-                  styles.topMetaShelf,
-                  { top: Math.max(insets.top, 14) + 60 },
-                ]}
-                pointerEvents="box-none"
-              >
-                {/* Live Badge in Solid Dark Cyan Capsule */}
-                <View style={styles.premyeraBadge}>
-                  <Animated.View style={[styles.liveCyanDot, { opacity: pulseAnim }]} />
-                  <Text style={styles.premyeraText}>PREMYERA TREYLERI</Text>
-
-                  {/* Equalizer Audio Visualizer Bars */}
-                  <View style={styles.equalizerRow}>
-                    <Animated.View style={[styles.equalizerBar, { height: bar1Anim, backgroundColor: '#ffffff' }]} />
-                    <Animated.View style={[styles.equalizerBar, { height: bar2Anim, backgroundColor: colors.cyan }]} />
-                    <Animated.View style={[styles.equalizerBar, { height: bar3Anim, backgroundColor: '#ffffff' }]} />
-                  </View>
-                </View>
-
-                {/* Spherical Audio Toggle Button */}
-                <Pressable
-                  onPress={toggleMute}
-                  style={({ pressed }) => [
-                    styles.soundToggleDroplet,
-                    pressed && styles.dropletPressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={isMuted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}
-                >
-                  <Ionicons
-                    name={isMuted ? 'volume-mute' : 'volume-high'}
-                    size={20}
-                    color="#ffffff"
-                  />
-                </Pressable>
-              </View>
-
-              {/* Bottom Interactive Area */}
-              <View
-                style={[
-                  styles.bottomDeckRow,
-                  { bottom: insets.bottom + 82 },
-                ]}
-                pointerEvents="box-none"
-              >
-                {/* Bottom Left: Film Narrative in Solid Dark Slate Card */}
-                <View style={styles.capsuleCardWrap} pointerEvents="box-none">
-                  <View style={styles.pureGlassCapsule}>
-                    <View style={styles.capsuleInner}>
-                      {/* Refractive Glass Tags */}
-                      <View style={styles.glassTagsRow}>
-                        {/* Rating Tag */}
-                        <View style={styles.glassTagPill}>
-                          <Ionicons name="star" size={13} color="#FDE047" />
-                          <Text style={styles.glassTagRatingText}>{item.rating}</Text>
-                        </View>
-
-                        {/* Genre Tag */}
-                        <View style={styles.glassTagPill}>
-                          <Text style={styles.glassTagText}>{item.genres}</Text>
-                        </View>
-
-                        {/* Format Tag */}
-                        <View style={styles.glassTagPill}>
-                          <Text style={styles.glassTagFormatText}>{item.quality}</Text>
-                        </View>
-                      </View>
-
-                      {/* Film Title */}
-                      <Text style={styles.capsuleTitle} numberOfLines={1}>
-                        {item.title}{' '}
-                        <Text style={styles.capsuleYear}>({item.year})</Text>
-                      </Text>
-
-                      {/* Engaging Logline */}
-                      <Text style={styles.capsuleLogline} numberOfLines={2}>
-                        {item.logline}
-                      </Text>
-
-                      {/* Dubbing Transparent Glass Capsule */}
-                      <View style={styles.dubbingDroplet}>
-                        <View style={styles.dubbingIconOrb}>
-                          <Ionicons name="mic-outline" size={12} color="#ffffff" />
-                        </View>
-                        <Text style={styles.dubbingText} numberOfLines={1}>
-                          {item.dubbing}
-                        </Text>
-                        <Ionicons name="checkmark-circle" size={14} color={colors.cyan} />
-                      </View>
-
-                      {/* Primary Electric Cyan CTA Button */}
-                      <Pressable
-                        onPress={() => handleWatch(item.movieId)}
-                        style={({ pressed }) => [
-                          styles.liquidAmberGoldBtn,
-                          pressed && styles.amberGoldPressed,
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityLabel="To‘liq filmni ko‘rish"
-                      >
-                        <LinearGradient
-                          colors={['#00C4E8', '#26DCFA']}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 1 }}
-                          style={StyleSheet.absoluteFill}
-                        />
-                        <Ionicons name="play" size={20} color="#04131A" />
-                        <Text style={styles.liquidAmberGoldText}>
-                          To‘liq filmni ko‘rish
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Right Vertical Action Column: Solid Dark Action Buttons */}
-                <View style={styles.socialDropletsColumn} pointerEvents="box-none">
-                  {/* 1. Like Button */}
-                  <View style={styles.dropletActionItem}>
-                    <Pressable
-                      onPress={() => toggleLike(item.id)}
-                      style={({ pressed }) => [
-                        styles.sphericalDropletBtn,
-                        isLiked && styles.sphericalDropletBtnActive,
-                        pressed && styles.dropletPressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Yoqtirish"
-                    >
-                      <Ionicons
-                        name={isLiked ? 'heart' : 'heart-outline'}
-                        size={22}
-                        color={isLiked ? colors.cyan : '#ffffff'}
-                      />
-                    </Pressable>
-                    <Text
-                      style={[
-                        styles.dropletLabel,
-                        isLiked && styles.dropletLabelActive,
-                      ]}
-                    >
-                      {isLiked ? '42.9k' : item.likes}
-                    </Text>
-                  </View>
-
-                  {/* 2. Comment Button */}
-                  <View style={styles.dropletActionItem}>
-                    <Pressable
-                      onPress={() => {
-                        try {
-                          Haptics.selectionAsync();
-                        } catch {
-                          // fallback
-                        }
-                        setActiveCommentsTrailer(item);
-                      }}
-                      style={({ pressed }) => [
-                        styles.sphericalDropletBtn,
-                        pressed && styles.dropletPressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Sharhlar"
-                    >
-                      <Ionicons name="chatbubble" size={21} color="#ffffff" />
-                    </Pressable>
-                    <Text style={styles.dropletLabel}>{item.comments}</Text>
-                  </View>
-
-                  {/* 3. Bookmark Button */}
-                  <View style={styles.dropletActionItem}>
-                    <Pressable
-                      onPress={() => toggleBookmark(item.movieId)}
-                      style={({ pressed }) => [
-                        styles.sphericalDropletBtn,
-                        isSaved && styles.sphericalDropletBtnActive,
-                        pressed && styles.dropletPressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Ro‘yxatga saqlash"
-                    >
-                      <Ionicons
-                        name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                        size={21}
-                        color={isSaved ? colors.cyan : '#ffffff'}
-                      />
-                    </Pressable>
-                    <Text style={styles.dropletSubtext}>Ro‘yxat</Text>
-                  </View>
-
-                  {/* 4. Share Button */}
-                  <View style={styles.dropletActionItem}>
-                    <Pressable
-                      onPress={() => handleShare(item)}
-                      style={({ pressed }) => [
-                        styles.sphericalDropletBtn,
-                        pressed && styles.dropletPressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel="Do‘stlarga ulashish"
-                    >
-                      <Ionicons name="share-social" size={21} color="#ffffff" />
-                    </Pressable>
-                    <Text style={styles.dropletSubtext}>Ulashish</Text>
-                  </View>
-
-                  {/* 5. Sound Vinyl Disc */}
-                  <View style={styles.vinylDropletWrap}>
-                    <View style={styles.vinylGlassDroplet}>
-                      {/* Spinning Vinyl Record */}
-                      <Animated.View style={{ transform: [{ rotate: spinInterpolate }] }}>
-                        <View style={styles.vinylDiscOuter}>
-                          <View style={styles.vinylGrooveRing}>
-                            <View style={styles.vinylCenterLabel}>
-                              <View style={styles.vinylCenterHole} />
-                            </View>
-                          </View>
-                        </View>
-                      </Animated.View>
-                    </View>
-                  </View>
-                </View>
-              </View>
-
-              {/* Bottom Progress Scrubber Rail */}
-              <View
-                style={[
-                  styles.scrubberRail,
-                  { bottom: insets.bottom + 76 },
-                ]}
-                pointerEvents="none"
-              >
-                <LinearGradient
-                  colors={[colors.cyan, '#38BDF8']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={[styles.scrubberFill, { width: '88%' }]}
-                />
-              </View>
-
-              {/* Floating 'Swipe Up for Next' Indicator */}
-              <Animated.View
-                style={[
-                  styles.swipeUpWrap,
-                  {
-                    bottom: insets.bottom + 74,
-                    transform: [{ translateY: bounceAnim }],
-                  },
-                ]}
-                pointerEvents="none"
-              >
-                <Ionicons name="chevron-up" size={16} color="rgba(255, 255, 255, 0.85)" />
-                <Text style={styles.swipeUpText}>KEYINGISI</Text>
-              </Animated.View>
-            </View>
-          );
-        }}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        renderItem={({ item, index }) => (
+          <TrailerSlide
+            item={item}
+            isActive={index === activeIndex}
+            isMuted={isMuted}
+            isPaused={pausedIds.includes(item.id)}
+            containerHeight={containerHeight}
+            windowWidth={windowWidth}
+            bottomOffset={insets.bottom + 76}
+            isLiked={likedIds.includes(item.id)}
+            isSaved={favorites.includes(item.movieId)}
+            spinInterpolate={spinInterpolate}
+            pulseAnim={pulseAnim}
+            bar1Anim={bar1Anim}
+            bar2Anim={bar2Anim}
+            bar3Anim={bar3Anim}
+            onTogglePlayPause={() => togglePlayPause(item.id)}
+            onToggleLike={() => toggleLike(item.id)}
+            onToggleBookmark={() => toggleBookmark(item.movieId)}
+            onOpenComments={() => setActiveCommentsTrailer(item)}
+            onShare={() => handleShare(item)}
+            onWatch={handleWatch}
+          />
+        )}
       />
 
-      {/* Interactive Comments Modal Sheet */}
+      {/* 6. Interactive Comments Modal Sheet — Solid Obsidian Dark (#0D131C) */}
       <Modal
         visible={!!activeCommentsTrailer}
         animationType="slide"
@@ -715,71 +833,115 @@ export default function TrailersScreen() {
             onPress={() => setActiveCommentsTrailer(null)}
           />
 
-          <View style={[styles.modalSheetWrap, { paddingBottom: insets.bottom + 16 }]}>
-            <View style={styles.modalGlassCard}>
-              <View style={styles.modalInner}>
-                <View style={styles.modalHandleBar} />
-                <View style={styles.modalHeaderRow}>
-                  <View>
-                    <Text style={styles.modalTitle}>
-                      Fikrlar ({activeCommentsTrailer?.comments || '0'})
-                    </Text>
-                    <Text style={styles.modalSubtitle}>
-                      {activeCommentsTrailer?.title}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={styles.modalKeyboardAvoid}
+          >
+            <View style={[styles.solidObsidianSheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+              {/* Top Drag Handle */}
+              <View style={styles.sheetHandle} />
+
+              {/* Header: "Fikrlar" + cyan count badge + close button */}
+              <View style={styles.sheetHeaderRow}>
+                <View style={styles.sheetTitleGroup}>
+                  <Text style={styles.sheetTitle}>Fikrlar</Text>
+                  <View style={styles.sheetCountBadge}>
+                    <Text style={styles.sheetCountText}>
+                      {activeCommentsTrailer?.comments || '1.4k'}
                     </Text>
                   </View>
-                  <Pressable
-                    onPress={() => setActiveCommentsTrailer(null)}
-                    style={styles.modalCloseBtn}
-                  >
-                    <Ionicons name="close" size={20} color="#ffffff" />
-                  </Pressable>
                 </View>
+                <Pressable
+                  onPress={() => setActiveCommentsTrailer(null)}
+                  style={({ pressed }) => [
+                    styles.sheetCloseBtn,
+                    pressed && styles.dropletPressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Yopish"
+                >
+                  <Ionicons name="close" size={18} color="#ffffff" />
+                </Pressable>
+              </View>
 
-                {/* Comments List */}
-                <View style={styles.commentsList}>
-                  {[
-                    ...(activeCommentsTrailer
-                      ? customComments[activeCommentsTrailer.id] || []
-                      : []),
-                    ...DEFAULT_COMMENTS,
-                  ].map((c, idx) => (
-                    <View key={`c-${idx}`} style={styles.commentItem}>
-                      <View style={styles.commentAvatar}>
-                        <Ionicons name="person" size={13} color={colors.cyan} />
+              {/* Comments Scrollable List */}
+              <ScrollView
+                style={styles.commentsScrollView}
+                contentContainerStyle={styles.commentsScrollContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                {[
+                  ...(activeCommentsTrailer
+                    ? customComments[activeCommentsTrailer.id] || []
+                    : []),
+                  ...DEFAULT_COMMENTS,
+                ].map((c, idx) => {
+                  const isCommentLiked = commentLikes[c.id] || false;
+                  return (
+                    <View key={c.id || `c-${idx}`} style={styles.commentCard}>
+                      {/* Circular Avatar with Initials */}
+                      <View style={[styles.commentAvatar, { backgroundColor: c.avatarColor || '#0B4F71' }]}>
+                        <Text style={styles.commentAvatarText}>{c.initials}</Text>
                       </View>
-                      <View style={styles.commentBody}>
+
+                      {/* Content Column */}
+                      <View style={styles.commentContentCol}>
                         <View style={styles.commentUserRow}>
                           <Text style={styles.commentUserName}>{c.user}</Text>
-                          <Text style={styles.commentTime}>{c.time}</Text>
+                          <Text style={styles.commentTimestamp}>{c.time}</Text>
                         </View>
-                        <Text style={styles.commentText}>{c.text}</Text>
+                        <Text style={styles.commentMessage}>{c.text}</Text>
                       </View>
-                    </View>
-                  ))}
-                </View>
 
-                {/* Add Comment Input Bar */}
-                <View style={styles.commentInputRow}>
-                  <TextInput
-                    value={newCommentText}
-                    onChangeText={setNewCommentText}
-                    placeholder="Fikr qoldiring..."
-                    placeholderTextColor={colors.onSurfaceVariant}
-                    style={styles.commentTextInput}
-                    returnKeyType="send"
-                    onSubmitEditing={handleAddComment}
-                  />
-                  <Pressable
-                    onPress={handleAddComment}
-                    style={styles.commentSendBtn}
-                  >
-                    <Ionicons name="arrow-up" size={17} color="#003640" />
-                  </Pressable>
-                </View>
+                      {/* Interactive Comment Like Heart */}
+                      <Pressable
+                        onPress={() => toggleCommentLike(c.id)}
+                        style={styles.commentLikeBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel="Izohni yoqtirish"
+                      >
+                        <Ionicons
+                          name={isCommentLiked ? 'heart' : 'heart-outline'}
+                          size={15}
+                          color={isCommentLiked ? '#EF4444' : '#8492A6'}
+                        />
+                        <Text style={[styles.commentLikeCount, isCommentLiked && styles.commentLikeCountActive]}>
+                          {c.likes + (isCommentLiked ? 1 : 0)}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+
+              {/* Working Bottom Comment Input Bar (Solid #131922) */}
+              <View style={styles.bottomInputBar}>
+                <TextInput
+                  value={newCommentText}
+                  onChangeText={setNewCommentText}
+                  placeholder="Fikr bildiring..."
+                  placeholderTextColor="#8492A6"
+                  style={styles.bottomTextInput}
+                  returnKeyType="send"
+                  onSubmitEditing={handleAddComment}
+                />
+                <Pressable
+                  onPress={handleAddComment}
+                  style={({ pressed }) => [
+                    styles.sendCommentBtn,
+                    !newCommentText.trim() && styles.sendBtnDisabled,
+                    pressed && styles.dropletPressed,
+                  ]}
+                  disabled={!newCommentText.trim()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Fikr yuborish"
+                >
+                  <Ionicons name="arrow-up" size={18} color="#04131A" />
+                </Pressable>
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
     </View>
@@ -792,14 +954,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   page: {
-    position: 'relative',
     overflow: 'hidden',
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'relative',
     backgroundColor: '#000000',
   },
 
-  /* 1. Fixed Top Glass Header */
+  /* 1. Fixed Top Bar */
   topHeader: {
     position: 'absolute',
     top: 0,
@@ -815,62 +975,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 52,
   },
-  brandTitleRow: {
-    flexDirection: 'row',
+  topSoundDroplet: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
-    gap: 10,
-  },
-  brandTextCol: {
     justifyContent: 'center',
-  },
-  brandTitleText: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: '#ffffff',
-    letterSpacing: -0.4,
-  },
-  brandCyanDot: {
-    color: colors.cyan,
-    fontWeight: '900',
-  },
-  brandSubtitleText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.75)',
-    letterSpacing: 0.6,
-    marginTop: -2,
-  },
-
-  /* Droplet Pill (Header & Badges) */
-  pureGlassDropletPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
     backgroundColor: '#161D27',
-    overflow: 'hidden',
-  },
-  specularTopEdge: {
-    display: 'none',
-  },
-  statusCyanDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.cyan,
-  },
-  statusPillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#ffffff',
-    letterSpacing: 0.4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
   },
 
-  /* 2. Floating Liquid Toast */
+  /* Floating Toast Notification */
   floatingToastPill: {
     position: 'absolute',
     alignSelf: 'center',
@@ -896,36 +1017,37 @@ const styles = StyleSheet.create({
     color: '#ffffff',
   },
 
-  /* Center Play Feedback Overlay */
+  /* 4. Center Play/Pause Tap Feedback Overlay (Custom KinoMedia Tv Play Triangle) */
   centerPlayOverlay: {
-    position: 'absolute',
-    zIndex: 25,
-  },
-  centerPlayGoldOrb: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.cyan,
-    shadowColor: colors.cyan,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 24,
+    zIndex: 25,
+  },
+  pauseBrandBadge: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: 'rgba(8, 12, 18, 0.82)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.6,
+    shadowRadius: 20,
     elevation: 12,
   },
-  goldCrestSpecular: {
-    display: 'none',
-  },
 
-  /* Top Meta Shelf: Live Badge & Audio Toggle */
+  /* Top Meta Shelf: Premyera Treyleri Badge */
   topMetaShelf: {
     position: 'absolute',
     left: 14,
     right: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     zIndex: 30,
   },
   premyeraBadge: {
@@ -962,22 +1084,8 @@ const styles = StyleSheet.create({
     width: 2,
     borderRadius: 1,
   },
-  soundToggleDroplet: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: '#161D27',
-  },
-  dropletPressed: {
-    transform: [{ scale: 0.92 }],
-    opacity: 0.9,
-  },
 
-  /* Bottom Deck: Capsule Card + Vertical Droplets */
+  /* Bottom Deck: Left Card + Right Action Column */
   bottomDeckRow: {
     position: 'absolute',
     left: 12,
@@ -989,137 +1097,114 @@ const styles = StyleSheet.create({
     zIndex: 30,
   },
 
-  /* Solid Dark Card (Bottom Left Film Card) */
-  capsuleCardWrap: {
+  /* 5. Left: Clean Solid Obsidian Dark Movie Info Card */
+  infoCardWrap: {
     flex: 1,
     minWidth: 0,
   },
-  pureGlassCapsule: {
-    borderRadius: 20,
+  obsidianInfoCard: {
+    backgroundColor: 'rgba(19, 25, 34, 0.95)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: '#131922',
-    overflow: 'hidden',
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderRadius: 20,
+    padding: 14,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.55,
     shadowRadius: 36,
     elevation: 12,
   },
-  capsuleInner: {
-    padding: 14,
+  infoTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
+    marginBottom: 3,
   },
-  glassTagsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-  },
-  glassTagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    backgroundColor: '#18202C',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  glassTagRatingText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#F5B041',
-  },
-  glassTagText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#CBD5E1',
-  },
-  glassTagFormatText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: colors.cyan,
-    letterSpacing: 0.4,
-  },
-  capsuleTitle: {
-    fontSize: 20,
+  infoMovieTitle: {
+    flex: 1,
+    fontSize: 18,
     fontWeight: '800',
     color: '#ffffff',
     letterSpacing: -0.3,
   },
-  capsuleYear: {
-    fontSize: 15,
+  infoMovieYear: {
+    fontSize: 14,
     fontWeight: '500',
     color: '#8492A6',
   },
-  capsuleLogline: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#CBD5E1',
+  ratingBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 8,
+    backgroundColor: '#0D131C',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
-
-  /* Dubbing Droplet Tag */
-  dubbingDroplet: {
+  ratingBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#F59E0B',
+  },
+  infoGenresText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#8492A6',
+    marginBottom: 6,
+  },
+  infoSynopsisText: {
+    fontSize: 12,
+    lineHeight: 16.5,
+    color: '#CBD5E1',
+    marginBottom: 10,
+  },
+  verifiedChannelBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#18202C',
+    paddingVertical: 4.5,
+    borderRadius: 10,
+    backgroundColor: '#0D131C',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     alignSelf: 'flex-start',
+    marginBottom: 10,
   },
-  dubbingIconOrb: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dubbingText: {
+  channelBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#ffffff',
   },
-
-  /* Solid Electric Cyan CTA Button */
-  liquidAmberGoldBtn: {
-    width: '100%',
-    height: 44,
-    borderRadius: 14,
+  ctaWatchButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    overflow: 'hidden',
+    backgroundColor: colors.cyan,
+    height: 44,
+    borderRadius: 12,
     shadowColor: colors.cyan,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 18,
     elevation: 8,
-    marginTop: 2,
   },
-  amberGoldPressed: {
-    transform: [{ scale: 0.97 }],
-  },
-  goldTopGloss: {
-    display: 'none',
-  },
-  liquidAmberGoldText: {
+  ctaWatchText: {
     fontSize: 14,
     fontWeight: '800',
     color: '#04131A',
     letterSpacing: -0.2,
   },
+  ctaButtonPressed: {
+    transform: [{ scale: 0.98 }],
+    opacity: 0.9,
+  },
 
-  /* Right Vertical Social Droplets */
+  /* Right Vertical Social Column */
   socialDropletsColumn: {
     alignItems: 'center',
     gap: 12,
@@ -1147,6 +1232,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(26, 210, 243, 0.16)',
     borderColor: 'rgba(26, 210, 243, 0.40)',
   },
+  dropletPressed: {
+    transform: [{ scale: 0.92 }],
+    opacity: 0.9,
+  },
   dropletLabel: {
     fontSize: 11,
     fontWeight: '700',
@@ -1165,6 +1254,9 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.9)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
+  },
+  dropletSubtextActive: {
+    color: colors.cyan,
   },
 
   /* Spinning Vinyl Record Droplet */
@@ -1234,26 +1326,11 @@ const styles = StyleSheet.create({
     height: '100%',
   },
 
-  /* Floating 'Swipe Up' Indicator */
-  swipeUpWrap: {
-    position: 'absolute',
-    alignSelf: 'center',
-    alignItems: 'center',
-    zIndex: 35,
-  },
-  swipeUpText: {
-    fontSize: 9,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.85)',
-    letterSpacing: 0.8,
-    marginTop: -3,
-  },
-
-  /* Comments Modal Sheet */
+  /* 6. Solid Obsidian Dark Comments Modal Sheet (#0D131C) */
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: 'rgba(0, 0, 0, 0.70)',
   },
   modalBackdrop: {
     position: 'absolute',
@@ -1262,75 +1339,102 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  modalSheetWrap: {
+  modalKeyboardAvoid: {
     width: '100%',
-    maxHeight: '65%',
   },
-  modalGlassCard: {
+  solidObsidianSheet: {
+    width: '100%',
+    maxHeight: 520,
+    backgroundColor: '#0D131C',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: '#18202C',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.10)',
     overflow: 'hidden',
   },
-  modalInner: {
-    padding: 18,
-    gap: 14,
-  },
-  modalHandleBar: {
-    width: 36,
+  sheetHandle: {
+    width: 40,
     height: 4,
     borderRadius: 2,
     backgroundColor: 'rgba(255, 255, 255, 0.20)',
     alignSelf: 'center',
+    marginTop: 10,
+    marginBottom: 12,
   },
-  modalHeaderRow: {
+  sheetHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
   },
-  modalTitle: {
-    fontSize: 16,
+  sheetTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  sheetTitle: {
+    fontSize: 17,
     fontWeight: '800',
     color: '#ffffff',
   },
-  modalSubtitle: {
-    fontSize: 12,
-    color: '#8492A6',
-    marginTop: 2,
+  sheetCountBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    backgroundColor: 'rgba(26, 210, 243, 0.12)',
   },
-  modalCloseBtn: {
+  sheetCountText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colors.cyan,
+  },
+  sheetCloseBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#161D27',
+    backgroundColor: '#131922',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  commentsList: {
-    gap: 12,
+  commentsScrollView: {
+    maxHeight: 330,
   },
-  commentItem: {
+  commentsScrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+  commentCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    backgroundColor: '#131922',
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
+    marginBottom: 10,
     gap: 10,
   },
   commentAvatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(26, 210, 243, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  commentBody: {
+  commentAvatarText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  commentContentCol: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   commentUserRow: {
     flexDirection: 'row',
@@ -1338,43 +1442,64 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   commentUserName: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: '#ffffff',
   },
-  commentTime: {
-    fontSize: 10,
+  commentTimestamp: {
+    fontSize: 11,
     color: '#8492A6',
   },
-  commentText: {
-    fontSize: 12,
+  commentMessage: {
+    fontSize: 12.5,
     color: '#CBD5E1',
-    lineHeight: 16,
+    lineHeight: 17,
   },
-  commentInputRow: {
+  commentLikeBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    paddingTop: 2,
+    paddingLeft: 4,
+  },
+  commentLikeCount: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#8492A6',
+  },
+  commentLikeCountActive: {
+    color: '#EF4444',
+  },
+  bottomInputBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radii.full,
     backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    marginTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.10)',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 10,
   },
-  commentTextInput: {
+  bottomTextInput: {
     flex: 1,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#0D131C',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    paddingHorizontal: 16,
     color: '#ffffff',
     fontSize: 13,
-    paddingVertical: 4,
   },
-  commentSendBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+  sendCommentBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: colors.cyan,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  sendBtnDisabled: {
+    opacity: 0.4,
   },
 });
