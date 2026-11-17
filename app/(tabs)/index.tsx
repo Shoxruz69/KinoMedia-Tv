@@ -304,6 +304,7 @@ export default function HomeScreen() {
                   key={film.id}
                   movie={film}
                   onPress={() => handleMoviePress(film.id)}
+                  style={{ marginRight: 10 }}
                   rank={`TOP ${index + 1}`}
                   formatTag={index === 0 ? '4K UHD' : index === 1 ? 'Dolby 5.1' : 'IMAX 70mm'}
                 />

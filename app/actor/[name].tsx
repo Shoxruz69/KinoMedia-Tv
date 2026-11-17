@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,15 +17,6 @@ import { MovieCard } from '../../src/components/MovieCard';
 import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
 import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const GRID_PADDING = 16;
-const GRID_GAP = 10;
-const GRID_COLS = 3;
-const CARD_WIDTH = Math.floor(
-  (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS
-);
-const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52);
-
 /**
  * Actor Filmography Screen (video_2.mp4 specification)
  * Shows ONLY movies and series available on the KADR platform for the selected actor.
@@ -34,7 +25,13 @@ const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52);
 export default function ActorFilmographyScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const params = useLocalSearchParams<{ name: string; avatar?: string; role?: string }>();
+
+  const horizontalPad = 12;
+  const gap = 8;
+  const cardWidth = Math.floor((screenWidth - horizontalPad * 2 - gap * 2) / 3);
+  const cardHeight = Math.round(cardWidth * 1.52);
 
   const rawName = params.name ? decodeURIComponent(params.name) : 'Aktyor';
   const actorInfo = useMemo(() => {
@@ -147,8 +144,9 @@ export default function ActorFilmographyScreen() {
                     isFree: movie.isFree,
                     access: movie.access,
                   }}
-                  width={CARD_WIDTH}
-                  height={CARD_HEIGHT}
+                  width={cardWidth}
+                  height={cardHeight}
+                  style={{ marginRight: 0 }}
                   onPress={() => handleMoviePress(movie)}
                 />
               ))}
@@ -257,7 +255,7 @@ const styles = StyleSheet.create({
   },
   gridSection: {
     marginTop: 18,
-    paddingHorizontal: GRID_PADDING,
+    paddingHorizontal: 12,
   },
   gridSectionHeader: {
     flexDirection: 'row',
@@ -280,7 +278,7 @@ const styles = StyleSheet.create({
   moviesGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: GRID_GAP,
+    gap: 8,
   },
   emptyWrap: {
     alignItems: 'center',

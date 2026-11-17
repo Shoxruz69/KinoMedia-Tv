@@ -241,7 +241,7 @@ export function MovieCard({
 
 const styles = StyleSheet.create({
   outerCard: {
-    marginRight: 10,
+    marginRight: 0,
     borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',

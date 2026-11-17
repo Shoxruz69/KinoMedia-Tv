@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,15 +20,6 @@ import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { Movie } from '../../src/types';
 import { canNavigate } from '../../src/utils/safeNavigation';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const GRID_PADDING = 16;
-const GRID_GAP = 10;
-const GRID_COLS = 3;
-const CARD_WIDTH = Math.floor(
-  (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (GRID_COLS - 1)) / GRID_COLS
-);
-const CARD_HEIGHT = Math.round(CARD_WIDTH * 1.52);
 
 const STATIC_FAVORITES_POOL: (Movie & { isFree?: boolean; tier?: string })[] = [
   {
@@ -192,8 +183,14 @@ const STATIC_FAVORITES_POOL: (Movie & { isFree?: boolean; tier?: string })[] = [
 export default function FavoritesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const watchlist = useAppStore(s => s.watchlist);
   const favorites = useAppStore(s => s.favorites);
+
+  const horizontalPad = 12;
+  const gap = 8;
+  const cardWidth = Math.floor((screenWidth - horizontalPad * 2 - gap * 2) / 3);
+  const cardHeight = Math.round(cardWidth * 1.52);
 
   const { data } = useQuery({
     queryKey: ['home'],
@@ -282,8 +279,8 @@ export default function FavoritesScreen() {
                 <MovieCard
                   key={movie.id}
                   movie={movie}
-                  width={CARD_WIDTH}
-                  height={CARD_HEIGHT}
+                  width={cardWidth}
+                  height={cardHeight}
                   style={{ marginRight: 0 }}
                   onPress={() => {
                     if (!canNavigate(`movie:${movie.id}`)) return;
@@ -347,8 +344,8 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: GRID_GAP,
-    paddingHorizontal: GRID_PADDING,
+    gap: 8,
+    paddingHorizontal: 12,
   },
   emptyWrap: {
     alignItems: 'center',

@@ -154,4 +154,30 @@ describe('Category movies helper (getMoviesByCategory & getCategoryTitle)', () =
     expect(similar.length).toBeGreaterThan(0);
     expect(similar.some(m => m.id === 'kadr-gladiator2')).toBe(false);
   });
+
+  describe('3-Column Category Grid Sizing Math', () => {
+    it('calculates equal width cards for standard mobile screen widths', () => {
+      const screenWidth = 390;
+      const horizontalPad = 12;
+      const gap = 8;
+      const cardWidth = Math.floor((screenWidth - horizontalPad * 2 - gap * 2) / 3);
+      const cardHeight = Math.round(cardWidth * 1.52);
+
+      const totalRowWidth = cardWidth * 3 + gap * 2;
+      expect(totalRowWidth).toBeLessThanOrEqual(screenWidth - horizontalPad * 2);
+      expect(cardWidth).toBe(116);
+      expect(cardHeight).toBe(176);
+    });
+
+    it('guarantees 3 cards fit in compact mobile width (360px)', () => {
+      const screenWidth = 360;
+      const horizontalPad = 12;
+      const gap = 8;
+      const cardWidth = Math.floor((screenWidth - horizontalPad * 2 - gap * 2) / 3);
+
+      const totalRowWidth = cardWidth * 3 + gap * 2;
+      expect(totalRowWidth).toBeLessThanOrEqual(screenWidth - horizontalPad * 2);
+      expect(cardWidth).toBe(106);
+    });
+  });
 });

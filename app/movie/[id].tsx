@@ -9,6 +9,7 @@ import {
   Dimensions,
   Alert,
   Modal,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -211,6 +212,9 @@ function formatRuntimeFull(mins: number): string {
 export default function MovieDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth3Col = Math.floor((screenWidth - 12 * 2 - 8 * 2) / 3);
+  const cardHeight3Col = Math.round(cardWidth3Col * 1.52);
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string }>();
   const movieId = params.id || 'kadr-dune2';
@@ -957,8 +961,9 @@ export default function MovieDetailScreen() {
                   posterBg: item.poster,
                   year: item.year,
                 }}
-                width={(SCREEN_WIDTH - 32 - 16) / 3}
-                height={Math.round(((SCREEN_WIDTH - 32 - 16) / 3) * 1.5)}
+                width={cardWidth3Col}
+                height={cardHeight3Col}
+                style={{ marginRight: 0 }}
                 onPress={() => {
                   if (!canNavigate(`movie:${item.id}`)) return;
                   try {
@@ -1034,8 +1039,9 @@ export default function MovieDetailScreen() {
                       tier: item.tier,
                       isFree: item.isFree,
                     }}
-                    width={(SCREEN_WIDTH - 32 - 20) / 3}
-                    height={Math.round(((SCREEN_WIDTH - 32 - 20) / 3) * 1.52)}
+                    width={cardWidth3Col}
+                    height={cardHeight3Col}
+                    style={{ marginRight: 0 }}
                     onPress={() => {
                       if (!canNavigate(`movie:${item.id}`)) return;
                       setSelectedGenreModal(null);
@@ -1637,8 +1643,8 @@ const styles = StyleSheet.create({
   },
   similarGrid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 12,
     marginTop: 4,
   },
 
@@ -1671,13 +1677,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   genreModalScroll: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: 12,
+    paddingTop: 14,
   },
   genreModalGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
   },
   genreModalEmpty: {
     alignItems: 'center',

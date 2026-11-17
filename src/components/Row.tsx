@@ -56,6 +56,7 @@ export function Row({
             key={movie.id}
             movie={movie}
             onPress={onMoviePress}
+            style={{ marginRight: 10 }}
             progressPercent={progressMap ? progressMap[movie.id] : undefined}
           />
         ))}

@@ -7,7 +7,7 @@ import {
   Pressable,
   Modal,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,8 +24,6 @@ import {
   CatalogMovie,
 } from '../../src/data/kadrCatalog';
 import { canNavigate } from '../../src/utils/safeNavigation';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const TYPE_OPTIONS = ['Barchasi', 'Film', 'Serial', 'Multfilm'];
 const GENRE_OPTIONS = [
@@ -51,6 +49,9 @@ const YEAR_OPTIONS = ['Barchasi', '2024–2026', '2020–2023', 'Klassika'];
 export default function SearchScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { width: screenWidth } = useWindowDimensions();
+  const cardWidth3Col = Math.floor((screenWidth - 12 * 2 - 8 * 2) / 3);
+  const cardHeight3Col = Math.round(cardWidth3Col * 1.52);
 
   const favorites = useAppStore(s => s.favorites);
   const toggleFavorite = useAppStore(s => s.toggleFavorite);
@@ -334,8 +335,9 @@ export default function SearchScreen() {
                       tier: movie.tier,
                       isFree: movie.isFree,
                     }}
-                    width={(SCREEN_WIDTH - 32 - 20) / 3}
-                    height={Math.round(((SCREEN_WIDTH - 32 - 20) / 3) * 1.52)}
+                    width={cardWidth3Col}
+                    height={cardHeight3Col}
+                    style={{ marginRight: 0 }}
                     onPress={() => handleMoviePress(movie)}
                   />
                 ))}
@@ -896,7 +898,7 @@ const styles = StyleSheet.create({
   resultsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
   },
   emptyState: {
     alignItems: 'center',
