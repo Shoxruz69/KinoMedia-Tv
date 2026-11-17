@@ -1,19 +1,18 @@
-import React, { useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   Image,
   Animated,
-  FlatList,
-  Pressable,
+  PanResponder,
+  Easing,
   useWindowDimensions,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
   StyleSheet,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { localArt } from '../../assets/art';
+import { wrapCarouselIndex, calculateGestureStep } from './heroCarouselMath';
 
 export interface HeroMovieSlide {
   id: string;
@@ -70,12 +69,12 @@ interface Props {
 export const CARD_HEIGHT = 298;
 export const CARD_SPACING = 10;
 export const SNAP_INTERVAL = CARD_HEIGHT + CARD_SPACING; // 308
-export const STAGE_HEIGHT = 368; // Leaves 35px top & bottom -> ~25px of prev/next cards visibly peeking!
+export const STAGE_HEIGHT = 368; // Leaves 35px top & bottom so ~25px of prev/next posters peek clearly
 export const LOOP_MULTIPLIER = 40;
 
 /**
- * CineRama-style Top Hero Banner Carousel
- * Visible Top/Bottom Peeking Cards + True Bidirectional Infinite Loop
+ * CineRama-style Single-Step Vertical Hero Banner
+ * PanResponder-controlled 1-slide-per-swipe physics (Zero nested VirtualizedList, zero multi-slide skipping)
  */
 export function VerticalHeroBanner({
   slides = DEFAULT_HERO_SLIDES,
@@ -84,214 +83,206 @@ export function VerticalHeroBanner({
 }: Props) {
   const { width: screenWidth } = useWindowDimensions();
   const cardWidth = Math.round(screenWidth * 0.76);
-  const verticalPad = (STAGE_HEIGHT - CARD_HEIGHT) / 2; // 35px
+  const total = slides.length;
 
-  const baseCount = slides.length;
-  const middleStartIndex = useMemo(
-    () => (baseCount > 0 ? Math.floor(LOOP_MULTIPLIER / 2) * baseCount : 0),
-    [baseCount]
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
+  const dragY = useRef(new Animated.Value(0)).current;
+  const isAnimatingRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const wrapIndex = useCallback(
+    (idx: number) => wrapCarouselIndex(idx, total),
+    [total]
   );
 
-  // Build infinite virtual loop list so top & bottom neighbors ALWAYS peek (even at slide #1)
-  const loopedSlides = useMemo(() => {
-    if (baseCount === 0) return [];
-    const arr: Array<HeroMovieSlide & { _loopKey: string }> = [];
-    for (let m = 0; m < LOOP_MULTIPLIER; m++) {
-      for (let i = 0; i < baseCount; i++) {
-        const item = slides[i]!;
-        arr.push({
-          ...item,
-          _loopKey: `${item.id}_loop_${m}_${i}`,
-        });
+  const triggerSelect = useCallback(
+    (movieId: string) => {
+      try {
+        void Haptics.selectionAsync();
+      } catch {
+        // ignore
       }
-    }
-    return arr;
-  }, [slides, baseCount]);
-
-  const scrollY = useRef(new Animated.Value(middleStartIndex * SNAP_INTERVAL)).current;
-  const listRef = useRef<FlatList<HeroMovieSlide & { _loopKey: string }>>(null);
-  const currentIndexRef = useRef(middleStartIndex);
-  const isDraggingRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  // Jump immediately to the middle block on mount so top & bottom peeking cards are visible right away
-  useEffect(() => {
-    if (baseCount > 0) {
-      currentIndexRef.current = middleStartIndex;
-      const initialOffset = middleStartIndex * SNAP_INTERVAL;
-      scrollY.setValue(initialOffset);
-      const frameId = requestAnimationFrame(() => {
-        listRef.current?.scrollToOffset({ offset: initialOffset, animated: false });
-      });
-      return () => cancelAnimationFrame(frameId);
-    }
-  }, [baseCount, middleStartIndex, scrollY]);
+      if (onSelectMovie) onSelectMovie(movieId);
+      else if (onSlidePress) onSlidePress(movieId);
+    },
+    [onSelectMovie, onSlidePress]
+  );
 
   const stopAuto = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+    if (autoTimerRef.current) {
+      clearInterval(autoTimerRef.current);
+      autoTimerRef.current = null;
     }
   }, []);
 
+  const stepByOne = useCallback(
+    (direction: 1 | -1) => {
+      if (total <= 1 || isAnimatingRef.current) return;
+      isAnimatingRef.current = true;
+
+      // Animate strictly 1 step (-SNAP_INTERVAL for next, +SNAP_INTERVAL for previous)
+      Animated.timing(dragY, {
+        toValue: -direction * SNAP_INTERVAL,
+        duration: 320,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) {
+          const nextIdx = wrapIndex(activeIndexRef.current + direction);
+          activeIndexRef.current = nextIdx;
+          setActiveIndex(nextIdx);
+          dragY.setValue(0);
+        }
+        isAnimatingRef.current = false;
+      });
+    },
+    [dragY, total, wrapIndex]
+  );
+
   const startAuto = useCallback(() => {
     stopAuto();
-    if (baseCount <= 1) return;
-    timerRef.current = setInterval(() => {
-      if (isDraggingRef.current) return;
-      const next = currentIndexRef.current + 1;
-      currentIndexRef.current = next;
-      listRef.current?.scrollToOffset({
-        offset: next * SNAP_INTERVAL,
-        animated: true,
-      });
+    if (total <= 1) return;
+    autoTimerRef.current = setInterval(() => {
+      if (!isTouchingRef.current && !isAnimatingRef.current) {
+        stepByOne(1);
+      }
     }, 4000);
-  }, [baseCount, stopAuto]);
+  }, [stopAuto, stepByOne, total]);
 
   useEffect(() => {
     startAuto();
     return () => stopAuto();
   }, [startAuto, stopAuto]);
 
-  const handleScrollBeginDrag = () => {
-    isDraggingRef.current = true;
-    stopAuto();
-  };
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, gesture) =>
+        Math.abs(gesture.dy) > 4 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        isTouchingRef.current = true;
+        stopAuto();
+        dragY.stopAnimation();
+      },
+      onPanResponderMove: (_, gesture) => {
+        if (isAnimatingRef.current || total <= 1) return;
+        // Clamp finger drag to +-1 card interval so user can never drag across multiple slides at once
+        const clamped = Math.max(-SNAP_INTERVAL, Math.min(SNAP_INTERVAL, gesture.dy));
+        dragY.setValue(clamped);
+      },
+      onPanResponderRelease: (_, gesture) => {
+        isTouchingRef.current = false;
 
-  const handleMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = e.nativeEvent.contentOffset.y;
-    let settledIndex = Math.round(offsetY / SNAP_INTERVAL);
+        // Clean tap -> open movie detail
+        if (Math.abs(gesture.dy) < 8 && Math.abs(gesture.dx) < 8) {
+          dragY.setValue(0);
+          const tappedMovie = slides[activeIndexRef.current];
+          if (tappedMovie) {
+            triggerSelect(tappedMovie.movieId || tappedMovie.id);
+          }
+          startAuto();
+          return;
+        }
 
-    // Silently re-center into the middle loop block if user scrolls far up or down
-    if (baseCount > 1) {
-      const minSafe = baseCount * 4;
-      const maxSafe = loopedSlides.length - baseCount * 4;
-      if (settledIndex < minSafe || settledIndex > maxSafe) {
-        const normalizedMod = ((settledIndex % baseCount) + baseCount) % baseCount;
-        settledIndex = middleStartIndex + normalizedMod;
-        const resetOffset = settledIndex * SNAP_INTERVAL;
-        listRef.current?.scrollToOffset({ offset: resetOffset, animated: false });
-      }
-    }
+        // Fast flick OR drag past 36px -> commit strictly 1 slide step!
+        const step = calculateGestureStep(gesture.dy, gesture.vy);
+        if (step !== 0) {
+          stepByOne(step);
+          startAuto();
+        } else {
+          // Snap back smoothly to current center slide
+          isAnimatingRef.current = true;
+          Animated.spring(dragY, {
+            toValue: 0,
+            tension: 120,
+            friction: 14,
+            useNativeDriver: true,
+          }).start(() => {
+            isAnimatingRef.current = false;
+            startAuto();
+          });
+        }
+      },
+      onPanResponderTerminate: () => {
+        isTouchingRef.current = false;
+        dragY.setValue(0);
+        startAuto();
+      },
+    })
+  ).current;
 
-    currentIndexRef.current = settledIndex;
-    isDraggingRef.current = false;
-    startAuto();
-  };
+  if (total === 0) return null;
 
-  const getItemLayout = useCallback(
-    (_: ArrayLike<HeroMovieSlide & { _loopKey: string }> | null | undefined, index: number) => ({
-      length: SNAP_INTERVAL,
-      offset: SNAP_INTERVAL * index,
-      index,
-    }),
-    []
-  );
-
-  const handlePressItem = (item: HeroMovieSlide) => {
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
-    const targetId = item.movieId || item.id;
-    if (onSelectMovie) {
-      onSelectMovie(targetId);
-    } else if (onSlidePress) {
-      onSlidePress(targetId);
-    }
-  };
-
-  if (baseCount === 0) return null;
+  // Render 5 relative slots (-2, -1, 0, +1, +2) around activeIndex for seamless infinite peeking
+  const relativeOffsets = [-2, -1, 0, 1, 2];
 
   return (
-    <View style={[styles.stage, { height: STAGE_HEIGHT }]}>
-      <Animated.FlatList
-        ref={listRef as any}
-        data={loopedSlides}
-        keyExtractor={item => item._loopKey}
-        initialScrollIndex={middleStartIndex}
-        getItemLayout={getItemLayout}
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        snapToInterval={SNAP_INTERVAL}
-        snapToAlignment="start"
-        decelerationRate="fast"
-        bounces={false}
-        contentContainerStyle={{
-          paddingVertical: verticalPad,
-          alignItems: 'center',
-        }}
-        onScrollBeginDrag={handleScrollBeginDrag}
-        onMomentumScrollEnd={handleMomentumScrollEnd}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: true }
-        )}
-        scrollEventThrottle={16}
-        renderItem={({ item, index }) => {
-          const inputRange = [
-            (index - 1) * SNAP_INTERVAL,
-            index * SNAP_INTERVAL,
-            (index + 1) * SNAP_INTERVAL,
-          ];
+    <View style={[styles.stage, { height: STAGE_HEIGHT }]} {...panResponder.panHandlers}>
+      {relativeOffsets.map(rel => {
+        const slideIndex = wrapIndex(activeIndex + rel);
+        const item = slides[slideIndex]!;
+        const baseOffset = rel * SNAP_INTERVAL;
 
-          const scale = scrollY.interpolate({
-            inputRange,
-            outputRange: [0.9, 1, 0.9],
-            extrapolate: 'clamp',
-          });
+        const translateY = Animated.add(dragY, baseOffset);
 
-          const opacity = scrollY.interpolate({
-            inputRange,
-            outputRange: [0.58, 1, 0.58],
-            extrapolate: 'clamp',
-          });
+        const scale = translateY.interpolate({
+          inputRange: [-SNAP_INTERVAL, 0, SNAP_INTERVAL],
+          outputRange: [0.9, 1, 0.9],
+          extrapolate: 'clamp',
+        });
 
-          const rawImage = item.image ?? item.imageSource;
-          const imageSrc =
-            typeof rawImage === 'string' ? { uri: rawImage } : rawImage;
+        const opacity = translateY.interpolate({
+          inputRange: [
+            -SNAP_INTERVAL * 1.5,
+            -SNAP_INTERVAL,
+            0,
+            SNAP_INTERVAL,
+            SNAP_INTERVAL * 1.5,
+          ],
+          outputRange: [0.25, 0.58, 1, 0.58, 0.25],
+          extrapolate: 'clamp',
+        });
 
-          return (
-            <Animated.View
-              style={[
-                styles.cardContainer,
-                {
-                  width: cardWidth,
-                  height: CARD_HEIGHT,
-                  marginBottom: CARD_SPACING,
-                  transform: [{ scale }],
-                  opacity,
-                },
-              ]}
-            >
-              <Pressable
-                onPress={() => handlePressItem(item)}
-                style={styles.pressable}
-                accessibilityRole="button"
-                accessibilityLabel={`${item.title} filmini ko'rish`}
-              >
-                <Image
-                  source={imageSrc}
-                  style={styles.poster}
-                  resizeMode="cover"
-                />
-                <LinearGradient
-                  colors={['transparent', 'rgba(8, 12, 18, 0.72)', '#080C12']}
-                  locations={[0.45, 0.78, 1]}
-                  style={styles.scrim}
-                  pointerEvents="none"
-                />
-                <View style={styles.titleWrap} pointerEvents="none">
-                  <Text style={styles.title} numberOfLines={2}>
-                    {item.title.toUpperCase()}
-                  </Text>
-                </View>
-              </Pressable>
-            </Animated.View>
-          );
-        }}
-      />
+        const rawImage = item.image ?? item.imageSource;
+        const imageSrc =
+          typeof rawImage === 'string' ? { uri: rawImage } : rawImage;
+
+        return (
+          <Animated.View
+            key={`slot_${rel}_${item.id}`}
+            pointerEvents="none"
+            style={[
+              styles.cardContainer,
+              {
+                width: cardWidth,
+                height: CARD_HEIGHT,
+                transform: [{ translateY }, { scale }],
+                opacity,
+                zIndex: rel === 0 ? 10 : 5 - Math.abs(rel),
+              },
+            ]}
+          >
+            <Image
+              source={imageSrc}
+              style={styles.poster}
+              resizeMode="cover"
+            />
+            <LinearGradient
+              colors={['transparent', 'rgba(8, 12, 18, 0.72)', '#080C12']}
+              locations={[0.45, 0.78, 1]}
+              style={styles.scrim}
+            />
+            <View style={styles.titleWrap}>
+              <Text style={styles.title} numberOfLines={2}>
+                {item.title.toUpperCase()}
+              </Text>
+            </View>
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }
@@ -301,10 +292,13 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#080C12',
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginTop: 2,
     marginBottom: 8,
   },
   cardContainer: {
+    position: 'absolute',
     borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: '#131922',
@@ -315,10 +309,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.75,
     shadowRadius: 22,
     elevation: 12,
-  },
-  pressable: {
-    width: '100%',
-    height: '100%',
   },
   poster: {
     width: '100%',

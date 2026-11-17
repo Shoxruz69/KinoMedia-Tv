@@ -7,6 +7,8 @@ import {
   calculateSettledIndex,
   calculateVerticalSettledIndex,
   computeVerticalCardInterpolation,
+  wrapCarouselIndex,
+  calculateGestureStep,
   VERTICAL_SNAP_INTERVAL,
 } from '../ui/heroCarouselMath';
 
@@ -246,5 +248,59 @@ describe('CineRama Vertical Hero Banner Math', () => {
     const res = computeVerticalCardInterpolation(154, 1, snap); // half-way to card 1
     expect(res.scale).toBeCloseTo(0.95);
     expect(res.opacity).toBeCloseTo(0.79);
+  });
+
+  describe('wrapCarouselIndex', () => {
+    it('wraps positive indices correctly within [0, total - 1]', () => {
+      expect(wrapCarouselIndex(0, 5)).toBe(0);
+      expect(wrapCarouselIndex(4, 5)).toBe(4);
+      expect(wrapCarouselIndex(5, 5)).toBe(0);
+      expect(wrapCarouselIndex(6, 5)).toBe(1);
+      expect(wrapCarouselIndex(12, 5)).toBe(2);
+    });
+
+    it('wraps negative indices correctly into positive modulo range', () => {
+      expect(wrapCarouselIndex(-1, 5)).toBe(4);
+      expect(wrapCarouselIndex(-2, 5)).toBe(3);
+      expect(wrapCarouselIndex(-5, 5)).toBe(0);
+      expect(wrapCarouselIndex(-6, 5)).toBe(4);
+    });
+
+    it('handles zero or negative total safely', () => {
+      expect(wrapCarouselIndex(3, 0)).toBe(0);
+      expect(wrapCarouselIndex(3, -5)).toBe(0);
+    });
+  });
+
+  describe('calculateGestureStep (Single-Step Gesture Enforcer)', () => {
+    it('advances forward (+1) on upward swipe past distance threshold', () => {
+      expect(calculateGestureStep(-40, 0)).toBe(1);
+      expect(calculateGestureStep(-100, 0)).toBe(1);
+    });
+
+    it('advances forward (+1) on fast upward flick regardless of small distance', () => {
+      expect(calculateGestureStep(-10, -0.4)).toBe(1);
+    });
+
+    it('advances backward (-1) on downward swipe past distance threshold', () => {
+      expect(calculateGestureStep(40, 0)).toBe(-1);
+      expect(calculateGestureStep(120, 0)).toBe(-1);
+    });
+
+    it('advances backward (-1) on fast downward flick regardless of small distance', () => {
+      expect(calculateGestureStep(10, 0.4)).toBe(-1);
+    });
+
+    it('returns 0 (snap back) when swipe does not meet distance or velocity thresholds', () => {
+      expect(calculateGestureStep(15, 0.1)).toBe(0);
+      expect(calculateGestureStep(-20, -0.15)).toBe(0);
+      expect(calculateGestureStep(0, 0)).toBe(0);
+    });
+
+    it('strictly guarantees return value is only -1, 0, or 1 (never skips multiple slides)', () => {
+      // Even on huge drag or crazy velocity, returns strictly 1 or -1
+      expect(calculateGestureStep(-1000, -5.0)).toBe(1);
+      expect(calculateGestureStep(1000, 5.0)).toBe(-1);
+    });
   });
 });

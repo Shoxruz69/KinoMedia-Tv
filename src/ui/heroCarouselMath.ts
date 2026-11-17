@@ -53,6 +53,35 @@ export const VERTICAL_STAGE_HEIGHT = 368;
 export const VERTICAL_LOOP_MULTIPLIER = 40;
 
 /**
+ * Wraps an index safely within [0, total - 1] using modulo arithmetic for infinite looping
+ */
+export function wrapCarouselIndex(index: number, total: number): number {
+  if (total <= 0) return 0;
+  return ((index % total) + total) % total;
+}
+
+/**
+ * Calculates gesture step direction (-1, 0, or 1) based on drag distance and flick velocity
+ * - dy < 0 or vy < 0: swipe up (advance forward -> step +1)
+ * - dy > 0 or vy > 0: swipe down (advance backward -> step -1)
+ * - within thresholds: snap back (step 0)
+ */
+export function calculateGestureStep(
+  dy: number,
+  vy: number = 0,
+  thresholdDistance: number = 36,
+  thresholdVelocity: number = 0.25
+): -1 | 0 | 1 {
+  if (dy < -thresholdDistance || vy < -thresholdVelocity) {
+    return 1;
+  }
+  if (dy > thresholdDistance || vy > thresholdVelocity) {
+    return -1;
+  }
+  return 0;
+}
+
+/**
  * Calculates settled index from vertical scroll offset
  */
 export function calculateVerticalSettledIndex(
