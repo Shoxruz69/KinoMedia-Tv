@@ -212,14 +212,14 @@ describe('Native Horizontal Paging Math', () => {
 });
 
 describe('CineRama Vertical Hero Banner Math', () => {
-  const snap = VERTICAL_SNAP_INTERVAL; // 328
+  const snap = VERTICAL_SNAP_INTERVAL; // 308 (298 + 10)
   const total = 5;
 
   it('calculates settled index correctly from vertical scroll offset', () => {
     expect(calculateVerticalSettledIndex(0, snap, total)).toBe(0);
-    expect(calculateVerticalSettledIndex(320, snap, total)).toBe(1);
-    expect(calculateVerticalSettledIndex(340, snap, total)).toBe(1);
-    expect(calculateVerticalSettledIndex(656, snap, total)).toBe(2);
+    expect(calculateVerticalSettledIndex(300, snap, total)).toBe(1);
+    expect(calculateVerticalSettledIndex(315, snap, total)).toBe(1);
+    expect(calculateVerticalSettledIndex(616, snap, total)).toBe(2);
   });
 
   it('clamps vertical settled index safely within bounds', () => {
@@ -230,7 +230,7 @@ describe('CineRama Vertical Hero Banner Math', () => {
 
   it('computes scale and opacity correctly for active center card', () => {
     // Exactly at index 1
-    const res = computeVerticalCardInterpolation(328, 1, snap);
+    const res = computeVerticalCardInterpolation(308, 1, snap);
     expect(res.scale).toBeCloseTo(1.0);
     expect(res.opacity).toBeCloseTo(1.0);
   });
@@ -239,12 +239,12 @@ describe('CineRama Vertical Hero Banner Math', () => {
     // When scroll is at index 0 (scrollY = 0), card 1 is one interval away
     const res = computeVerticalCardInterpolation(0, 1, snap);
     expect(res.scale).toBeCloseTo(0.90);
-    expect(res.opacity).toBeCloseTo(0.42);
+    expect(res.opacity).toBeCloseTo(0.58);
   });
 
   it('computes smooth half-way transition during vertical swipe', () => {
-    const res = computeVerticalCardInterpolation(164, 1, snap); // half-way to card 1
+    const res = computeVerticalCardInterpolation(154, 1, snap); // half-way to card 1
     expect(res.scale).toBeCloseTo(0.95);
-    expect(res.opacity).toBeCloseTo(0.71);
+    expect(res.opacity).toBeCloseTo(0.79);
   });
 });

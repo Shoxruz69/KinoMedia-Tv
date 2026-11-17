@@ -7,5 +7,6 @@ export {
   CARD_SPACING,
   SNAP_INTERVAL,
   STAGE_HEIGHT,
+  LOOP_MULTIPLIER,
 } from './VerticalHeroBanner';
 export type { HeroMovieSlide, HeroMovieSlide as HeroSlideItem } from './VerticalHeroBanner';

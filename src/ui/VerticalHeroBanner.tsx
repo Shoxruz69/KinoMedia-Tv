@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -67,14 +67,15 @@ interface Props {
   onSlidePress?: (movieId: string) => void;
 }
 
-export const CARD_HEIGHT = 316;
-export const CARD_SPACING = 12;
-export const SNAP_INTERVAL = CARD_HEIGHT + CARD_SPACING; // 328
-export const STAGE_HEIGHT = 364; // Allows top & bottom neighboring cards to peek cleanly like CineRama
+export const CARD_HEIGHT = 298;
+export const CARD_SPACING = 10;
+export const SNAP_INTERVAL = CARD_HEIGHT + CARD_SPACING; // 308
+export const STAGE_HEIGHT = 368; // Leaves 35px top & bottom -> ~25px of prev/next cards visibly peeking!
+export const LOOP_MULTIPLIER = 40;
 
 /**
  * CineRama-style Top Hero Banner Carousel
- * Vertical (Up/Down) Paging & Peek Cards with Smooth Scaling & Dimming
+ * Visible Top/Bottom Peeking Cards + True Bidirectional Infinite Loop
  */
 export function VerticalHeroBanner({
   slides = DEFAULT_HERO_SLIDES,
@@ -83,13 +84,48 @@ export function VerticalHeroBanner({
 }: Props) {
   const { width: screenWidth } = useWindowDimensions();
   const cardWidth = Math.round(screenWidth * 0.76);
-  const verticalPad = (STAGE_HEIGHT - CARD_HEIGHT) / 2;
+  const verticalPad = (STAGE_HEIGHT - CARD_HEIGHT) / 2; // 35px
 
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const listRef = useRef<FlatList<HeroMovieSlide>>(null);
-  const currentIndexRef = useRef(0);
+  const baseCount = slides.length;
+  const middleStartIndex = useMemo(
+    () => (baseCount > 0 ? Math.floor(LOOP_MULTIPLIER / 2) * baseCount : 0),
+    [baseCount]
+  );
+
+  // Build infinite virtual loop list so top & bottom neighbors ALWAYS peek (even at slide #1)
+  const loopedSlides = useMemo(() => {
+    if (baseCount === 0) return [];
+    const arr: Array<HeroMovieSlide & { _loopKey: string }> = [];
+    for (let m = 0; m < LOOP_MULTIPLIER; m++) {
+      for (let i = 0; i < baseCount; i++) {
+        const item = slides[i]!;
+        arr.push({
+          ...item,
+          _loopKey: `${item.id}_loop_${m}_${i}`,
+        });
+      }
+    }
+    return arr;
+  }, [slides, baseCount]);
+
+  const scrollY = useRef(new Animated.Value(middleStartIndex * SNAP_INTERVAL)).current;
+  const listRef = useRef<FlatList<HeroMovieSlide & { _loopKey: string }>>(null);
+  const currentIndexRef = useRef(middleStartIndex);
   const isDraggingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Jump immediately to the middle block on mount so top & bottom peeking cards are visible right away
+  useEffect(() => {
+    if (baseCount > 0) {
+      currentIndexRef.current = middleStartIndex;
+      const initialOffset = middleStartIndex * SNAP_INTERVAL;
+      scrollY.setValue(initialOffset);
+      const frameId = requestAnimationFrame(() => {
+        listRef.current?.scrollToOffset({ offset: initialOffset, animated: false });
+      });
+      return () => cancelAnimationFrame(frameId);
+    }
+  }, [baseCount, middleStartIndex, scrollY]);
 
   const stopAuto = useCallback(() => {
     if (timerRef.current) {
@@ -100,17 +136,17 @@ export function VerticalHeroBanner({
 
   const startAuto = useCallback(() => {
     stopAuto();
-    if (slides.length <= 1) return;
+    if (baseCount <= 1) return;
     timerRef.current = setInterval(() => {
       if (isDraggingRef.current) return;
-      const next = (currentIndexRef.current + 1) % slides.length;
+      const next = currentIndexRef.current + 1;
       currentIndexRef.current = next;
       listRef.current?.scrollToOffset({
         offset: next * SNAP_INTERVAL,
         animated: true,
       });
     }, 4000);
-  }, [slides.length, stopAuto]);
+  }, [baseCount, stopAuto]);
 
   useEffect(() => {
     startAuto();
@@ -124,13 +160,33 @@ export function VerticalHeroBanner({
 
   const handleMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = e.nativeEvent.contentOffset.y;
-    const idx = Math.round(offsetY / SNAP_INTERVAL);
-    if (idx >= 0 && idx < slides.length) {
-      currentIndexRef.current = idx;
+    let settledIndex = Math.round(offsetY / SNAP_INTERVAL);
+
+    // Silently re-center into the middle loop block if user scrolls far up or down
+    if (baseCount > 1) {
+      const minSafe = baseCount * 4;
+      const maxSafe = loopedSlides.length - baseCount * 4;
+      if (settledIndex < minSafe || settledIndex > maxSafe) {
+        const normalizedMod = ((settledIndex % baseCount) + baseCount) % baseCount;
+        settledIndex = middleStartIndex + normalizedMod;
+        const resetOffset = settledIndex * SNAP_INTERVAL;
+        listRef.current?.scrollToOffset({ offset: resetOffset, animated: false });
+      }
     }
+
+    currentIndexRef.current = settledIndex;
     isDraggingRef.current = false;
     startAuto();
   };
+
+  const getItemLayout = useCallback(
+    (_: ArrayLike<HeroMovieSlide & { _loopKey: string }> | null | undefined, index: number) => ({
+      length: SNAP_INTERVAL,
+      offset: SNAP_INTERVAL * index,
+      index,
+    }),
+    []
+  );
 
   const handlePressItem = (item: HeroMovieSlide) => {
     try {
@@ -146,12 +202,16 @@ export function VerticalHeroBanner({
     }
   };
 
+  if (baseCount === 0) return null;
+
   return (
     <View style={[styles.stage, { height: STAGE_HEIGHT }]}>
       <Animated.FlatList
-        ref={listRef}
-        data={slides}
-        keyExtractor={item => item.id}
+        ref={listRef as any}
+        data={loopedSlides}
+        keyExtractor={item => item._loopKey}
+        initialScrollIndex={middleStartIndex}
+        getItemLayout={getItemLayout}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
         snapToInterval={SNAP_INTERVAL}
@@ -184,7 +244,7 @@ export function VerticalHeroBanner({
 
           const opacity = scrollY.interpolate({
             inputRange,
-            outputRange: [0.42, 1, 0.42],
+            outputRange: [0.58, 1, 0.58],
             extrapolate: 'clamp',
           });
 
@@ -199,7 +259,7 @@ export function VerticalHeroBanner({
                 {
                   width: cardWidth,
                   height: CARD_HEIGHT,
-                  marginBottom: index === slides.length - 1 ? 0 : CARD_SPACING,
+                  marginBottom: CARD_SPACING,
                   transform: [{ scale }],
                   opacity,
                 },
@@ -217,7 +277,7 @@ export function VerticalHeroBanner({
                   resizeMode="cover"
                 />
                 <LinearGradient
-                  colors={['transparent', 'rgba(8, 12, 18, 0.70)', '#080C12']}
+                  colors={['transparent', 'rgba(8, 12, 18, 0.72)', '#080C12']}
                   locations={[0.45, 0.78, 1]}
                   style={styles.scrim}
                   pointerEvents="none"
@@ -241,7 +301,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#080C12',
     overflow: 'hidden',
-    marginTop: 4,
+    marginTop: 2,
     marginBottom: 8,
   },
   cardContainer: {
@@ -249,11 +309,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#131922',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 16 },
+    shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.75,
-    shadowRadius: 36,
+    shadowRadius: 22,
     elevation: 12,
   },
   pressable: {
@@ -269,13 +329,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 120,
+    height: 115,
   },
   titleWrap: {
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 18,
+    bottom: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
