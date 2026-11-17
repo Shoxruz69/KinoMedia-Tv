@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 
 import { MovieCard } from '../../src/components/MovieCard';
 import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
+import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const GRID_PADDING = 16;
@@ -51,6 +52,7 @@ export default function ActorFilmographyScreen() {
   }, [rawName]);
 
   const handleMoviePress = (movie: any) => {
+    if (!canNavigate(`movie:${movie.id}`)) return;
     try {
       void Haptics.selectionAsync();
     } catch {
@@ -67,10 +69,11 @@ export default function ActorFilmographyScreen() {
       {/* 1. TOP NAVIGATION BAR */}
       <View style={styles.topBar}>
         <Pressable
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          onPress={() => safeBack(router)}
           style={styles.circleBackBtn}
           accessibilityRole="button"
           accessibilityLabel="Orqaga"
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
         </Pressable>

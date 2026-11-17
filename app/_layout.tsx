@@ -59,6 +59,13 @@ export default function RootLayout() {
                   }}
                 />
                 <Stack.Screen
+                  name="category/[key]"
+                  options={{
+                    presentation: 'card',
+                    animation: 'slide_from_right',
+                  }}
+                />
+                <Stack.Screen
                   name="watch/[id]"
                   options={{
                     presentation: 'fullScreenModal',

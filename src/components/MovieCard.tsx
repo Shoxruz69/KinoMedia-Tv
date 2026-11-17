@@ -14,6 +14,7 @@ import * as Haptics from 'expo-haptics';
 import { Genre } from '../types';
 import { useAppStore } from '../store';
 import { localArt } from '../../assets/art';
+import { canNavigate } from '../utils/safeNavigation';
 
 export interface MovieCardProps {
   movie: {
@@ -65,6 +66,7 @@ export function MovieCard({
         movie.badge?.toLowerCase() === 'bepul';
 
   const handlePress = () => {
+    if (!canNavigate(`movie_card:${movie.id}`, 450)) return;
     try {
       void Haptics.selectionAsync();
     } catch {

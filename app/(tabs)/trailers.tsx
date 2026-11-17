@@ -23,6 +23,7 @@ import { KadrBrand } from '../../src/components/KadrLogo';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
 import { useAppStore } from '../../src/store';
+import { canNavigate } from '../../src/utils/safeNavigation';
 
 interface TrailerItem {
   id: string;
@@ -293,6 +294,7 @@ export default function TrailersScreen() {
   };
 
   const handleWatch = (movieId: string) => {
+    if (!canNavigate(`movie:${movieId}`)) return;
     try {
       Haptics.selectionAsync();
     } catch {

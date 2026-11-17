@@ -35,6 +35,7 @@ import {
   getDirectorAvatar,
   CastMember,
 } from '../../src/data/kadrCatalog';
+import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 import { z } from 'zod';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -318,6 +319,7 @@ export default function MovieDetailScreen() {
       return;
     }
 
+    if (!canNavigate(`watch:${targetMovieId}`)) return;
     try {
       void Haptics.selectionAsync();
     } catch {}
@@ -394,6 +396,7 @@ export default function MovieDetailScreen() {
   };
 
   const handleOpenActor = (actor: CastMember) => {
+    if (!canNavigate(`actor:${actor.name}`)) return;
     try {
       void Haptics.selectionAsync();
     } catch {}
@@ -408,6 +411,7 @@ export default function MovieDetailScreen() {
   };
 
   const handleOpenDirector = () => {
+    if (!canNavigate(`actor:${director}`)) return;
     try {
       void Haptics.selectionAsync();
     } catch {}
@@ -491,10 +495,11 @@ export default function MovieDetailScreen() {
           {/* Top Navigation Row: Back Button + Centered Title + Share & Fav Buttons */}
           <View style={[styles.heroNavRow, { paddingTop: insets.top + 8 }]}>
             <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+              onPress={() => safeBack(router)}
               accessibilityRole="button"
               accessibilityLabel="Orqaga"
               style={styles.circleSolidBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
             </Pressable>
@@ -917,7 +922,21 @@ export default function MovieDetailScreen() {
               <Text style={styles.sectionTitle}>O'xshash kinolar</Text>
             </View>
             <Pressable
-              onPress={() => router.push('/(tabs)/search')}
+              onPress={() => {
+                const targetId = movie?.id || movieId;
+                if (!canNavigate('category:similar')) return;
+                try {
+                  void Haptics.selectionAsync();
+                } catch {}
+                router.push({
+                  pathname: '/category/[key]',
+                  params: {
+                    key: 'similar',
+                    title: "O'xshash kinolar",
+                    movieId: targetId,
+                  },
+                });
+              }}
               style={styles.seeAllLink}
               accessibilityRole="button"
               accessibilityLabel="Barchasi"
@@ -941,6 +960,7 @@ export default function MovieDetailScreen() {
                 width={(SCREEN_WIDTH - 32 - 16) / 3}
                 height={Math.round(((SCREEN_WIDTH - 32 - 16) / 3) * 1.5)}
                 onPress={() => {
+                  if (!canNavigate(`movie:${item.id}`)) return;
                   try {
                     void Haptics.selectionAsync();
                   } catch {}
@@ -1017,6 +1037,7 @@ export default function MovieDetailScreen() {
                     width={(SCREEN_WIDTH - 32 - 20) / 3}
                     height={Math.round(((SCREEN_WIDTH - 32 - 20) / 3) * 1.52)}
                     onPress={() => {
+                      if (!canNavigate(`movie:${item.id}`)) return;
                       setSelectedGenreModal(null);
                       router.push({
                         pathname: '/movie/[id]',

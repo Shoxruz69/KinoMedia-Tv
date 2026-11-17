@@ -19,6 +19,7 @@ import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { Movie } from '../../src/types';
+import { canNavigate } from '../../src/utils/safeNavigation';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const GRID_PADDING = 16;
@@ -284,12 +285,13 @@ export default function FavoritesScreen() {
                   width={CARD_WIDTH}
                   height={CARD_HEIGHT}
                   style={{ marginRight: 0 }}
-                  onPress={() =>
+                  onPress={() => {
+                    if (!canNavigate(`movie:${movie.id}`)) return;
                     router.push({
                       pathname: '/movie/[id]',
                       params: { id: movie.id },
-                    })
-                  }
+                    });
+                  }}
                 />
               ))}
             </View>

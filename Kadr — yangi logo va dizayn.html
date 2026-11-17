@@ -259,7 +259,7 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
     <div style="position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
       <span style="font-size:16px; color:#fff;">‹</span>
       <span style="font-size:12px; font-weight:700; color:#fff;">Gladiator II</span>
-      <span style="font-size:14px; color:#fff;">⚙</span>
+      <span style="width:14px; display:inline-block;"></span>
     </div>
 
     <!-- Floating Transparent Liquid Glass Bottom Controls Bar -->
@@ -496,6 +496,19 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
     currentIndex = Math.max(0, Math.min(total - 1, Math.round(track.scrollTop / SNAP_INTERVAL)));
   }
 
+  if (window.__kadrNavBound) return;
+  window.__kadrNavBound = true;
+
+  let lastNavTime = 0;
+  let lastNavSignature = '';
+  function canNavigate(sig, cooldownMs = 500) {
+    const now = Date.now();
+    if (sig === lastNavSignature && now - lastNavTime < cooldownMs) return false;
+    lastNavTime = now;
+    lastNavSignature = sig;
+    return true;
+  }
+
   track.addEventListener('scroll', onScroll, { passive: true });
 
   track.addEventListener('pointerdown', () => {
@@ -522,6 +535,7 @@ h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(
       if (Math.abs(e.clientY - startY) < 8) {
         const movieId = card.getAttribute('data-movie-id');
         if (typeof openMovieDetail === 'function' && movieId) {
+          if (!canNavigate('movie:' + movieId)) return;
           openMovieDetail(movieId);
         }
       }

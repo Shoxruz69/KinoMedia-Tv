@@ -23,6 +23,7 @@ import {
   filterCatalogMovies,
   CatalogMovie,
 } from '../../src/data/kadrCatalog';
+import { canNavigate } from '../../src/utils/safeNavigation';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -148,6 +149,7 @@ export default function SearchScreen() {
   };
 
   const handleMoviePress = (movie: CatalogMovie | { id: string }) => {
+    if (!canNavigate(`movie:${movie.id}`)) return;
     try {
       void Haptics.selectionAsync();
     } catch {}

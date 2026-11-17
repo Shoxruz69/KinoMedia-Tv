@@ -660,6 +660,99 @@ export const KADR_CATALOG: CatalogMovie[] = [
     director: 'Ridley Scott',
     type: 'movie',
   },
+  {
+    id: 'kadr-spiderman-spiderverse',
+    title: "Spider-Man: O'rgimchak-to'ri bo'ylab",
+    originalTitle: 'Spider-Man: Across the Spider-Verse',
+    russianTitle: 'Человек-паук: Паутина вселенных',
+    bilingualSubtitle: 'Паутина вселенных • Across the Spider-Verse',
+    year: 2023,
+    rating: 8.9,
+    runtime: 140,
+    tier: 'BEPUL',
+    isFree: true,
+    access: 'free',
+    genres: ['Animatsiya', 'Jangari', 'Fantastika', 'Oilaviy'],
+    description:
+      'Miles Morales boshqa oʻlchamlarga sayohat qilib, koʻplab Oʻrgimchak-odamlar bilan toʻqnashadi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg',
+    backdropBg: 'https://image.tmdb.org/t/p/w1280/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'sm1',
+        name: 'Shameik Moore',
+        role: 'Miles Morales',
+        imageUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400',
+      },
+      {
+        id: 'sm2',
+        name: 'Hailee Steinfeld',
+        role: 'Gwen Stacy',
+        imageUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400',
+      },
+    ],
+    director: 'Joaquim Dos Santos',
+    type: 'movie',
+  },
+  {
+    id: 'kadr-spirited-away',
+    title: 'Ruhlar olami',
+    originalTitle: 'Spirited Away',
+    russianTitle: 'Унесённые призраками',
+    bilingualSubtitle: 'Унесённые призраками • Spirited Away',
+    year: 2001,
+    rating: 8.6,
+    runtime: 125,
+    tier: 'BEPUL',
+    isFree: true,
+    access: 'free',
+    genres: ['Animatsiya', 'Fantaziya', 'Oilaviy'],
+    description:
+      'Chihiro sehrli ruhlar olamiga tushib qoladi va ota-onasini qutqarish uchun jasorat koʻrsatadi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/393mhUQRIikJVkdp872KTIavvu9.jpg',
+    backdropBg: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1280',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'sa1',
+        name: 'Rumi Hiiragi',
+        role: 'Chihiro',
+        imageUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400',
+      },
+    ],
+    director: 'Hayao Miyazaki',
+    type: 'movie',
+  },
+  {
+    id: 'kadr-lion-king',
+    title: 'Qirol Sher',
+    originalTitle: 'The Lion King',
+    russianTitle: 'Король Лев',
+    bilingualSubtitle: 'Король Лев • The Lion King',
+    year: 2019,
+    rating: 8.5,
+    runtime: 118,
+    tier: 'OBUNA',
+    isFree: false,
+    access: 'premium',
+    genres: ['Animatsiya', 'Drama', 'Oilaviy'],
+    description:
+      'Kichik sher Simba taqdir sinovlariga dosh berib, magʻrur Pride Lands qiroliga aylanadi.',
+    posterBg: 'https://image.tmdb.org/t/p/w1280/2bXbqYdUdNVa8VIWXVfclP2ICtT.jpg',
+    backdropBg: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=1280',
+    accentColor: '#1AD2F3',
+    cast: [
+      {
+        id: 'lk1',
+        name: 'Donald Glover',
+        role: 'Simba',
+        imageUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400',
+      },
+    ],
+    director: 'Jon Favreau',
+    type: 'movie',
+  },
 ];
 
 /**
@@ -823,4 +916,111 @@ export function getActorInfo(actorName: string): { name: string; avatar: string;
     avatar: known?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400',
     role: known?.defaultRole || 'Aktyor',
   };
+}
+
+/**
+ * Get human-readable title for a section/category key
+ */
+export function getCategoryTitle(key: string, fallback?: string): string {
+  if (fallback && fallback.trim().length > 0) return fallback.trim();
+  const norm = (key || '').toLowerCase().trim();
+  switch (norm) {
+    case 'trending':
+    case 'hozir-trendda':
+      return 'Hozir trendda';
+    case 'new-releases':
+    case 'yangi-premyeralar':
+      return 'Yangi premyeralar';
+    case 'top-rated':
+    case 'yuqori-reytingli':
+    case 'durdonalar':
+      return 'Yuqori reytingli durdonalar';
+    case 'kids':
+    case 'bolalar-uchun':
+    case 'bolalar':
+      return 'Bolalar uchun';
+    case 'continue-watching':
+    case 'davom-ettirish':
+      return 'Davom ettirish';
+    case 'similar':
+    case 'oxshash-kinolar':
+      return "O'xshash kinolar";
+    default:
+      return key.charAt(0).toUpperCase() + key.slice(1);
+  }
+}
+
+/**
+ * Return filtered full movie list for a specific category / section (Matching video_2.mp4)
+ */
+export function getMoviesByCategory(categoryKey: string, movieId?: string): CatalogMovie[] {
+  const norm = (categoryKey || '').toLowerCase().trim();
+  switch (norm) {
+    case 'trending':
+    case 'hozir-trendda': {
+      return [...KADR_CATALOG].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    }
+    case 'new-releases':
+    case 'yangi-premyeralar': {
+      return [...KADR_CATALOG].sort(
+        (a, b) => (b.year || 0) - (a.year || 0) || (b.rating || 0) - (a.rating || 0)
+      );
+    }
+    case 'top-rated':
+    case 'yuqori-reytingli':
+    case 'durdonalar': {
+      return [...KADR_CATALOG].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    }
+    case 'kids':
+    case 'bolalar-uchun':
+    case 'bolalar': {
+      const kidsList = KADR_CATALOG.filter(m =>
+        m.genres.some(g => {
+          const gn = g.toLowerCase();
+          return gn.includes('anim') || gn.includes('oilaviy') || gn.includes('fantaziya');
+        })
+      );
+      return kidsList.length > 0 ? kidsList : KADR_CATALOG.slice(0, 6);
+    }
+    case 'continue-watching':
+    case 'davom-ettirish': {
+      const preferred = [
+        'kadr-dune2',
+        'kadr-bladerunner2049',
+        'kadr-interstellar',
+        'kadr-gladiator2',
+        'kadr-oppenheimer',
+        'kadr-inception',
+      ];
+      const found = preferred.map(id => getCatalogMovie(id)).filter(Boolean) as CatalogMovie[];
+      return found.length > 0 ? found : KADR_CATALOG.slice(0, 6);
+    }
+    case 'similar':
+    case 'oxshash-kinolar': {
+      if (movieId) {
+        const current = getCatalogMovie(movieId);
+        if (current) {
+          const others = KADR_CATALOG.filter(m => m.id !== current.id);
+          const scored = others.map(m => {
+            let score = 0;
+            if (m.director === current.director) score += 3;
+            for (const g of m.genres) {
+              if (current.genres.includes(g)) score += 2;
+            }
+            return { movie: m, score };
+          });
+          scored.sort(
+            (a, b) => b.score - a.score || (b.movie.rating || 0) - (a.movie.rating || 0)
+          );
+          return scored.map(s => s.movie);
+        }
+      }
+      return KADR_CATALOG.slice(0, 9);
+    }
+    default: {
+      const genreMovies = getMoviesByGenre(categoryKey);
+      if (genreMovies.length > 0) return genreMovies;
+      return KADR_CATALOG;
+    }
+  }
 }

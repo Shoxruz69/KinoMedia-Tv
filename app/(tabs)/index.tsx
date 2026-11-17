@@ -27,6 +27,7 @@ import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
+import { canNavigate } from '../../src/utils/safeNavigation';
 
 // Static trending movies list matching Reference Image 2 specifications
 const TRENDING_MOVIES = [
@@ -133,14 +134,28 @@ export default function HomeScreen() {
   });
 
   const handleMoviePress = (movieId: string) => {
+    if (!canNavigate(`movie:${movieId}`)) return;
     try {
-      Haptics.selectionAsync();
+      void Haptics.selectionAsync();
     } catch {
       // fallback
     }
     router.push({
       pathname: '/movie/[id]',
       params: { id: movieId },
+    });
+  };
+
+  const handleOpenCategory = (sectionKey: string, sectionTitle: string) => {
+    if (!canNavigate(`category:${sectionKey}`)) return;
+    try {
+      void Haptics.selectionAsync();
+    } catch {
+      // fallback
+    }
+    router.push({
+      pathname: '/category/[key]',
+      params: { key: sectionKey, title: sectionTitle },
     });
   };
 
@@ -180,7 +195,7 @@ export default function HomeScreen() {
                 <Text style={styles.sectionTitle}>Davom ettirish</Text>
               </View>
               <Pressable
-                onPress={() => router.push('/(tabs)/search' as any)}
+                onPress={() => handleOpenCategory('continue-watching', 'Davom ettirish')}
                 style={styles.seeAllLink}
                 accessibilityRole="button"
                 accessibilityLabel="Davom ettirish barchasi"
@@ -269,7 +284,7 @@ export default function HomeScreen() {
                 <Text style={styles.sectionTitle}>Hozir trendda</Text>
               </View>
               <Pressable
-                onPress={() => router.push('/(tabs)/search' as any)}
+                onPress={() => handleOpenCategory('trending', 'Hozir trendda')}
                 style={styles.seeAllLink}
                 accessibilityRole="button"
                 accessibilityLabel="Hozir trendda barchasi"
@@ -311,7 +326,7 @@ export default function HomeScreen() {
                   title="Yangi premyeralar"
                   movies={data.newReleases}
                   onMoviePress={movie => handleMoviePress(movie.id)}
-                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  onSeeAllPress={() => handleOpenCategory('new-releases', 'Yangi premyeralar')}
                   seeAllText="Barchasi >"
                 />
               )}
@@ -321,7 +336,9 @@ export default function HomeScreen() {
                   title="Yuqori reytingli durdonalar"
                   movies={data.topRated}
                   onMoviePress={movie => handleMoviePress(movie.id)}
-                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  onSeeAllPress={() =>
+                    handleOpenCategory('top-rated', 'Yuqori reytingli durdonalar')
+                  }
                   seeAllText="Barchasi >"
                 />
               )}
@@ -331,7 +348,7 @@ export default function HomeScreen() {
                   title="Bolalar uchun"
                   movies={data.kids}
                   onMoviePress={movie => handleMoviePress(movie.id)}
-                  onSeeAllPress={() => router.push('/(tabs)/search' as any)}
+                  onSeeAllPress={() => handleOpenCategory('kids', 'Bolalar uchun')}
                   seeAllText="Barchasi >"
                 />
               )}
