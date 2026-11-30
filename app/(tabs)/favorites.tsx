@@ -241,7 +241,7 @@ export default function FavoritesScreen() {
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: insets.bottom + 100 },
+            { paddingBottom: insets.bottom + 104 },
           ]}
           showsVerticalScrollIndicator={false}
         >
@@ -309,9 +309,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    backgroundColor: 'rgba(7, 10, 19, 0.40)',
+    backgroundColor: '#080C12',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.15)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 50,
   },
   headerLeft: {

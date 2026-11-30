@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   horizontalContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 10,
   },
   horizontalWordmarkRow: {
     flexDirection: 'row',
@@ -92,15 +92,15 @@ const styles = StyleSheet.create({
   },
   horizontalTitle: {
     color: '#FFFFFF',
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   tvBadgeSmall: {
     backgroundColor: '#29B6F6',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
   },

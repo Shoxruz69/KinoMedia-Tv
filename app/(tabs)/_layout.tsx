@@ -51,12 +51,14 @@ const TABS: TabConfig[] = [
 ];
 
 /**
- * Solid Dark Bottom Navigation Dock (#0D131C)
- * Full-width anchored dock (zero liquid glass, zero floating pill)
- * Active Tab: Electric Cyan #1AD2F3, bold text, filled icon (no background glow/pill)
- * Inactive Tabs: Muted cool gray #8492A6
+ * Detached Floating Pill Bottom Navigation Dock (Yangi TV Style — ZERO Liquid Glass)
+ * - Detached 14px + safe-area-bottom from bottom edge, 16px left & right margins, max-width 448px
+ * - Full pill rounding (borderRadius: 9999), height 62px
+ * - Solid Obsidian Dark surface (#111822) with 1px rgba(255,255,255,0.10) border & deep shadow
+ * - Active Tab: Electric Cyan (#1AD2F3) bold label + filled icon
+ * - Inactive Tabs: Muted slate gray (#8492A6)
  */
-function SolidDarkTabBar({ state, navigation }: any) {
+function FloatingPillTabBar({ state, navigation }: any) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -66,14 +68,15 @@ function SolidDarkTabBar({ state, navigation }: any) {
 
   return (
     <View
+      pointerEvents="box-none"
       style={[
-        styles.bottomNavDock,
+        styles.floatingDockOuter,
         {
-          paddingBottom: Math.max(insets.bottom, 8),
+          bottom: 14 + insets.bottom,
         },
       ]}
     >
-      <View style={styles.tabsRow}>
+      <View style={styles.floatingDockPill}>
         {TABS.map((tab, idx) => {
           const isFocused = idx === activeIndex;
 
@@ -146,9 +149,12 @@ function SolidDarkTabBar({ state, navigation }: any) {
 export default function TabLayout() {
   return (
     <Tabs
-      tabBar={props => <SolidDarkTabBar {...props} />}
+      tabBar={props => <FloatingPillTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        sceneStyle: {
+          backgroundColor: '#080C12',
+        },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Asosiy' }} />
@@ -167,26 +173,37 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  bottomNavDock: {
-    backgroundColor: '#0D131C',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-    paddingTop: 8,
-    paddingHorizontal: 12,
+  floatingDockOuter: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    alignItems: 'center',
+    zIndex: 50,
   },
-  tabsRow: {
+  floatingDockPill: {
+    width: '100%',
+    maxWidth: 448,
+    height: 62,
+    borderRadius: 9999,
+    backgroundColor: '#111822',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    height: 48,
-    width: '100%',
+    paddingHorizontal: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.85,
+    shadowRadius: 24,
+    elevation: 16,
   },
   tabButton: {
     flex: 1,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 2,
   },
   tabButtonPressed: {
     transform: [{ scale: 0.94 }],
@@ -201,6 +218,6 @@ const styles = StyleSheet.create({
   },
   tabLabelInactive: {
     color: '#8492A6',
-    fontWeight: '500',
+    fontWeight: '600',
   },
 });

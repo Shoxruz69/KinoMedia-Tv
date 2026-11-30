@@ -181,7 +181,7 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: insets.bottom + 90 },
+          { paddingBottom: insets.bottom + 104 },
         ]}
         keyboardShouldPersistTaps="handled"
       >
@@ -611,9 +611,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#080C12',
   },
   header: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 4,
+    paddingTop: 14,
+    paddingBottom: 6,
+    backgroundColor: '#080C12',
   },
   scrollContent: {
     paddingBottom: 30,

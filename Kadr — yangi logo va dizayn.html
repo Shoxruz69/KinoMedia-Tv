@@ -3,534 +3,676 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KinoMedia Tv — rasmiy brend va dizayn</title>
+<title>KinoMedia Tv — Rasmiy Brend va Dizayn</title>
 <style>
 :root {
-  --bg-dark: #080C12;
-  --surface-dark: #131922;
-  --surface-dark-elevated: #18202C;
-  --surface-dock: #0D131C;
-  --accent-cyan: #1AD2F3;
-  --accent-cyan-dark: #00C4E8;
-  --accent-gold: #F5B041;
-  --border-dark: rgba(255, 255, 255, 0.08);
-}
-.liquid-glass,
-.liquid-glass-active,
-.liquid-glass-card,
-.liquid-glass-btn,
-.liquid-specular {
-  background: var(--surface-dark) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: var(--border-dark) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+  --bg-canvas: #080C12;
+  --surface-dock: #111822;
+  --surface-card: #131922;
+  --surface-elevated: #18202C;
+  --cyan-electric: #1AD2F3;
+  --cyan-brand: #29B6F6;
+  --navy-deep: #0B4F71;
+  --amber-play: #F59E0B;
+  --text-primary: #FFFFFF;
+  --text-muted: #8492A6;
+  --border-subtle: rgba(255, 255, 255, 0.10);
 }
 
-/* Transparent Liquid Glass ONLY for Video Player Controls */
-.kadr-glass-player-bar {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.03) 50%,
-    rgba(255, 255, 255, 0.06) 100%
-  ) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow:
-    0 14px 36px -6px rgba(0, 0, 0, 0.65),
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.48),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.12) !important;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Reverted Solid Dark Bottom Navigation Bar (NO Liquid Glass) */
-nav.bottom-nav-dock,
-.kadr-glass-bottom-nav {
-  position: absolute !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin: 0 !important;
-  max-width: 100% !important;
-  border-radius: 0 !important;
-  background: #0d131c !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: none !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: none !important;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+html, body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+  min-height: 100%;
+  color-scheme: dark;
 }
 
-/* Bottom Nav Items: Electric Cyan (#1AD2F3) on Active Tab, Muted Cool Gray (#8492A6) on Inactive */
-.kadr-nav-item {
-  color: #8492a6 !important;
-  background: transparent !important;
-  transition: color 0.2s ease, transform 0.15s ease;
-  text-decoration: none;
+.app-shell {
+  width: 100%;
+  max-width: 448px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--bg-canvas);
+  position: relative;
+  padding-bottom: 104px;
+}
+
+/* 1. CENTERED TOP BRAND HEADER (NO ARROW BUTTONS) */
+.top-brand-header {
+  width: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 14px 16px 10px;
+  background-color: #080C12;
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
-.kadr-nav-item:active {
-  transform: scale(0.92);
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
 }
-.kadr-nav-item.is-active,
-.kadr-nav-item.is-active .nav-icon,
-.kadr-nav-item.is-active .nav-label {
-  color: #1ad2f3 !important;
-  filter: none !important;
-  font-weight: 700 !important;
+
+.brand-wordmark-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
+
+.brand-wordmark {
+  font-size: 20px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.4px;
 }
-.kadr-nav-item.is-active .nav-icon {
-  filter: drop-shadow(0 0 8px rgba(26, 210, 243, 0.70));
+
+.brand-tv-pill {
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background-color: #29B6F6;
+  color: #080C12;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 14px;
 }
-.kadr-nav-item.is-active .nav-label {
-  font-weight: 700;
+
+/* 2. DIAGONAL IMAX HERO BANNER (14px SIDE MARGINS, 26px RADIUS, NO PROGRESS BAR) */
+.hero-banner-section {
+  padding: 4px 14px 8px;
 }
-:root{--bg:#150509;--card:#2a0f19;--txt:#fff3dc;--mut:#bf9f92;--a:#ffc21a;--g:linear-gradient(135deg,#ffd35c,#ffa800);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-.wrap{max-width:1000px;margin:0 auto;padding:28px 18px}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:14px;margin:38px 0 12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-.meta{font-size:12px;color:var(--mut)}
-.logos{display:flex;gap:16px;flex-wrap:wrap}
-.lbox{background:var(--card);border-radius:20px;padding:22px;display:flex;align-items:center;gap:14px}
-.lbox.w{background:#fff;color:#111}
-.word{font-size:32px;font-weight:800;letter-spacing:-.02em}
-.word span{color:var(--a)}
-.cap{font-size:13px;color:var(--mut);max-width:560px;margin-top:12px}
-.phones{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
-.ph{width:255px;height:540px;background:#12040a;border:6px solid #4a1a2a;border-radius:34px;overflow:hidden;position:relative;padding:14px 12px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.top .word{font-size:18px;display:flex;gap:6px;align-items:center}
-.dot{width:28px;height:28px;border-radius:50%;background:var(--card)}
-.hi{font-size:17px;font-weight:700;margin-bottom:10px}
-.pick{border-radius:16px;background:var(--g);padding:14px;margin-bottom:12px}
-.pick b{display:block;font-size:15px}.pick small{font-size:11px;opacity:.9}
-.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-.mood{background:var(--card);border-radius:12px;text-align:center;padding:8px 0;font-size:10px;color:var(--mut)}
-.mood i{display:block;font-style:normal;font-size:18px}
-.t{font-size:13px;font-weight:700;margin:8px 0 6px;display:flex;justify-content:space-between}.t small{color:var(--a);font-weight:500}
-.row{display:flex;gap:8px}.pos{flex:1;height:100px;border-radius:10px;position:relative}
-.pos em{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff33;border-radius:3px}
-.pos em::after{content:"";position:absolute;left:0;top:0;height:3px;width:60%;background:var(--a);border-radius:3px}
-.nav{position:absolute;left:0;right:0;bottom:0;height:54px;background:#1c0a11;display:flex;justify-content:space-around;align-items:center;font-size:10px;color:var(--mut);text-align:center}
-.nav .on{color:var(--a)}
-.big{height:200px;margin:-14px -12px 12px;background:linear-gradient(180deg,#7a1a30,#12040a 96%);position:relative}
-.play{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--g);display:grid;place-items:center}
-.ph h3{margin:0 0 4px;font-size:18px}
-.btn{display:block;text-align:center;padding:11px;border-radius:12px;background:var(--g);font-weight:700;font-size:13px;margin:10px 0 8px}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.act{background:var(--card);border-radius:12px;text-align:center;padding:8px 0;font-size:10px;color:var(--mut)}.act i{display:block;font-style:normal;font-size:17px}
-.chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.chip{font-size:11px;padding:5px 10px;border-radius:99px;background:var(--card);color:var(--mut)}
-.chip.on{background:var(--g);color:#fff}
-.q{font-size:15px;font-weight:700;margin:6px 0 12px}
-.opt{background:var(--card);border-radius:14px;padding:12px;font-size:13px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
-.opt.on{outline:2px solid var(--a)}
-.steps{display:flex;gap:4px;margin:4px 0 16px}.steps i{flex:1;height:4px;border-radius:4px;background:#4a1a2a}.steps i.on{background:var(--g)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.box{background:var(--card);border-radius:16px;padding:16px}.box h3{margin:0 0 6px;font-size:15px}.box p{margin:0;font-size:13px;color:var(--mut)}
-.box .n{display:inline-block;background:var(--g);border-radius:8px;font-size:11px;font-weight:700;padding:2px 8px;margin-bottom:8px}
-.pick,.btn,.chip.on,.n{color:#111}.pick small{color:#111}
-.pal{display:flex;gap:10px;flex-wrap:wrap}.sw{width:100px;border-radius:12px;overflow:hidden;background:var(--card);font-size:11px;color:var(--mut)}.sw i{display:block;height:48px}.sw b{display:block;padding:6px 8px 0;color:var(--txt);font-size:12px}.sw{padding-bottom:6px}
-</style>
-</head>
-<body>
-<div class="wrap">
-<h1 style="display:flex;align-items:center;gap:12px;margin:0 0 6px;">
-  <svg width="44" height="44" viewBox="0 0 100 100" class="shrink-0" style="filter: drop-shadow(0 0 14px rgba(41,182,246,0.4));">
-    <path d="M 20 18 L 36 18 L 36 82 L 20 82 Z" fill="#29B6F6" />
-    <polygon points="20,18 36,18 20,44" fill="#60A5FA" />
-    <path d="M 36 18 L 47 18 L 47 82 L 36 82 Z" fill="#E6ECF2" />
-    <polygon points="36,44 47,44 36,82" fill="#0B4F71" />
-    <polygon points="36,50 63,18 78,18 48,54" fill="#0B4F71" />
-    <polygon points="46,42 63,18 78,18 55,44" fill="#29B6F6" />
-    <polygon points="36,46 64,82 79,82 48,42" fill="#29B6F6" />
-    <polygon points="48,58 64,82 79,82 58,55" fill="#E6ECF2" />
-    <polygon points="65,37 87,49 65,61" fill="#29B6F6" />
-    <polygon points="76,43 87,49 76,55" fill="#F59E0B" />
-  </svg>
-  <span style="display:inline-flex;align-items:center;gap:8px;">
-    <span style="font-size:32px;font-weight:900;letter-spacing:-0.5px;color:#ffffff;">KinoMedia</span>
-    <span style="background:#29B6F6;color:#080C12;font-size:15px;font-weight:900;padding:2px 8px;border-radius:7px;letter-spacing:0.5px;line-height:1.2;">Tv</span>
-  </span>
-</h1>
-<div class="meta" style="color:#29B6F6;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;">RASMIY BREND VA DIZAYN TIZIMI</div>
 
-<h2>KinoMedia Tv — yakuniy rasmiy logo</h2>
-<div class="logos">
-  <div class="lbox" style="gap:20px;background:#0B111A;border:1px solid rgba(255,255,255,0.12);">
-    <div style="background:#080C12;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,0.65);">
-      <svg width="100" height="100" viewBox="0 0 100 100" style="filter: drop-shadow(0 0 16px rgba(41,182,246,0.4));">
-        <path d="M 20 18 L 36 18 L 36 82 L 20 82 Z" fill="#29B6F6" />
-        <polygon points="20,18 36,18 20,44" fill="#60A5FA" />
-        <path d="M 36 18 L 47 18 L 47 82 L 36 82 Z" fill="#E6ECF2" />
-        <polygon points="36,44 47,44 36,82" fill="#0B4F71" />
-        <polygon points="36,50 63,18 78,18 48,54" fill="#0B4F71" />
-        <polygon points="46,42 63,18 78,18 55,44" fill="#29B6F6" />
-        <polygon points="36,46 64,82 79,82 48,42" fill="#29B6F6" />
-        <polygon points="48,58 64,82 79,82 58,55" fill="#E6ECF2" />
-        <polygon points="65,37 87,49 65,61" fill="#29B6F6" />
-        <polygon points="76,43 87,49 76,55" fill="#F59E0B" />
-      </svg>
-    </div>
-    <div>
-      <div style="display:inline-flex;align-items:center;gap:10px;">
-        <span style="font-size:42px;font-weight:900;letter-spacing:-0.6px;color:#ffffff;">KinoMedia</span>
-        <span style="background:#29B6F6;color:#080C12;font-size:20px;font-weight:900;padding:3px 10px;border-radius:9px;letter-spacing:0.5px;">Tv</span>
-      </div>
-      <div class="meta" style="color:#29B6F6;font-size:13px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;margin-top:6px;">RASMIY LOGO VA EMBLЕMA</div>
-    </div>
-  </div>
-</div>
-<div class="lbox" style="align-items:flex-end;gap:14px"><svg width="72" height="72" viewBox="0 0 100 100" aria-label="Kadr logo"><defs><linearGradient id="bg902" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a1228"/><stop offset="1" stop-color="#220611"/></linearGradient><linearGradient id="t902" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="b902" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset=".5" stop-color="#f2d8a8"/><stop offset="1" stop-color="#d9ab62"/></linearGradient><clipPath id="u902"><polygon points="0,0 100,0 100,34 0,66"/></clipPath><clipPath id="l902"><polygon points="0,66 100,34 100,100 0,100"/></clipPath></defs><rect width="100" height="100" rx="24" fill="url(#bg902)"/><g transform="translate(3.4,-3.2)"><g clip-path="url(#u902)"><circle cx="50" cy="50" r="35" fill="url(#t902)"/></g></g><g transform="translate(-3.4,3.2)"><g clip-path="url(#l902)"><circle cx="50" cy="50" r="35" fill="url(#b902)"/></g></g></svg><svg width="48" height="48" viewBox="0 0 100 100" aria-label="Kadr logo"><defs><linearGradient id="bg903" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a1228"/><stop offset="1" stop-color="#220611"/></linearGradient><linearGradient id="t903" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="b903" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset=".5" stop-color="#f2d8a8"/><stop offset="1" stop-color="#d9ab62"/></linearGradient><clipPath id="u903"><polygon points="0,0 100,0 100,34 0,66"/></clipPath><clipPath id="l903"><polygon points="0,66 100,34 100,100 0,100"/></clipPath></defs><rect width="100" height="100" rx="24" fill="url(#bg903)"/><g transform="translate(3.4,-3.2)"><g clip-path="url(#u903)"><circle cx="50" cy="50" r="35" fill="url(#t903)"/></g></g><g transform="translate(-3.4,3.2)"><g clip-path="url(#l903)"><circle cx="50" cy="50" r="35" fill="url(#b903)"/></g></g></svg><svg width="32" height="32" viewBox="0 0 100 100" aria-label="Kadr logo"><defs><linearGradient id="bg904" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a1228"/><stop offset="1" stop-color="#220611"/></linearGradient><linearGradient id="t904" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="b904" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset=".5" stop-color="#f2d8a8"/><stop offset="1" stop-color="#d9ab62"/></linearGradient><clipPath id="u904"><polygon points="0,0 100,0 100,34 0,66"/></clipPath><clipPath id="l904"><polygon points="0,66 100,34 100,100 0,100"/></clipPath></defs><rect width="100" height="100" rx="24" fill="url(#bg904)"/><g transform="translate(3.4,-3.2)"><g clip-path="url(#u904)"><circle cx="50" cy="50" r="35" fill="url(#t904)"/></g></g><g transform="translate(-3.4,3.2)"><g clip-path="url(#l904)"><circle cx="50" cy="50" r="35" fill="url(#b904)"/></g></g></svg><span class="meta">kichik o‘lchamda ham aniq</span></div>
-</div>
-<div class="pal" style="margin-top:14px">
-<div class="sw"><i style="background:#6a1228"></i><b>Bordo</b>#6A1228</div>
-<div class="sw"><i style="background:#ffc21a"></i><b>Oltin</b>#FFC21A</div>
-<div class="sw"><i style="background:#f2d8a8"></i><b>Krem</b>#F2D8A8</div>
-<div class="sw"><i style="background:#150509"></i><b>Fon</b>#150509</div>
-</div>
-<h2>Ekranlar</h2>
-<div class="phones">
-
-<div class="ph">
-<div class="top"><div class="word" style="display:flex;gap:7px;align-items:center"><svg width="22" height="22" viewBox="0 0 100 100" aria-label="Kadr logo"><defs><linearGradient id="bg906" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a1228"/><stop offset="1" stop-color="#220611"/></linearGradient><linearGradient id="t906" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="b906" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset=".5" stop-color="#f2d8a8"/><stop offset="1" stop-color="#d9ab62"/></linearGradient><clipPath id="u906"><polygon points="0,0 100,0 100,34 0,66"/></clipPath><clipPath id="l906"><polygon points="0,66 100,34 100,100 0,100"/></clipPath></defs><rect width="100" height="100" rx="6" fill="url(#bg906)"/><g transform="translate(3.4,-3.2)"><g clip-path="url(#u906)"><circle cx="50" cy="50" r="35" fill="url(#t906)"/></g></g><g transform="translate(-3.4,3.2)"><g clip-path="url(#l906)"><circle cx="50" cy="50" r="35" fill="url(#b906)"/></g></g></svg>Kadr</div><div class="dot"></div></div>
-<div class="hi">Salom! Bugun nima ko‘ramiz?</div>
-<div class="pick"><b>🎲 Menga kino tanla</b><small>3 savol, 10 soniya, tayyor kino</small></div>
-<div class="moods"><div class="mood"><i>😂</i>Kulgi</div><div class="mood"><i>😱</i>Qo‘rqinch</div><div class="mood"><i>❤️</i>Romantik</div><div class="mood"><i>🔥</i>Jangari</div></div>
-<div class="t">Davom ettirish <small>Hammasi</small></div>
-<div class="row"><div class="pos" style="background:linear-gradient(160deg,#ffc21a,#6a1228)"><em></em></div><div class="pos" style="background:linear-gradient(160deg,#f2d8a8,#4a0d1c)"><em></em></div><div class="pos" style="background:linear-gradient(160deg,#ff8a00,#3a0a18)"><em></em></div></div>
-<div class="t">Trendda 🔥</div>
-<div class="row"><div class="pos" style="background:linear-gradient(160deg,#d9ab62,#220611)"></div><div class="pos" style="background:linear-gradient(160deg,#ffe9b0,#7a1a30)"></div><div class="pos" style="background:linear-gradient(160deg,#ff6a4d,#2a0812)"></div></div>
-<nav style="position:absolute; bottom:10px; left:8px; right:8px; z-index:50;">
-  <div class="kadr-glass-bottom-nav" style="border-radius:9999px; padding:6px 4px;">
-    <div style="display:grid; grid-template-columns:repeat(5, 1fr); align-items:center;">
-      <a href="#asosiy" class="kadr-nav-item is-active">
-        <span class="nav-icon" style="font-size:15px;">🏠</span>
-        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Asosiy</span>
-      </a>
-      <a href="#kashf" class="kadr-nav-item">
-        <span class="nav-icon" style="font-size:15px;">🔍</span>
-        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Kashf</span>
-      </a>
-      <a href="#trailer" class="kadr-nav-item">
-        <span class="nav-icon" style="font-size:15px;">▶️</span>
-        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Trailer</span>
-      </a>
-      <a href="#sevimli" class="kadr-nav-item">
-        <span class="nav-icon" style="font-size:15px;">❤️</span>
-        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Sevimli</span>
-      </a>
-      <a href="#profil" class="kadr-nav-item">
-        <span class="nav-icon" style="font-size:15px;">👤</span>
-        <span class="nav-label" style="font-size:8.5px; margin-top:1px;">Profil</span>
-      </a>
-    </div>
-  </div>
-</nav>
-</div>
-
-<div class="ph" style="padding:0; overflow:hidden;">
-  <div style="width:100%; height:100%; position:relative; background:#080C12;">
-    <img src="assets/art/trailer-gladiator2.jpg" alt="Player scene" style="width:100%; height:100%; object-fit:cover;" />
-    
-    <!-- Top Bar -->
-    <div style="position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; z-index:10;">
-      <span style="font-size:16px; color:#fff;">‹</span>
-      <span style="font-size:12px; font-weight:700; color:#fff;">Gladiator II</span>
-      <span style="width:14px; display:inline-block;"></span>
-    </div>
-
-    <!-- Floating Transparent Liquid Glass Bottom Controls Bar -->
-    <div class="kadr-glass-player-bar" style="position:absolute; bottom:12px; left:8px; right:8px; z-index:50; border-radius:9999px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
-      <!-- Play/Pause Glass Orb -->
-      <button type="button" style="width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; padding:0; flex-shrink:0;">▶</button>
-      <!-- -10s / +10s -->
-      <span style="font-size:9px; color:rgba(255,255,255,0.85); font-weight:700;">-10</span>
-      <span style="font-size:9px; color:rgba(255,255,255,0.85); font-weight:700;">+10</span>
-      <!-- Time + Scrubber -->
-      <span style="font-size:9px; font-weight:600; color:rgba(255,255,255,0.9); font-variant-numeric:tabular-nums;">18:54</span>
-      <div style="position:relative; flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); display:flex; align-items:center;">
-        <div style="height:100%; width:72%; border-radius:2px; background:#1AD2F3;"></div>
-        <span style="width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,0.9); margin-left:-4px;"></span>
-      </div>
-      <span style="font-size:9px; font-weight:500; color:rgba(255,255,255,0.75); font-variant-numeric:tabular-nums;">26:11</span>
-      <!-- Speed, Quality, Fullscreen -->
-      <span style="font-size:9px; font-weight:700; color:rgba(255,255,255,0.9);">1x</span>
-      <span style="font-size:9px; font-weight:700; color:rgba(255,255,255,0.9);">Auto</span>
-      <span style="font-size:10px; color:rgba(255,255,255,0.9);">⛶</span>
-    </div>
-  </div>
-</div>
-
-<div class="ph">
-<div class="top"><div class="word">🎲 Tanlash</div><div class="meta">2/3</div></div>
-<div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-<div class="q">Qancha vaqtingiz bor?</div>
-<div class="opt">⏱ 1 soatgacha</div>
-<div class="opt on">🎬 ~2 soat</div>
-<div class="opt">🍿 Cheklov yo‘q</div>
-<div class="btn">Davom etish</div>
-<div class="meta" style="text-align:center">Kimlar bilan? Qanday kayfiyatda? Keyin 1 ta aniq tavsiya.</div>
-</div>
-
-</div>
-
-<h2>Farqli tomonlari — nega bu ilova ustun bo‘ladi</h2>
-<div class="cols">
-<div class="box"><span class="n">1</span><h3>“Menga kino tanla”</h3><p>Odamlar kino qidirib vaqt yo‘qotadi. Siz 3 savol bilan 10 soniyada tanlab berasiz.</p></div>
-<div class="box"><span class="n">2</span><h3>Birga ko‘rish</h3><p>Do‘st yoki oila bilan bir vaqtda ko‘rish, chat va emoji reaksiyalar bilan.</p></div>
-<div class="box"><span class="n">3</span><h3>Kino kechasi</h3><p>Guruhda 3 ta kino taklif qilinadi, hamma ovoz beradi, g‘olib avtomatik boshlanadi.</p></div>
-<div class="box"><span class="n">4</span><h3>O‘zbek tili birinchi o‘rinda</h3><p>Dublyaj, o‘zbekcha subtitr va o‘zbekcha qidiruv. Bu bozorda katta ustunlik.</p></div>
-<div class="box"><span class="n">5</span><h3>Sekin internetga mos</h3><p>Tarmoq yomon bo‘lsa sifat o‘zi pasayadi, to‘xtab qolmaydi. Oflayn yuklash ham bor.</p></div>
-<div class="box"><span class="n">6</span><h3>Telegram bilan kirish</h3><p>Parol, SMS kerak emas: 1 bosishda ro‘yxatdan o‘tish.</p></div>
-<div class="box"><span class="n">7</span><h3>Oilaviy profil</h3><p>Bolalar uchun alohida, parol bilan himoyalangan rejim.</p></div>
-<div class="box"><span class="n">8</span><h3>Aqlli qulayliklar</h3><p>Intro o‘tkazish, uxlash taymeri, “oxirgi 10 soniya” orqaga tugmasi.</p></div>
-</div>
-
-<h2>CineRama-style Top Hero Banner Carousel (Vertical Up/Down Paging & Peek Cards)</h2>
-<style>
-/* CineRama Vertical Scroll-Snap Stage */
-.kadr-vertical-hero-stage {
+.hero-banner-stage {
   position: relative;
   width: 100%;
-  height: 368px;
-  background-color: #080c12;
-  overflow: hidden;
-  margin: 2px 0 12px;
-  border-radius: 28px;
-}
-.kadr-vertical-hero-track {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 35px 0;
-  gap: 10px;
-}
-.kadr-vertical-hero-track::-webkit-scrollbar {
-  display: none;
-}
-.kadr-vertical-hero-card {
-  width: 76%;
-  height: 298px;
-  min-height: 298px;
-  flex-shrink: 0;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-  position: relative;
-  border-radius: 24px;
+  height: 306px;
+  border-radius: 26px;
   overflow: hidden;
   background-color: #131922;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
-  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
   user-select: none;
-  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
-  transform: scale(0.90);
-  opacity: 0.58;
+  cursor: pointer;
+  touch-action: pan-y;
 }
-.kadr-vertical-hero-card.is-active {
-  transform: scale(1);
-  opacity: 1;
-}
-.kadr-vertical-hero-card img {
+
+.hero-artwork {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   pointer-events: none;
 }
-.kadr-vertical-hero-scrim {
+
+.hero-wipe-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  pointer-events: none;
+}
+
+.hero-wipe-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Soft Translucent White Diagonal Light Beam (Blur ONLY on beam element — NO neon blue) */
+.hero-light-beam {
+  pointer-events: none;
+  position: absolute;
+  top: -18%;
+  bottom: -18%;
+  width: 18px;
+  opacity: 0;
+  left: -10%;
+  transform: translateX(-50%) rotate(14deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+  filter: blur(4px);
+}
+
+/* Bottom Dark Vignette + Decoupled Cross-Fading Title */
+.hero-bottom-vignette {
+  pointer-events: none;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 120px;
-  background: linear-gradient(to top, #080c12 0%, rgba(8, 12, 18, 0.70) 55%, transparent 100%);
-  pointer-events: none;
+  height: 125px;
+  background: linear-gradient(to top, #080C12 0%, rgba(8, 12, 18, 0.75) 55%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 20px 20px;
 }
-.kadr-vertical-hero-title {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 18px;
-  text-align: center;
-  pointer-events: none;
-}
-.kadr-vertical-hero-title h2 {
-  color: #ffffff;
-  font-size: 21px;
+
+.hero-title-text {
+  color: #FFFFFF;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.6px;
-  text-align: center;
   text-transform: uppercase;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-  margin: 0;
+  text-align: center;
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* HOME CONTENT SECTIONS */
+.content-section {
+  margin-top: 18px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.2px;
+}
+
+.see-all-btn {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1AD2F3;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.horizontal-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 16px 6px;
+  scrollbar-width: none;
+}
+.horizontal-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.cw-card {
+  width: 214px;
+  height: 126px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  background-color: #131922;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cw-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cw-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 12, 18, 0.94) 0%, rgba(8, 12, 18, 0.30) 55%, transparent 100%);
+}
+
+.cw-meta {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+}
+
+.cw-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 5px;
+}
+
+.cw-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background-color: #232D3B;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.cw-fill {
+  height: 100%;
+  background-color: #1AD2F3;
+  border-radius: 2px;
+}
+
+.cw-time {
+  font-size: 10.5px;
+  color: #8492A6;
+  font-weight: 600;
+}
+
+.poster-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 0 16px;
+}
+
+.poster-card {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #131922;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.poster-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 12, 18, 0.92) 0%, transparent 55%);
+}
+
+.poster-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  background-color: #111822;
+  border: 1px solid rgba(26, 210, 243, 0.45);
+  color: #1AD2F3;
+}
+
+.poster-badge.obuna {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #F59E0B;
+}
+
+.poster-card-title {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+/* 3. DETACHED FLOATING PILL BOTTOM NAVIGATION DOCK (SOLID #111822, ZERO LIQUID GLASS) */
+.floating-pill-dock {
+  position: fixed;
+  z-index: 50;
+  left: 16px;
+  right: 16px;
+  max-width: 448px;
+  margin: 0 auto;
+  height: 62px;
+  border-radius: 9999px;
+  background-color: #111822;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.nav-pill-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  height: 100%;
+  color: #8492A6;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.14s ease;
+}
+
+.nav-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.nav-pill-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+}
+
+.nav-pill-btn .nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.nav-pill-btn.is-active {
+  color: #1AD2F3;
+}
+
+.nav-pill-btn.is-active svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.nav-pill-btn.is-active .nav-label {
+  font-weight: 700;
 }
 </style>
+</head>
+<body>
 
-<!-- CineRama-style Vertical Hero Banner Stage -->
-<div class="kadr-vertical-hero-stage">
-  <div id="kadrVerticalHeroTrack" class="kadr-vertical-hero-track">
-    <!-- Slide 1: Gladiator II -->
-    <div class="kadr-vertical-hero-card is-active" data-movie-id="kadr-gladiator2">
-      <img src="assets/art/wallpaper-gladiator.jpg" alt="Gladiator II" draggable="false" />
-      <div class="kadr-vertical-hero-scrim"></div>
-      <div class="kadr-vertical-hero-title">
-        <h2>Gladiator II</h2>
+<div class="app-shell">
+  <!-- 1. CENTERED TOP HEADER (NO ARROW BUTTONS) -->
+  <header class="top-brand-header">
+    <div class="brand-lockup">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon points="12,10 26,22 26,78 12,90" fill="#29B6F6" />
+        <polygon points="26,10 40,10 40,90 26,90" fill="#E6ECF2" />
+        <polygon points="12,10 26,10 26,22" fill="#0B4F71" />
+        <polygon points="12,90 26,78 26,90" fill="#0B4F71" />
+        <polygon points="36,56 50,44 86,90 66,90" fill="#E6ECF2" />
+        <polygon points="32,60 44,50 68,90 52,90" fill="#29B6F6" />
+        <polygon points="34,58 46,48 53,58 41,68" fill="#0B4F71" />
+        <polygon points="12,56 58,10 74,10 24,62" fill="#0B4F71" />
+        <polygon points="24,52 66,10 86,10 38,60" fill="#F1F5F9" />
+        <polygon points="56,10 66,10 52,24 42,24" fill="#29B6F6" />
+        <path d="M 65 34 L 91 49 C 94 50.8 94 54.2 91 56 L 65 71 C 62.5 72.4 60 70.8 60 68 L 60 37 C 60 34.2 62.5 32.6 65 34 Z" fill="#F59E0B" />
+        <path d="M 62 34.5 L 87 49 C 89.8 50.6 89.8 54.4 87 56 L 62 70.5 C 59.6 71.9 57 70.2 57 67.5 L 57 37.5 C 57 34.8 59.6 33.1 62 34.5 Z" fill="#29B6F6" />
+      </svg>
+      <div class="brand-wordmark-group">
+        <span class="brand-wordmark">KinoMedia</span>
+        <span class="brand-tv-pill">Tv</span>
       </div>
     </div>
+  </header>
 
-    <!-- Slide 2: Dune: 2-Qism -->
-    <div class="kadr-vertical-hero-card" data-movie-id="kadr-dune2">
-      <img src="assets/art/wallpaper-dune.jpg" alt="Dune: 2-Qism" draggable="false" />
-      <div class="kadr-vertical-hero-scrim"></div>
-      <div class="kadr-vertical-hero-title">
-        <h2>Dune: 2-Qism</h2>
+  <!-- 2. DIAGONAL IMAX HERO BANNER (14px SIDE MARGINS, 26px RADIUS, NO PROGRESS BAR) -->
+  <section class="hero-banner-section">
+    <div id="heroBannerStage" class="hero-banner-stage">
+      <!-- Base Layer (Current Movie Artwork) -->
+      <img id="heroBaseImg" src="assets/art/wallpaper-gladiator.jpg" alt="Gladiator II" class="hero-artwork" draggable="false" />
+
+      <!-- Diagonal Wipe Layer (Incoming Movie Artwork) -->
+      <div id="heroWipeLayer" class="hero-wipe-layer">
+        <img id="heroNextImg" src="assets/art/wallpaper-dune.jpg" alt="" draggable="false" />
+      </div>
+
+      <!-- Soft Translucent White Diagonal Light Beam -->
+      <div id="heroLightBeam" class="hero-light-beam"></div>
+
+      <!-- Bottom Dark Vignette + Decoupled Cross-Fading Title -->
+      <div class="hero-bottom-vignette">
+        <h2 id="heroTitleText" class="hero-title-text">GLADIATOR II</h2>
       </div>
     </div>
+  </section>
 
-    <!-- Slide 3: Interstellar -->
-    <div class="kadr-vertical-hero-card" data-movie-id="kadr-interstellar">
-      <img src="assets/art/wallpaper-interstellar.jpg" alt="Interstellar" draggable="false" />
-      <div class="kadr-vertical-hero-scrim"></div>
-      <div class="kadr-vertical-hero-title">
-        <h2>Interstellar</h2>
+  <!-- CONTINUE WATCHING -->
+  <section class="content-section">
+    <div class="section-header">
+      <h3 class="section-title">Davom ettirish</h3>
+      <button type="button" class="see-all-btn">Barchasi &rsaquo;</button>
+    </div>
+    <div class="horizontal-rail">
+      <div class="cw-card">
+        <img src="assets/art/poster-dune2.jpg" alt="Dune: 2-Qism" />
+        <div class="cw-scrim"></div>
+        <div class="cw-meta">
+          <div class="cw-title">Dune: 2-Qism</div>
+          <div class="cw-track"><div class="cw-fill" style="width: 68%;"></div></div>
+          <div class="cw-time">1:12:36 qoldi</div>
+        </div>
+      </div>
+      <div class="cw-card">
+        <img src="assets/art/poster-bladerunner2049.jpg" alt="Blade Runner 2049" />
+        <div class="cw-scrim"></div>
+        <div class="cw-meta">
+          <div class="cw-title">Blade Runner 2049</div>
+          <div class="cw-track"><div class="cw-fill" style="width: 45%;"></div></div>
+          <div class="cw-time">24:10 qoldi</div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <!-- Slide 4: Oppenheimer -->
-    <div class="kadr-vertical-hero-card" data-movie-id="kadr-oppenheimer">
-      <img src="assets/art/wallpaper-oppenheimer.jpg" alt="Oppenheimer" draggable="false" />
-      <div class="kadr-vertical-hero-scrim"></div>
-      <div class="kadr-vertical-hero-title">
-        <h2>Oppenheimer</h2>
+  <!-- TRENDING 3-COLUMN SAMPLE -->
+  <section class="content-section">
+    <div class="section-header">
+      <h3 class="section-title">Hozir trendda</h3>
+      <button type="button" class="see-all-btn">Barchasi &rsaquo;</button>
+    </div>
+    <div class="poster-grid-3">
+      <div class="poster-card">
+        <img src="assets/art/poster-gladiator2.jpg" alt="Gladiator II" />
+        <div class="poster-card-scrim"></div>
+        <span class="poster-badge obuna">OBUNA</span>
+        <div class="poster-card-title">Gladiator II</div>
+      </div>
+      <div class="poster-card">
+        <img src="assets/art/poster-dune2.jpg" alt="Dune: 2-Qism" />
+        <div class="poster-card-scrim"></div>
+        <span class="poster-badge obuna">OBUNA</span>
+        <div class="poster-card-title">Dune: 2-Qism</div>
+      </div>
+      <div class="poster-card">
+        <img src="assets/art/poster-bladerunner2049.jpg" alt="Blade Runner 2049" />
+        <div class="poster-card-scrim"></div>
+        <span class="poster-badge">BEPUL</span>
+        <div class="poster-card-title">Blade Runner 2049</div>
       </div>
     </div>
-
-    <!-- Slide 5: Blade Runner 2049 -->
-    <div class="kadr-vertical-hero-card" data-movie-id="kadr-bladerunner2049">
-      <img src="assets/art/wallpaper-bladerunner.jpg" alt="Blade Runner 2049" draggable="false" />
-      <div class="kadr-vertical-hero-scrim"></div>
-      <div class="kadr-vertical-hero-title">
-        <h2>Blade Runner 2049</h2>
-      </div>
-    </div>
-  </div>
+  </section>
 </div>
+
+<!-- 3. DETACHED FLOATING PILL BOTTOM NAVIGATION DOCK (SOLID #111822, ZERO LIQUID GLASS) -->
+<nav class="floating-pill-dock" aria-label="Asosiy navigatsiya">
+  <button type="button" data-tab="asosiy" class="nav-pill-btn is-active">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+    </svg>
+    <span class="nav-label">Asosiy</span>
+  </button>
+  <button type="button" data-tab="kashf" class="nav-pill-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;">
+      <circle cx="11" cy="11" r="7" />
+      <line x1="16.5" y1="16.5" x2="21" y2="21" stroke-linecap="round" />
+    </svg>
+    <span class="nav-label">Kashf</span>
+  </button>
+  <button type="button" data-tab="trailer" class="nav-pill-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none" />
+    </svg>
+    <span class="nav-label">Trailer</span>
+  </button>
+  <button type="button" data-tab="sevimli" class="nav-pill-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 20.5s-7.5-4.6-9.3-9A5.3 5.3 0 0 1 12 6.3a5.3 5.3 0 0 1 9.3 5.2c-1.8 4.4-9.3 9-9.3 9z" stroke-linejoin="round" />
+    </svg>
+    <span class="nav-label">Sevimli</span>
+  </button>
+  <button type="button" data-tab="profil" class="nav-pill-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke-linecap="round" />
+    </svg>
+    <span class="nav-label">Profil</span>
+  </button>
+</nav>
 
 <script>
-// CineRama Vertical Scroll-Snap & Auto-Advance Controller
-(function initCineRamaVerticalPaging() {
-  const track = document.getElementById('kadrVerticalHeroTrack');
-  if (!track) return;
+window.HERO_SLIDES = [
+  { id: 'kadr-gladiator2', title: 'GLADIATOR II', image: 'assets/art/wallpaper-gladiator.jpg' },
+  { id: 'kadr-dune2', title: 'DUNE: 2-QISM', image: 'assets/art/wallpaper-dune.jpg' },
+  { id: 'kadr-interstellar', title: 'INTERSTELLAR', image: 'assets/art/wallpaper-interstellar.jpg' },
+  { id: 'kadr-bladerunner2049', title: 'BLADE RUNNER 2049', image: 'assets/art/wallpaper-bladerunner.jpg' },
+  { id: 'kadr-oppenheimer', title: 'OPPENHEIMER', image: 'assets/art/wallpaper-oppenheimer.jpg' },
+];
 
-  const cards = Array.from(track.querySelectorAll('.kadr-vertical-hero-card'));
-  const total = cards.length;
-  if (total <= 1) return;
+// Diagonal IMAX Wipe Controller (3-Second Auto-Advance + Bidirectional Swipe + Zero Split-Title Glitch)
+(function initKinoMediaHero() {
+  const stage = document.getElementById('heroBannerStage');
+  const baseImg = document.getElementById('heroBaseImg');
+  const wipeLayer = document.getElementById('heroWipeLayer');
+  const nextImg = document.getElementById('heroNextImg');
+  const lightBeam = document.getElementById('heroLightBeam');
+  const titleEl = document.getElementById('heroTitleText');
+  if (!stage || !window.HERO_SLIDES || !window.HERO_SLIDES.length) return;
 
-  const SNAP_INTERVAL = 308; // 298 + 10
-  let currentIndex = 0;
-  let isTouching = false;
+  const slides = window.HERO_SLIDES;
+  let current = 0;
+  let isAnimating = false;
   let timer = null;
 
-  function updateCards() {
-    const trackCenter = track.scrollTop + track.clientHeight / 2;
-    cards.forEach((card, idx) => {
-      const cardCenter = card.offsetTop + card.offsetHeight / 2;
-      const dist = Math.abs(trackCenter - cardCenter);
-      const progress = Math.min(1, dist / SNAP_INTERVAL);
-      const scale = 1 - progress * 0.1;
-      const opacity = 1 - progress * 0.42;
-      card.style.transform = `scale(${scale.toFixed(3)})`;
-      card.style.opacity = opacity.toFixed(3);
-    });
+  baseImg.src = slides[0].image;
+  titleEl.textContent = slides[0].title;
+
+  function cubicBezierEaseOut(x) {
+    return 1 - Math.pow(1 - x, 3);
   }
 
-  function stopAutoScroll() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-  }
+  function goToSlide(direction) {
+    if (isAnimating || slides.length <= 1) return;
+    isAnimating = true;
 
-  function startAutoScroll() {
-    stopAutoScroll();
-    timer = setInterval(() => {
-      if (isTouching || document.visibilityState !== 'visible') return;
-      const nextIndex = (currentIndex + 1) % total;
-      currentIndex = nextIndex;
-      track.scrollTo({ top: nextIndex * SNAP_INTERVAL, behavior: 'smooth' });
-    }, 4000);
-  }
+    const target = (current + direction + slides.length) % slides.length;
+    nextImg.src = slides[target].image;
 
-  function onScroll() {
-    updateCards();
-    currentIndex = Math.max(0, Math.min(total - 1, Math.round(track.scrollTop / SNAP_INTERVAL)));
-  }
+    // Cross-fade title cleanly outside the diagonal mask
+    titleEl.style.opacity = '0';
+    titleEl.style.transform = 'translateY(6px)';
 
-  if (window.__kadrNavBound) return;
-  window.__kadrNavBound = true;
+    const duration = 620;
+    const start = performance.now();
+    const slant = 16; // diagonal slant percentage (112deg forward / 68deg backward)
+    let titleUpdated = false;
 
-  let lastNavTime = 0;
-  let lastNavSignature = '';
-  function canNavigate(sig, cooldownMs = 500) {
-    const now = Date.now();
-    if (sig === lastNavSignature && now - lastNavTime < cooldownMs) return false;
-    lastNavTime = now;
-    lastNavSignature = sig;
-    return true;
-  }
+    function frame(now) {
+      const raw = Math.min(1, (now - start) / duration);
+      const t = cubicBezierEaseOut(raw);
 
-  track.addEventListener('scroll', onScroll, { passive: true });
-
-  track.addEventListener('pointerdown', () => {
-    isTouching = true;
-    stopAutoScroll();
-  }, { passive: true });
-
-  track.addEventListener('pointerup', () => {
-    isTouching = false;
-    startAutoScroll();
-  });
-
-  track.addEventListener('pointercancel', () => {
-    isTouching = false;
-    startAutoScroll();
-  });
-
-  cards.forEach((card) => {
-    let startY = 0;
-    card.addEventListener('pointerdown', (e) => {
-      startY = e.clientY;
-    });
-    card.addEventListener('pointerup', (e) => {
-      if (Math.abs(e.clientY - startY) < 8) {
-        const movieId = card.getAttribute('data-movie-id');
-        if (typeof openMovieDetail === 'function' && movieId) {
-          if (!canNavigate('movie:' + movieId)) return;
-          openMovieDetail(movieId);
-        }
+      if (direction === 1) {
+        // Left-to-right diagonal wipe (112deg)
+        const topX = -slant + t * (100 + slant * 2);
+        const botX = topX - slant;
+        wipeLayer.style.clipPath = `polygon(0% 0%, ${topX}% 0%, ${botX}% 100%, 0% 100%)`;
+        lightBeam.style.left = `${(topX + botX) / 2}%`;
+        lightBeam.style.transform = 'translateX(-50%) rotate(14deg)';
+      } else {
+        // Right-to-left diagonal wipe (68deg)
+        const topX = 100 + slant - t * (100 + slant * 2);
+        const botX = topX + slant;
+        wipeLayer.style.clipPath = `polygon(${topX}% 0%, 100% 0%, 100% 100%, ${botX}% 100%)`;
+        lightBeam.style.left = `${(topX + botX) / 2}%`;
+        lightBeam.style.transform = 'translateX(-50%) rotate(-14deg)';
       }
+
+      lightBeam.style.opacity = String(Math.sin(raw * Math.PI) * 0.9);
+
+      if (!titleUpdated && raw >= 0.42) {
+        titleUpdated = true;
+        titleEl.textContent = slides[target].title;
+        titleEl.style.opacity = '1';
+        titleEl.style.transform = 'translateY(0)';
+      }
+
+      if (raw < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        baseImg.src = slides[target].image;
+        wipeLayer.style.clipPath = 'polygon(0 0, 0 0, 0 100%, 0 100%)';
+        lightBeam.style.opacity = '0';
+        titleEl.textContent = slides[target].title;
+        titleEl.style.opacity = '1';
+        titleEl.style.transform = 'translateY(0)';
+        current = target;
+        isAnimating = false;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function startAuto() {
+    clearInterval(timer);
+    timer = setInterval(() => goToSlide(1), 3000);
+  }
+
+  // Touch & Mouse Swipe Support (threshold: 40px)
+  let startX = 0;
+  let pointerDown = false;
+
+  stage.addEventListener('pointerdown', (e) => {
+    pointerDown = true;
+    startX = e.clientX;
+    clearInterval(timer);
+  });
+
+  stage.addEventListener('pointerup', (e) => {
+    if (!pointerDown) return;
+    pointerDown = false;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) < 10) {
+      if (typeof window.openMovieDetail === 'function') {
+        window.openMovieDetail(slides[current].id);
+      }
+    } else if (dx <= -40) {
+      goToSlide(1);
+    } else if (dx >= 40) {
+      goToSlide(-1);
+    }
+    startAuto();
+  });
+
+  stage.addEventListener('pointercancel', () => {
+    pointerDown = false;
+    startAuto();
+  });
+
+  // Floating Pill Bottom Dock Tab Selection
+  const navBtns = document.querySelectorAll('.nav-pill-btn');
+  navBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
     });
   });
 
-  updateCards();
-  startAutoScroll();
+  startAuto();
 })();
 </script>
-<p class="meta" style="margin-top:26px">Eslatma: faqat huquqi bor (litsenziyalangan yoki o‘zingizniki) kinolarni qo‘ying.</p>
-</div>
 </body>
 </html>

@@ -10,6 +10,16 @@ import {
   wrapCarouselIndex,
   calculateGestureStep,
   VERTICAL_SNAP_INTERVAL,
+  DIAGONAL_SLANT_DEG,
+  DIAGONAL_WIPE_DURATION_MS,
+  DIAGONAL_AUTO_ADVANCE_MS,
+  DIAGONAL_SWIPE_THRESHOLD_PX,
+  DIAGONAL_STAGE_HEIGHT,
+  DIAGONAL_SIDE_MARGIN,
+  DIAGONAL_BORDER_RADIUS,
+  computeDiagonalWipeGeometry,
+  computeDiagonalBeamOpacity,
+  calculateHorizontalSwipeStep,
 } from '../ui/heroCarouselMath';
 
 describe('computeHeroParallax', () => {
@@ -302,5 +312,63 @@ describe('CineRama Vertical Hero Banner Math', () => {
       expect(calculateGestureStep(-1000, -5.0)).toBe(1);
       expect(calculateGestureStep(1000, 5.0)).toBe(-1);
     });
+  });
+});
+
+describe('Diagonal IMAX Hero Banner Geometry & Controls', () => {
+  it('enforces exact design specification constants', () => {
+    expect(DIAGONAL_SIDE_MARGIN).toBe(14);
+    expect(DIAGONAL_BORDER_RADIUS).toBe(26);
+    expect(DIAGONAL_STAGE_HEIGHT).toBe(306);
+    expect(DIAGONAL_WIPE_DURATION_MS).toBe(620);
+    expect(DIAGONAL_AUTO_ADVANCE_MS).toBe(3000);
+    expect(DIAGONAL_SWIPE_THRESHOLD_PX).toBe(40);
+    expect(DIAGONAL_SLANT_DEG).toBe(14);
+  });
+
+  it('computes forward (+1) diagonal wipe geometry aligned with light beam', () => {
+    const geom = computeDiagonalWipeGeometry(362, 306, 1);
+    expect(geom.angleDeg).toBe(14);
+    expect(geom.maskWidth).toBeGreaterThan(geom.maxExtent * 2);
+    // Active right clipping edge (u + maskWidth / 2) matches beam translateX at t=0 and t=1
+    expect(geom.maskStartTranslateX + geom.maskWidth / 2).toBeCloseTo(
+      geom.beamStartTranslateX
+    );
+    expect(geom.maskEndTranslateX + geom.maskWidth / 2).toBeCloseTo(
+      geom.beamEndTranslateX
+    );
+    expect(geom.beamStartTranslateX).toBeLessThan(0);
+    expect(geom.beamEndTranslateX).toBeGreaterThan(0);
+  });
+
+  it('computes backward (-1) diagonal wipe geometry aligned with light beam', () => {
+    const geom = computeDiagonalWipeGeometry(362, 306, -1);
+    expect(geom.angleDeg).toBe(-14);
+    // Active left clipping edge (u - maskWidth / 2) matches beam translateX at t=0 and t=1
+    expect(geom.maskStartTranslateX - geom.maskWidth / 2).toBeCloseTo(
+      geom.beamStartTranslateX
+    );
+    expect(geom.maskEndTranslateX - geom.maskWidth / 2).toBeCloseTo(
+      geom.beamEndTranslateX
+    );
+    expect(geom.beamStartTranslateX).toBeGreaterThan(0);
+    expect(geom.beamEndTranslateX).toBeLessThan(0);
+  });
+
+  it('computes soft translucent white light beam bell-curve opacity', () => {
+    expect(computeDiagonalBeamOpacity(0)).toBeCloseTo(0);
+    expect(computeDiagonalBeamOpacity(0.5)).toBeCloseTo(0.9);
+    expect(computeDiagonalBeamOpacity(1)).toBeCloseTo(0, 5);
+    expect(computeDiagonalBeamOpacity(-0.5)).toBeCloseTo(0);
+    expect(computeDiagonalBeamOpacity(1.5)).toBeCloseTo(0, 5);
+  });
+
+  it('evaluates horizontal touch/mouse drag steps cleanly (40px threshold)', () => {
+    expect(calculateHorizontalSwipeStep(-45, 0)).toBe(1);
+    expect(calculateHorizontalSwipeStep(45, 0)).toBe(-1);
+    expect(calculateHorizontalSwipeStep(-12, -0.45)).toBe(1);
+    expect(calculateHorizontalSwipeStep(12, 0.45)).toBe(-1);
+    expect(calculateHorizontalSwipeStep(-5, 0)).toBe(0);
+    expect(calculateHorizontalSwipeStep(8, 0.05)).toBe(0);
   });
 });

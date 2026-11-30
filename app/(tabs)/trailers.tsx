@@ -802,7 +802,7 @@ export default function TrailersScreen() {
             isPaused={pausedIds.includes(item.id)}
             containerHeight={containerHeight}
             windowWidth={windowWidth}
-            bottomOffset={insets.bottom + 76}
+            bottomOffset={insets.bottom + 90}
             isLiked={likedIds.includes(item.id)}
             isSaved={favorites.includes(item.movieId)}
             spinInterpolate={spinInterpolate}

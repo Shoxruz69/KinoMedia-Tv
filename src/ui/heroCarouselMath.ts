@@ -233,3 +233,105 @@ export function computeBookPageFlip(
     isCurrentLeaf: false,
   };
 }
+
+// ============================================================================
+// Diagonal IMAX Hero Banner Wipe Geometry & Controls
+// ============================================================================
+
+export const DIAGONAL_SLANT_DEG = 14;
+export const DIAGONAL_WIPE_DURATION_MS = 620;
+export const DIAGONAL_AUTO_ADVANCE_MS = 3000;
+export const DIAGONAL_SWIPE_THRESHOLD_PX = 40;
+export const DIAGONAL_STAGE_HEIGHT = 306;
+export const DIAGONAL_SIDE_MARGIN = 14;
+export const DIAGONAL_BORDER_RADIUS = 26;
+
+export interface DiagonalWipeGeometry {
+  angleDeg: number;
+  maskWidth: number;
+  maskHeight: number;
+  maxExtent: number;
+  maskStartTranslateX: number;
+  maskEndTranslateX: number;
+  beamStartTranslateX: number;
+  beamEndTranslateX: number;
+}
+
+/**
+ * Computes exact counter-rotated clipping geometry for Diagonal IMAX Wipe:
+ * - Forward (direction = 1): +14deg slant (112deg CSS angle), sweeping left-to-right
+ * - Backward (direction = -1): -14deg slant (68deg CSS angle), sweeping right-to-left
+ * Guarantees 0% revealed at t=0, 100% revealed at t=1, and zero corner clipping for any viewport width.
+ */
+export function computeDiagonalWipeGeometry(
+  width: number,
+  height: number = DIAGONAL_STAGE_HEIGHT,
+  direction: 1 | -1 = 1,
+  slantDeg: number = DIAGONAL_SLANT_DEG
+): DiagonalWipeGeometry {
+  const safeW = Math.max(1, width);
+  const safeH = Math.max(1, height);
+  const absRad = (Math.abs(slantDeg) * Math.PI) / 180;
+  const cosA = Math.cos(absRad);
+  const sinA = Math.sin(absRad);
+
+  const maxExtent = (safeW / 2) * cosA + (safeH / 2) * sinA + 8;
+  const maxYExtent = (safeW / 2) * sinA + (safeH / 2) * cosA + 8;
+
+  const maskWidth = Math.ceil(maxExtent * 2 + 64);
+  const maskHeight = Math.ceil(maxYExtent * 2 + 64);
+  const halfMaskW = maskWidth / 2;
+
+  if (direction === 1) {
+    return {
+      angleDeg: Math.abs(slantDeg),
+      maskWidth,
+      maskHeight,
+      maxExtent,
+      maskStartTranslateX: -halfMaskW - maxExtent,
+      maskEndTranslateX: -halfMaskW + maxExtent,
+      beamStartTranslateX: -maxExtent,
+      beamEndTranslateX: maxExtent,
+    };
+  }
+
+  return {
+    angleDeg: -Math.abs(slantDeg),
+    maskWidth,
+    maskHeight,
+    maxExtent,
+    maskStartTranslateX: halfMaskW + maxExtent,
+    maskEndTranslateX: halfMaskW - maxExtent,
+    beamStartTranslateX: maxExtent,
+    beamEndTranslateX: -maxExtent,
+  };
+}
+
+/**
+ * Computes soft translucent white diagonal light beam opacity along raw progress [0, 1]
+ */
+export function computeDiagonalBeamOpacity(rawProgress: number): number {
+  const p = Math.max(0, Math.min(1, rawProgress));
+  return Math.sin(p * Math.PI) * 0.9;
+}
+
+/**
+ * Evaluates horizontal touch/mouse drag step:
+ * - Swiping left (dx <= -40px or fast negative velocity) -> +1 (forward)
+ * - Swiping right (dx >= 40px or fast positive velocity) -> -1 (backward)
+ * - Small movements -> 0 (no slide change)
+ */
+export function calculateHorizontalSwipeStep(
+  dx: number,
+  vx: number = 0,
+  thresholdPx: number = DIAGONAL_SWIPE_THRESHOLD_PX,
+  thresholdVelocity: number = 0.3
+): -1 | 0 | 1 {
+  if (dx <= -thresholdPx || vx < -thresholdVelocity) {
+    return 1;
+  }
+  if (dx >= thresholdPx || vx > thresholdVelocity) {
+    return -1;
+  }
+  return 0;
+}

@@ -17,7 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
-import { VerticalHeroBanner } from '../../src/ui/VerticalHeroBanner';
+import { DiagonalHeroBanner } from '../../src/ui/DiagonalHeroBanner';
 import { MovieCard } from '../../src/components/MovieCard';
 import { Row } from '../../src/components/Row';
 import { RowSkeleton } from '../../src/components/Skeleton';
@@ -162,7 +162,7 @@ export default function HomeScreen() {
   return (
     <LiquidWallpaper>
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Header: Pure Liquid Glass Bar without right profile avatar */}
+        {/* Centered Top Brand Header (No Side Navigation Arrows) */}
         <View style={styles.header}>
           <KinoMediaLogo size={34} />
         </View>
@@ -171,7 +171,7 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: insets.bottom + 105 },
+            { paddingBottom: insets.bottom + 104 },
           ]}
           refreshControl={
             <RefreshControl
@@ -184,8 +184,8 @@ export default function HomeScreen() {
             />
           }
         >
-          {/* 1. CineRama-style Vertical Hero Banner on Top (Up/Down Paging & Peek) */}
-          <VerticalHeroBanner onSlidePress={handleMoviePress} />
+          {/* 1. Diagonal IMAX Kadr Hero Banner (14px Margins, 26px Radius, 3s Auto-Advance, Soft White Beam) */}
+          <DiagonalHeroBanner onSlidePress={handleMoviePress} />
 
           {/* 2. Section: Davom ettirish (Continue Watching Landscape Cards) */}
           <View style={styles.sectionWrap}>
@@ -366,13 +366,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    height: 56,
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
+    paddingTop: 14,
+    paddingBottom: 10,
+    paddingHorizontal: 16,
     backgroundColor: '#080C12',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
     zIndex: 50,
   },
   scrollContent: {
