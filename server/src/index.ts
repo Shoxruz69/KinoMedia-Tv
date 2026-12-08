@@ -1,6 +1,7 @@
 import express from 'express';
 import http from 'http';
 import os from 'os';
+import path from 'path';
 import cors from 'cors';
 import { WebSocketServer } from 'ws';
 import { authRouter } from './routes/auth';
@@ -11,6 +12,7 @@ import { pickerRouter } from './routes/picker';
 import { partyRouter } from './routes/party';
 import { nightRouter } from './routes/night';
 import { billingRouter } from './routes/billing';
+import { adminRouter } from './routes/admin';
 import { setupWebSockets } from './ws/partyWs';
 
 const app = express();
@@ -38,6 +40,15 @@ app.use('/api/v1', pickerRouter);
 app.use('/api/v1', partyRouter);
 app.use('/api/v1', nightRouter);
 app.use('/api/v1', billingRouter);
+app.use('/api/v1', adminRouter);
+
+// Serve Enterprise OTT Admin Studio & Film Art Assets
+const repoRoot = path.resolve(__dirname, '..', '..');
+app.use('/assets/art', express.static(path.join(repoRoot, 'assets', 'art')));
+app.use('/admin', express.static(path.join(repoRoot, 'admin')));
+app.get('/admin', (_req, res) => {
+  res.sendFile(path.join(repoRoot, 'admin', 'index.html'));
+});
 
 // Dev helper endpoints (also available at top level for convenience)
 app.use('/', billingRouter);
@@ -77,7 +88,8 @@ const PORT = process.env.PORT || 4000;
 if (process.env.NODE_ENV !== 'test') {
   server.listen(Number(PORT), '0.0.0.0', () => {
     const lanIp = getLanIp();
-    console.log(`🎬 Kadr Mock Server running on http://0.0.0.0:${PORT} (LAN: http://${lanIp}:${PORT})`);
+    console.log(`🎬 KinoMedia Tv Server running on http://0.0.0.0:${PORT} (LAN: http://${lanIp}:${PORT})`);
+    console.log(`🛡️ Admin Studio URL: http://localhost:${PORT}/admin`);
     console.log(`⚡ WebSocket listening on ws://0.0.0.0:${PORT} (LAN: ws://${lanIp}:${PORT})`);
     console.log(`📱 Expo Go URL: exp://${lanIp}:8081`);
     console.log(`📱 QR kodni ko'rish uchun: npm run qr`);
