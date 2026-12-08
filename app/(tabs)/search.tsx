@@ -7,6 +7,7 @@ import {
   Pressable,
   Modal,
   ScrollView,
+  BackHandler,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -82,6 +83,16 @@ export default function SearchScreen() {
     }, 250);
     return () => clearTimeout(handler);
   }, [query]);
+
+  // Android Hardware BackHandler: close Filter sheet cleanly before navigating back
+  useEffect(() => {
+    if (!filterModalVisible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setFilterModalVisible(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [filterModalVisible]);
 
   const hasActiveFilters =
     filterType !== 'Barchasi' ||
@@ -181,7 +192,7 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: insets.bottom + 104 },
+          { paddingBottom: insets.bottom + 108 },
         ]}
         keyboardShouldPersistTaps="handled"
       >

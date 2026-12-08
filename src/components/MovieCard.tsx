@@ -40,7 +40,7 @@ export interface MovieCardProps {
   formatTag?: string;
 }
 
-export function MovieCard({
+export const MovieCard = React.memo(function MovieCard({
   movie,
   onPress,
   width = 120,
@@ -51,11 +51,10 @@ export function MovieCard({
   const [imageError, setImageError] = useState(false);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const watchlist = useAppStore(s => s.watchlist);
-  const favorites = useAppStore(s => s.favorites);
+  const isSaved = useAppStore(
+    s => s.watchlist.includes(movie.id) || s.favorites.includes(movie.id)
+  );
   const toggleWatchlist = useAppStore(s => s.toggleWatchlist);
-
-  const isSaved = watchlist.includes(movie.id) || favorites.includes(movie.id);
 
   // Evaluate access tier: Bepul vs Obuna
   const isFree =
@@ -66,22 +65,14 @@ export function MovieCard({
         movie.badge?.toLowerCase() === 'bepul';
 
   const handlePress = () => {
-    if (!canNavigate(`movie_card:${movie.id}`, 450)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    if (!canNavigate(`movie_card:${movie.id}`, 500)) return;
+    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     onPress(movie);
   };
 
   const handleFavorite = (e: any) => {
     e?.stopPropagation?.();
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     Animated.sequence([
       Animated.spring(scaleAnim, {
@@ -154,13 +145,15 @@ export function MovieCard({
         style,
       ]}
     >
-      {/* 1. Full-Bleed Poster Image */}
+      {/* 1. Full-Bleed Poster Image (Memory-Disk Cached for Instant 3-Col Scroll) */}
       <Image
         source={getPosterSource()}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={movie.id}
         priority="high"
-        transition={200}
+        transition={120}
         onError={() => setImageError(true)}
       />
 
@@ -237,7 +230,7 @@ export function MovieCard({
       )}
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   outerCard: {

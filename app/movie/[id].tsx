@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Dimensions,
   Alert,
   Modal,
+  BackHandler,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -225,8 +226,27 @@ export default function MovieDetailScreen() {
   const downloads = useAppStore(s => s.downloads);
   const user = useAppStore(s => s.user);
 
-  // Dedicated Genre Movies View / Modal State
+  // Dedicated Genre Movies View / Modal State & Seasons/Episodes Modal State
   const [selectedGenreModal, setSelectedGenreModal] = useState<string | null>(null);
+  const [seasonsModalVisible, setSeasonsModalVisible] = useState(false);
+  const [activeSeasonNumber, setActiveSeasonNumber] = useState(1);
+
+  // Android Hardware BackHandler: close open Genre or Seasons modal before navigating back
+  useEffect(() => {
+    if (!selectedGenreModal && !seasonsModalVisible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (seasonsModalVisible) {
+        setSeasonsModalVisible(false);
+        return true;
+      }
+      if (selectedGenreModal !== null) {
+        setSelectedGenreModal(null);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [selectedGenreModal, seasonsModalVisible]);
 
   // Fetch movie details from API
   const { data, isLoading, isError, refetch } = useQuery({
@@ -317,7 +337,13 @@ export default function MovieDetailScreen() {
         ),
         [
           { text: t('common.cancel', 'Bekor qilish'), style: 'cancel' },
-          { text: 'Tariflarni ko‘rish', onPress: () => router.push('/plans') },
+          {
+            text: 'Tariflarni ko‘rish',
+            onPress: () => {
+              if (!canNavigate('plans', 500)) return;
+              router.push('/plans');
+            },
+          },
         ]
       );
       return;
@@ -356,7 +382,13 @@ export default function MovieDetailScreen() {
         'Faqat Premium obunachilar kinolarni internetsiz ko‘rish uchun yuklab olishi mumkin.',
         [
           { text: t('common.cancel', 'Bekor qilish'), style: 'cancel' },
-          { text: 'Obuna bo‘lish', onPress: () => router.push('/plans') },
+          {
+            text: 'Obuna bo‘lish',
+            onPress: () => {
+              if (!canNavigate('plans', 500)) return;
+              router.push('/plans');
+            },
+          },
         ]
       );
       return;
@@ -394,7 +426,7 @@ export default function MovieDetailScreen() {
     const targetId = movie?.id || movieId;
     try {
       await Share.share({
-        message: `Kadr ilovasida "${title}" filmini 4K sifatda tomosha qiling! https://kadr.uz/movie/${targetId}`,
+        message: `KinoMedia Tv ilovasida "${title}" filmini 4K sifatda tomosha qiling! https://kinomedia.uz/movie/${targetId}`,
       });
     } catch {}
   };
@@ -644,9 +676,19 @@ export default function MovieDetailScreen() {
             <View style={styles.sectionHeaderLeft}>
               <View style={styles.verticalCyanBar} />
               <Text style={styles.sectionTitle}>Fasllar va Qismlar</Text>
-              <View style={styles.activeSeasonPill}>
-                <Text style={styles.activeSeasonText}>1-Fasl faol</Text>
-              </View>
+              <Pressable
+                onPress={() => {
+                  Promise.resolve(Haptics.selectionAsync()).catch(() => {});
+                  setSeasonsModalVisible(true);
+                }}
+                style={styles.activeSeasonPill}
+                accessibilityRole="button"
+                accessibilityLabel="Faslni tanlash"
+              >
+                <Text style={styles.activeSeasonText}>
+                  {`${activeSeasonNumber}-Fasl faol ▾`}
+                </Text>
+              </Pressable>
             </View>
             <Text style={styles.sectionCountText}>4 qism</Text>
           </View>
@@ -1059,6 +1101,73 @@ export default function MovieDetailScreen() {
               </View>
             )}
           </ScrollView>
+        </View>
+      </Modal>
+
+      {/* SOLID OBSIDIAN SEASONS / EPISODES MODAL (Android BackHandler Supported) */}
+      <Modal
+        visible={seasonsModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setSeasonsModalVisible(false)}
+      >
+        <View style={styles.seasonsModalBackdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setSeasonsModalVisible(false)}
+          />
+          <View
+            style={[
+              styles.seasonsModalSheet,
+              { paddingBottom: Math.max(insets.bottom, 16) + 8 },
+            ]}
+          >
+            <View style={styles.seasonsSheetHeader}>
+              <Text style={styles.seasonsSheetTitle}>Faslni tanlang</Text>
+              <Pressable
+                onPress={() => setSeasonsModalVisible(false)}
+                style={styles.backBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Yopish"
+              >
+                <Ionicons name="close" size={20} color="#FFFFFF" />
+              </Pressable>
+            </View>
+            {[1, 2].map(seasonNum => {
+              const isSelected = activeSeasonNumber === seasonNum;
+              return (
+                <Pressable
+                  key={seasonNum}
+                  onPress={() => {
+                    setActiveSeasonNumber(seasonNum);
+                    setSeasonsModalVisible(false);
+                  }}
+                  style={[
+                    styles.seasonOptionRow,
+                    isSelected && styles.seasonOptionRowActive,
+                  ]}
+                  accessibilityRole="button"
+                >
+                  <View>
+                    <Text
+                      style={[
+                        styles.seasonOptionTitle,
+                        isSelected && { color: '#1AD2F3' },
+                      ]}
+                    >
+                      {`${seasonNum}-Fasl`}
+                    </Text>
+                    <Text style={styles.seasonOptionSub}>
+                      {seasonNum === 1 ? '4 ta qism • 1080p / 4K HDR' : 'Tez kunda • Premyera'}
+                    </Text>
+                  </View>
+                  {isSelected && (
+                    <Ionicons name="checkmark-circle" size={22} color="#1AD2F3" />
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </Modal>
     </View>
@@ -1694,6 +1803,57 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  seasonsModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(4, 7, 11, 0.80)',
+    justifyContent: 'flex-end',
+  },
+  seasonsModalSheet: {
+    backgroundColor: '#111822',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    gap: 10,
+  },
+  seasonsSheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  seasonsSheetTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  seasonOptionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
+  seasonOptionRowActive: {
+    borderColor: '#1AD2F3',
+    backgroundColor: '#10202C',
+  },
+  seasonOptionTitle: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  seasonOptionSub: {
+    color: '#8492A6',
+    fontSize: 12,
+    marginTop: 2,
   },
   genreModalEmpty: {
     alignItems: 'center',

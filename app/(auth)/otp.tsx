@@ -282,12 +282,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    color: colors.gold,
+    color: colors.cyan,
     fontSize: typography.sizes.h2,
     fontWeight: typography.fontWeights.bold,
   },
   otpBoxFilled: {
-    borderColor: colors.gold,
+    borderColor: colors.cyan,
   },
   otpBoxError: {
     borderColor: colors.danger,
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.sub,
   },
   resendBtn: {
-    color: colors.gold,
+    color: colors.cyan,
     fontSize: typography.sizes.sub,
     fontWeight: typography.fontWeights.bold,
   },

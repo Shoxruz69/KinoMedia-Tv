@@ -11,12 +11,13 @@ import {
   Platform,
   Animated,
   Easing,
+  BackHandler,
   useWindowDimensions,
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -157,9 +158,66 @@ const DEFAULT_COMMENTS: CommentEntry[] = [
   },
 ];
 
+interface TrailerVideoLayerProps {
+  videoUrl: string;
+  isActive: boolean;
+  isMuted: boolean;
+  isPaused: boolean;
+}
+
+/**
+ * Isolated Video Layer mounted ONLY for the active slide (activeIndex)
+ * and immediate next slide (activeIndex + 1) to eliminate RAM/GPU lag.
+ */
+const TrailerVideoLayer = React.memo(function TrailerVideoLayer({
+  videoUrl,
+  isActive,
+  isMuted,
+  isPaused,
+}: TrailerVideoLayerProps) {
+  const player = useVideoPlayer(videoUrl, p => {
+    p.loop = true;
+    p.muted = isMuted;
+    if (isActive && !isPaused) {
+      p.play();
+    }
+  });
+
+  useEffect(() => {
+    if (!player) return;
+    player.muted = isMuted;
+  }, [player, isMuted]);
+
+  useEffect(() => {
+    if (!player) return;
+    if (isActive && !isPaused) {
+      player.play();
+    } else {
+      player.pause();
+      if (!isActive) {
+        try {
+          player.currentTime = 0;
+        } catch {
+          // ignore seek bounds
+        }
+      }
+    }
+  }, [player, isActive, isPaused]);
+
+  return (
+    <VideoView
+      player={player}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      nativeControls={false}
+    />
+  );
+});
+
 interface TrailerSlideProps {
   item: TrailerItem;
   isActive: boolean;
+  shouldMountVideo: boolean;
   isMuted: boolean;
   isPaused: boolean;
   containerHeight: number;
@@ -183,6 +241,7 @@ interface TrailerSlideProps {
 const TrailerSlide = React.memo(function TrailerSlide({
   item,
   isActive,
+  shouldMountVideo,
   isMuted,
   isPaused,
   containerHeight,
@@ -202,54 +261,25 @@ const TrailerSlide = React.memo(function TrailerSlide({
   onShare,
   onWatch,
 }: TrailerSlideProps) {
-  // 3. Initialize real HD trailer video stream via expo-video
-  const player = useVideoPlayer(item.videoUrl, p => {
-    p.loop = true;
-    p.muted = isMuted;
-    if (isActive && !isPaused) {
-      p.play();
-    }
-  });
-
-  // Keep player audio mute in sync
-  useEffect(() => {
-    if (!player) return;
-    player.muted = isMuted;
-  }, [player, isMuted]);
-
-  // Video playback lifecycle: Play only centered trailer, immediately pause off-screen trailers
-  useEffect(() => {
-    if (!player) return;
-    if (isActive && !isPaused) {
-      player.play();
-    } else {
-      player.pause();
-      if (!isActive) {
-        try {
-          player.currentTime = 0;
-        } catch {
-          // ignore seek bounds
-        }
-      }
-    }
-  }, [player, isActive, isPaused]);
-
   return (
     <View style={[styles.page, { height: containerHeight, width: windowWidth }]}>
-      {/* Background Poster Thumbnail (Instant Fallback before stream buffers) */}
+      {/* Background Poster Thumbnail (Instant Cached Fallback) */}
       <Image
         source={localArt[item.artKey]}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
+        cachePolicy="memory-disk"
       />
 
-      {/* Real HD Playable Movie Trailer Stream */}
-      <VideoView
-        player={player}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        nativeControls={false}
-      />
+      {/* Mount Video Decoder ONLY for Active & Next Trailer (Zero Background RAM Waste) */}
+      {shouldMountVideo && (
+        <TrailerVideoLayer
+          videoUrl={item.videoUrl}
+          isActive={isActive}
+          isMuted={isMuted}
+          isPaused={isPaused}
+        />
+      )}
 
       {/* Subtle Cinematic Vignette Fades Top & Bottom */}
       <LinearGradient
@@ -294,11 +324,11 @@ const TrailerSlide = React.memo(function TrailerSlide({
           <Animated.View style={[styles.liveCyanDot, { opacity: pulseAnim }]} />
           <Text style={styles.premyeraText}>PREMYERA TREYLERI</Text>
 
-          {/* Equalizer Audio Visualizer Bars */}
+          {/* Equalizer Audio Visualizer Bars (100% Native Driver scaleY) */}
           <View style={styles.equalizerRow}>
-            <Animated.View style={[styles.equalizerBar, { height: bar1Anim, backgroundColor: '#ffffff' }]} />
-            <Animated.View style={[styles.equalizerBar, { height: bar2Anim, backgroundColor: colors.cyan }]} />
-            <Animated.View style={[styles.equalizerBar, { height: bar3Anim, backgroundColor: '#ffffff' }]} />
+            <Animated.View style={[styles.equalizerBar, { height: 14, transform: [{ scaleY: bar1Anim }], backgroundColor: '#ffffff' }]} />
+            <Animated.View style={[styles.equalizerBar, { height: 14, transform: [{ scaleY: bar2Anim }], backgroundColor: colors.cyan }]} />
+            <Animated.View style={[styles.equalizerBar, { height: 14, transform: [{ scaleY: bar3Anim }], backgroundColor: '#ffffff' }]} />
           </View>
         </View>
       </View>
@@ -482,6 +512,7 @@ export default function TrailersScreen() {
   const [containerHeight, setContainerHeight] = useState(windowHeight);
 
   // States
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [likedIds, setLikedIds] = useState<string[]>([]);
@@ -490,6 +521,26 @@ export default function TrailersScreen() {
   const [newCommentText, setNewCommentText] = useState('');
   const [customComments, setCustomComments] = useState<Record<string, CommentEntry[]>>({});
   const [commentLikes, setCommentLikes] = useState<Record<string, boolean>>({});
+
+  // Immediately pause all trailer audio/video when navigating away from Trailer tab
+  useFocusEffect(
+    useCallback(() => {
+      setIsScreenFocused(true);
+      return () => {
+        setIsScreenFocused(false);
+      };
+    }, [])
+  );
+
+  // Android Hardware BackHandler: close Fikrlar comments sheet cleanly before navigating back
+  useEffect(() => {
+    if (!activeCommentsTrailer) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setActiveCommentsTrailer(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [activeCommentsTrailer]);
 
   // Toast notification state
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -517,9 +568,10 @@ export default function TrailersScreen() {
     }, 2200);
   }, [toastAnim]);
 
-  // Continuous spinning vinyl disc animation (6s loop)
+  // Continuous spinning vinyl disc animation (runs ONLY while Trailer tab is focused)
   const spinAnim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (!isScreenFocused) return;
     const loop = Animated.loop(
       Animated.timing(spinAnim, {
         toValue: 1,
@@ -530,20 +582,21 @@ export default function TrailersScreen() {
     );
     loop.start();
     return () => loop.stop();
-  }, [spinAnim]);
+  }, [spinAnim, isScreenFocused]);
 
   const spinInterpolate = spinAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   });
 
-  // Pulsing dot & audio visualizer equalizer bars
+  // Pulsing dot & audio visualizer equalizer bars (100% Native Driver)
   const pulseAnim = useRef(new Animated.Value(1)).current;
-  const bar1Anim = useRef(new Animated.Value(8)).current;
-  const bar2Anim = useRef(new Animated.Value(14)).current;
-  const bar3Anim = useRef(new Animated.Value(6)).current;
+  const bar1Anim = useRef(new Animated.Value(0.55)).current;
+  const bar2Anim = useRef(new Animated.Value(1)).current;
+  const bar3Anim = useRef(new Animated.Value(0.42)).current;
 
   useEffect(() => {
+    if (!isScreenFocused) return;
     const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, { toValue: 0.35, duration: 800, useNativeDriver: true }),
@@ -555,14 +608,14 @@ export default function TrailersScreen() {
     const barLoop = Animated.loop(
       Animated.sequence([
         Animated.parallel([
-          Animated.timing(bar1Anim, { toValue: 14, duration: 350, useNativeDriver: false }),
-          Animated.timing(bar2Anim, { toValue: 6, duration: 350, useNativeDriver: false }),
-          Animated.timing(bar3Anim, { toValue: 12, duration: 350, useNativeDriver: false }),
+          Animated.timing(bar1Anim, { toValue: 1, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar2Anim, { toValue: 0.42, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar3Anim, { toValue: 0.85, duration: 350, useNativeDriver: true }),
         ]),
         Animated.parallel([
-          Animated.timing(bar1Anim, { toValue: 6, duration: 350, useNativeDriver: false }),
-          Animated.timing(bar2Anim, { toValue: 14, duration: 350, useNativeDriver: false }),
-          Animated.timing(bar3Anim, { toValue: 8, duration: 350, useNativeDriver: false }),
+          Animated.timing(bar1Anim, { toValue: 0.42, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar2Anim, { toValue: 1, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar3Anim, { toValue: 0.55, duration: 350, useNativeDriver: true }),
         ]),
       ])
     );
@@ -572,15 +625,11 @@ export default function TrailersScreen() {
       pulseLoop.stop();
       barLoop.stop();
     };
-  }, [pulseAnim, bar1Anim, bar2Anim, bar3Anim]);
+  }, [pulseAnim, bar1Anim, bar2Anim, bar3Anim, isScreenFocused]);
 
   // 1. Top-Right Mute / Unmute handler
   const toggleMute = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     setIsMuted(prev => {
       const next = !prev;
       showToast(next ? 'Ovoz o‘chirildi' : 'Ovoz yoqildi', next ? 'volume-mute' : 'volume-high');
@@ -589,11 +638,7 @@ export default function TrailersScreen() {
   }, [showToast]);
 
   const toggleLike = useCallback((id: string) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
     setLikedIds(prev => {
       const alreadyLiked = prev.includes(id);
       if (!alreadyLiked) {
@@ -605,11 +650,7 @@ export default function TrailersScreen() {
 
   // 5. Sevimlilar Toggle Handler (Directly synced with Sevimlilar store)
   const toggleBookmark = useCallback((movieId: string) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     const alreadySaved = favorites.includes(movieId);
     toggleFavorite(movieId);
     showToast(
@@ -620,11 +661,7 @@ export default function TrailersScreen() {
 
   // 4. Tap-to-Pause interaction
   const togglePlayPause = useCallback((id: string) => {
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     setPausedIds(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
     );
@@ -632,11 +669,11 @@ export default function TrailersScreen() {
 
   const handleShare = useCallback(async (item: TrailerItem) => {
     try {
-      Haptics.selectionAsync();
+      Promise.resolve(Haptics.selectionAsync()).catch(() => {});
       showToast('Havola nusxalandi!', 'link');
       await Share.share({
         title: item.title,
-        message: `KinoMedia ilovasida "${item.title}" treylerini tomosha qiling!`,
+        message: `KinoMedia Tv ilovasida "${item.title}" treylerini tomosha qiling!`,
       });
     } catch {
       // dismiss
@@ -644,12 +681,9 @@ export default function TrailersScreen() {
   }, [showToast]);
 
   const handleWatch = useCallback((movieId: string) => {
-    if (!canNavigate(`movie:${movieId}`)) return;
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    if (!canNavigate(`movie:${movieId}`, 500)) return;
+    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
+    setIsScreenFocused(false);
     router.push({
       pathname: '/movie/[id]',
       params: { id: movieId },
@@ -659,11 +693,9 @@ export default function TrailersScreen() {
   // 6. Comments Submission
   const handleAddComment = useCallback(() => {
     if (!newCommentText.trim() || !activeCommentsTrailer) return;
-    try {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {
-      // fallback
-    }
+    Promise.resolve(
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    ).catch(() => {});
     const trailerId = activeCommentsTrailer.id;
     const authorName = activeProfile?.name || 'Siz';
     const commentObj: CommentEntry = {
@@ -683,11 +715,7 @@ export default function TrailersScreen() {
   }, [newCommentText, activeCommentsTrailer, activeProfile]);
 
   const toggleCommentLike = useCallback((commentId: string) => {
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     setCommentLikes(prev => ({
       ...prev,
       [commentId]: !prev[commentId],
@@ -797,12 +825,15 @@ export default function TrailersScreen() {
         renderItem={({ item, index }) => (
           <TrailerSlide
             item={item}
-            isActive={index === activeIndex}
+            isActive={isScreenFocused && index === activeIndex}
+            shouldMountVideo={
+              isScreenFocused && (index === activeIndex || index === activeIndex + 1)
+            }
             isMuted={isMuted}
             isPaused={pausedIds.includes(item.id)}
             containerHeight={containerHeight}
             windowWidth={windowWidth}
-            bottomOffset={insets.bottom + 90}
+            bottomOffset={insets.bottom + 92}
             isLiked={likedIds.includes(item.id)}
             isSaved={favorites.includes(item.movieId)}
             spinInterpolate={spinInterpolate}

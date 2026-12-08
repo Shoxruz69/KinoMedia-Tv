@@ -3,6 +3,7 @@ import {
   View,
   Text,
   FlatList,
+  Platform,
   Pressable,
   useWindowDimensions,
   StyleSheet,
@@ -71,16 +72,20 @@ export function CategoryMoviesScreen({
 
       {/* Strict 3-Column Movie Grid */}
       <FlatList
-        key="kadr-3-col-grid"
+        key="kinomedia-3-col-grid"
         data={movies}
         keyExtractor={item => item.id}
         numColumns={3}
+        initialNumToRender={12}
+        maxToRenderPerBatch={9}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === 'android'}
         showsVerticalScrollIndicator={false}
         columnWrapperStyle={{ gap, marginBottom: 10 }}
         contentContainerStyle={{
           paddingHorizontal: horizontalPad,
           paddingTop: 12,
-          paddingBottom: 100,
+          paddingBottom: 108,
         }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>

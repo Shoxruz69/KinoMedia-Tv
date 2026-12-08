@@ -3,7 +3,8 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  FlatList,
+  Platform,
   Pressable,
   useWindowDimensions,
 } from 'react-native';
@@ -238,14 +239,25 @@ export default function FavoritesScreen() {
           </View>
         </View>
 
-        <ScrollView
+        <FlatList
+          key="favorites-3-col-grid"
+          data={savedMovies}
+          keyExtractor={item => item.id}
+          numColumns={3}
+          initialNumToRender={12}
+          maxToRenderPerBatch={9}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === 'android'}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={{ gap, marginBottom: 10 }}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: insets.bottom + 104 },
+            {
+              paddingHorizontal: horizontalPad,
+              paddingBottom: insets.bottom + 108,
+            },
           ]}
-          showsVerticalScrollIndicator={false}
-        >
-          {savedMovies.length === 0 ? (
+          ListEmptyComponent={
             <View style={styles.emptyWrap}>
               <GlassSurface
                 variant="card"
@@ -257,7 +269,7 @@ export default function FavoritesScreen() {
                 <Ionicons
                   name="heart-outline"
                   size={36}
-                  color="rgba(255, 255, 255, 0.85)"
+                  color="#1AD2F3"
                 />
               </GlassSurface>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
@@ -267,33 +279,32 @@ export default function FavoritesScreen() {
               </Text>
               <Pressable
                 style={styles.browseButton}
-                onPress={() => router.push('/(tabs)/search' as any)}
+                onPress={() => {
+                  if (!canNavigate('tab:search', 500)) return;
+                  router.push('/(tabs)/search' as any);
+                }}
               >
                 <Text style={styles.browseButtonText}>Filmlarni ko'rish</Text>
-                <Ionicons name="arrow-forward" size={14} color="#ffffff" />
+                <Ionicons name="arrow-forward" size={14} color="#04131A" />
               </Pressable>
             </View>
-          ) : (
-            <View style={styles.grid}>
-              {savedMovies.map(movie => (
-                <MovieCard
-                  key={movie.id}
-                  movie={movie}
-                  width={cardWidth}
-                  height={cardHeight}
-                  style={{ marginRight: 0 }}
-                  onPress={() => {
-                    if (!canNavigate(`movie:${movie.id}`)) return;
-                    router.push({
-                      pathname: '/movie/[id]',
-                      params: { id: movie.id },
-                    });
-                  }}
-                />
-              ))}
-            </View>
+          }
+          renderItem={({ item: movie }) => (
+            <MovieCard
+              movie={movie}
+              width={cardWidth}
+              height={cardHeight}
+              style={{ marginRight: 0 }}
+              onPress={() => {
+                if (!canNavigate(`movie:${movie.id}`, 500)) return;
+                router.push({
+                  pathname: '/movie/[id]',
+                  params: { id: movie.id },
+                });
+              }}
+            />
           )}
-        </ScrollView>
+        />
       </View>
     </LiquidWallpaper>
   );
@@ -381,21 +392,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.38)',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    backgroundColor: '#1AD2F3',
+    paddingHorizontal: 20,
+    paddingVertical: 11,
     borderRadius: radii.full,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 4,
   },
   browseButtonText: {
-    color: '#ffffff',
+    color: '#04131A',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
   },
 });

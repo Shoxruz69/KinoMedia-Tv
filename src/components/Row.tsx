@@ -9,6 +9,7 @@ import {
 import { Movie } from '../types';
 import { MovieCard } from './MovieCard';
 import { colors, spacing } from '../theme/tokens';
+import { canNavigate } from '../utils/safeNavigation';
 
 export interface RowProps {
   title: string;
@@ -19,7 +20,7 @@ export interface RowProps {
   progressMap?: Record<string, number>; // movieId -> progress 0..1
 }
 
-export function Row({
+export const Row = React.memo(function Row({
   title,
   movies,
   onMoviePress,
@@ -29,13 +30,19 @@ export function Row({
 }: RowProps) {
   if (!movies || movies.length === 0) return null;
 
+  const handleSeeAll = () => {
+    if (!onSeeAllPress) return;
+    if (!canNavigate(`see_all:${title}`, 500)) return;
+    onSeeAllPress();
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{title}</Text>
         {onSeeAllPress ? (
           <Pressable
-            onPress={onSeeAllPress}
+            onPress={handleSeeAll}
             accessible={true}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${seeAllText}`}
@@ -63,7 +70,7 @@ export function Row({
       </ScrollView>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

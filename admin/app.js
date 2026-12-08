@@ -132,8 +132,20 @@
     if (e.target === modalBackdrop) closeModal();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+    if (e.key !== 'Escape') return;
+    if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
       closeModal();
+    } else if (sidebar && sidebar.classList.contains('is-open')) {
+      closeMobileDrawer();
+    }
+  });
+
+  // Intercept browser/Android hardware Back when Admin drawer or modal is open
+  global.addEventListener('popstate', () => {
+    if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) {
+      closeModal();
+    } else if (sidebar && sidebar.classList.contains('is-open')) {
+      closeMobileDrawer();
     }
   });
 
@@ -145,6 +157,9 @@
   openSidebarBtn?.addEventListener('click', () => {
     sidebar?.classList.add('is-open');
     sidebarOverlay?.classList.add('is-open');
+    if (global.history && typeof global.history.pushState === 'function') {
+      global.history.pushState({ adminDrawer: true }, '');
+    }
   });
   closeSidebarBtn?.addEventListener('click', closeMobileDrawer);
   sidebarOverlay?.addEventListener('click', closeMobileDrawer);

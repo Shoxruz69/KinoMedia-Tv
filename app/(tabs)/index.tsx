@@ -171,7 +171,7 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: insets.bottom + 104 },
+            { paddingBottom: insets.bottom + 108 },
           ]}
           refreshControl={
             <RefreshControl

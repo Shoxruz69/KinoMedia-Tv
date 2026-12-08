@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Pressable,
   Modal,
   Linking,
+  BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ import { GlassSurface } from '../../src/ui/GlassSurface';
 import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { localArt } from '../../assets/art';
 import { radii, spacing } from '../../src/theme/tokens';
+import { canNavigate } from '../../src/utils/safeNavigation';
 
 type ProfileSheetType =
   | null
@@ -146,6 +148,16 @@ export default function ProfileScreen() {
   // Active Bottom Sheet / Modal state
   const [activeSheet, setActiveSheet] = useState<ProfileSheetType>(null);
 
+  // Android Hardware BackHandler: close open Profile modal/sheet before leaving tab
+  useEffect(() => {
+    if (!activeSheet) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setActiveSheet(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [activeSheet]);
+
   // Settings & Lists State
   const [videoQuality, setVideoQuality] = useState('4K HDR');
   const [audioFormat, setAudioFormat] = useState('Dolby Atmos');
@@ -172,12 +184,15 @@ export default function ProfileScreen() {
 
   // Haptic trigger helper
   const triggerHaptic = (type: 'selection' | 'impact' | 'success' | 'warning' = 'selection') => {
-    try {
-      if (type === 'selection') Haptics.selectionAsync();
-      else if (type === 'impact') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      else if (type === 'success') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      else if (type === 'warning') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    } catch {}
+    if (type === 'selection') {
+      Promise.resolve(Haptics.selectionAsync()).catch(() => {});
+    } else if (type === 'impact') {
+      Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
+    } else if (type === 'success') {
+      Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+    } else if (type === 'warning') {
+      Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)).catch(() => {});
+    }
   };
 
   const handleClearCache = () => {
@@ -378,6 +393,7 @@ export default function ProfileScreen() {
             {/* Stat 2: Sevimlilar -> Navigates to Favorites Tab */}
             <Pressable
               onPress={() => {
+                if (!canNavigate('tab:favorites', 500)) return;
                 triggerHaptic('selection');
                 router.push('/(tabs)/favorites');
               }}
@@ -729,9 +745,9 @@ export default function ProfileScreen() {
                     />
                   </View>
                   <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>KinoMedia ilova versiyasi</Text>
+                    <Text style={styles.rowTitleText}>KinoMedia Tv ilova versiyasi</Text>
                     <Text style={styles.rowSubText}>
-                      v4.2.0-liquid (Sapphire Glass Edition)
+                      v4.2.0 (Obsidian Dark Edition)
                     </Text>
                   </View>
                 </View>
@@ -851,6 +867,7 @@ export default function ProfileScreen() {
                           </View>
                           <Pressable
                             onPress={() => {
+                              if (!canNavigate(`movie:${item.movieId}`, 500)) return;
                               triggerHaptic('selection');
                               setActiveSheet(null);
                               router.push(`/movie/${item.movieId}`);
@@ -942,6 +959,7 @@ export default function ProfileScreen() {
                           <View style={styles.mediaItemActionsRow}>
                             <Pressable
                               onPress={() => {
+                                if (!canNavigate(`movie:${item.movieId}`, 500)) return;
                                 triggerHaptic('selection');
                                 setActiveSheet(null);
                                 router.push(`/movie/${item.movieId}`);
@@ -1576,15 +1594,16 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     zIndex: 40,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: '#080C12',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.18)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },
   headerInner: {
     height: 56,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: 16,

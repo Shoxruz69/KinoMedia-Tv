@@ -107,7 +107,7 @@ export default function ActorFilmographyScreen() {
           <View style={styles.platformBadgePill}>
             <Ionicons name="film-outline" size={13} color="#1AD2F3" />
             <Text style={styles.platformBadgeText}>
-              KADR dagi filmlari ({actorMovies.length})
+              KinoMedia Tv dagi filmlari ({actorMovies.length})
             </Text>
           </View>
         </View>

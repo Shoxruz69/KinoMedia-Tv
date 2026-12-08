@@ -564,12 +564,12 @@ export default function WatchScreen() {
             </View>
           </View>
 
-          {/* Kadr Eco Toast (Screen 7 Design Spec) */}
+          {/* KinoMedia Eco Toast */}
           {(settings.dataSaver || selectedQuality === '720p') && (
             <View style={styles.ecoPill}>
-              <Ionicons name="flash" size={16} color={tokens.colors.gold} style={{ marginRight: 6 }} />
+              <Ionicons name="flash" size={16} color="#1AD2F3" style={{ marginRight: 6 }} />
               <View>
-                <Text style={styles.ecoTitle}>Kadr Eco faollashdi</Text>
+                <Text style={styles.ecoTitle}>KinoMedia Eco faollashdi</Text>
                 <Text style={styles.ecoSubtitle}>
                   Internet sustlashgani sabab kesh va sifat muvozanatlandi (720p Eco)
                 </Text>
@@ -739,13 +739,13 @@ export default function WatchScreen() {
                     >
                       <Text style={styles.optionLabel}>
                         {lang === 'uz'
-                          ? "O'zbekcha dublyaj (Kadr Original)"
+                          ? "O'zbekcha dublyaj (KinoMedia Tv AI)"
                           : lang === 'ru'
                             ? 'Ruscha professional ko\'p ovozli'
                             : 'Inglizcha (Asl ovoz)'}
                       </Text>
                       {selectedAudio === lang && (
-                        <Ionicons name="checkmark" size={20} color={tokens.colors.gold} />
+                        <Ionicons name="checkmark" size={20} color="#1AD2F3" />
                       )}
                     </TouchableOpacity>
                   ))}

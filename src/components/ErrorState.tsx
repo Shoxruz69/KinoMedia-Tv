@@ -20,7 +20,7 @@ export function ErrorState({
       <Ionicons
         name="alert-circle-outline"
         size={44}
-        color={colors.gold}
+        color={colors.cyan}
         style={{ marginBottom: spacing.md }}
       />
       <Text style={styles.title}>Xatolik yuz berdi</Text>

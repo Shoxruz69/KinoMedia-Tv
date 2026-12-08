@@ -149,7 +149,7 @@ export default function TelegramScreen() {
         <View style={styles.card}>
           <Ionicons name="paper-plane" size={44} color="#0088cc" style={{ marginBottom: 12 }} />
           {loading ? (
-            <ActivityIndicator size="large" color={colors.gold} />
+            <ActivityIndicator size="large" color={colors.cyan} />
           ) : (
             <>
               <Text style={styles.cardTitle}>@kinomedia_auth_bot</Text>
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   cardTitle: {
-    color: colors.gold,
+    color: colors.cyan,
     fontSize: typography.sizes.title,
     fontWeight: typography.fontWeights.bold,
     marginBottom: spacing.xs,

@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
-  Image,
   Animated,
+  AppState,
   PanResponder,
   Pressable,
   Easing,
   useWindowDimensions,
   StyleSheet,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { localArt } from '../../assets/art';
@@ -268,7 +269,17 @@ export function DiagonalHeroBanner({
 
   useEffect(() => {
     startAuto();
-    return () => stopAuto();
+    const appSub = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        startAuto();
+      } else {
+        stopAuto();
+      }
+    });
+    return () => {
+      stopAuto();
+      appSub.remove();
+    };
   }, [startAuto, stopAuto]);
 
   const handleOpenActiveMovie = useCallback(() => {
@@ -387,12 +398,14 @@ export function DiagonalHeroBanner({
           },
         ]}
       >
-        {/* 1. Base Layer (Current Movie Artwork) */}
+        {/* 1. Base Layer (Current Movie Artwork — Cached via expo-image) */}
         {baseImageSource && (
           <Image
             source={baseImageSource}
             style={styles.artworkImage}
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            priority="high"
           />
         )}
 
@@ -436,7 +449,9 @@ export function DiagonalHeroBanner({
               <Image
                 source={nextImageSource}
                 style={styles.artworkImage}
-                resizeMode="cover"
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                priority="high"
               />
             )}
           </Animated.View>

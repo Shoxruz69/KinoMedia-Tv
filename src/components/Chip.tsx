@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   selectedContainer: {
-    backgroundColor: colors.gold,
-    borderColor: colors.gold,
+    backgroundColor: colors.cyan,
+    borderColor: colors.cyan,
   },
   pressed: {
     opacity: 0.85,
