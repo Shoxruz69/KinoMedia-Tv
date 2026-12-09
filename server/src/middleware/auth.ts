@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { store, User } from '../store';
+import { getJwtSecret } from '../config/security';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kadr-super-secret-jwt-key-2026';
+const JWT_SECRET = getJwtSecret();
 
 export interface AuthenticatedRequest extends Request {
   userId?: string;

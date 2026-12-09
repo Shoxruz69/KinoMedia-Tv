@@ -2,10 +2,11 @@ import { Router, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { store, User } from '../store';
+import { getJwtSecret } from '../config/security';
 
 export const authRouter = Router();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kadr-super-secret-jwt-key-2026';
+const JWT_SECRET = getJwtSecret();
 const ACCESS_EXPIRES_IN = '15m';
 
 // Rate limiting in-memory map: IP -> timestamps
