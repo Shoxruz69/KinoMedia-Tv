@@ -177,8 +177,22 @@ export default function PlansScreen() {
 
                 <View style={styles.planCardHeader}>
                   <View>
-                    <Text style={styles.planName}>{plan.name}</Text>
-                    <Text style={styles.planPrice}>{plan.formattedPrice}</Text>
+                    <Text
+                      style={[
+                        styles.planName,
+                        isSelected && styles.planNameSelected,
+                      ]}
+                    >
+                      {plan.name}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.planPrice,
+                        isSelected && styles.planPriceSelected,
+                      ]}
+                    >
+                      {plan.formattedPrice}
+                    </Text>
                   </View>
 
                   <View
@@ -209,7 +223,14 @@ export default function PlansScreen() {
             <View style={styles.clickBadge}>
               <Ionicons name="card" size={14} color="#ffffff" />
             </View>
-            <Text style={styles.providerName}>Click Up</Text>
+            <Text
+              style={[
+                styles.providerName,
+                selectedProvider === 'click' && styles.providerNameSelected,
+              ]}
+            >
+              Click Up
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -223,7 +244,14 @@ export default function PlansScreen() {
             <View style={styles.paymeBadge}>
               <Ionicons name="wallet" size={14} color="#ffffff" />
             </View>
-            <Text style={styles.providerName}>Payme</Text>
+            <Text
+              style={[
+                styles.providerName,
+                selectedProvider === 'payme' && styles.providerNameSelected,
+              ]}
+            >
+              Payme
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -319,23 +347,24 @@ const styles = StyleSheet.create({
   },
   heroBadge: {
     backgroundColor: tokens.colors.gold,
-    color: tokens.colors.background,
+    color: tokens.colors.onAccent,
     fontSize: 10,
     fontWeight: '800',
     paddingHorizontal: tokens.spacing.sm,
     paddingVertical: 4,
     borderRadius: tokens.radii.full,
     marginBottom: tokens.spacing.xs,
+    overflow: 'hidden',
   },
   heroTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.lg,
     fontWeight: '800',
     textAlign: 'center',
     marginBottom: tokens.spacing.xs,
   },
   heroSub: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.xs,
     textAlign: 'center',
     lineHeight: 18,
@@ -348,13 +377,13 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.surface,
     padding: tokens.spacing.md,
     borderRadius: tokens.radii.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: tokens.colors.border,
     position: 'relative',
   },
   planCardSelected: {
-    borderColor: tokens.colors.gold,
-    backgroundColor: 'rgba(255, 194, 26, 0.08)',
+    borderColor: tokens.colors.burgundy,
+    backgroundColor: tokens.colors.onCard,
   },
   planCardPopular: {
     borderColor: tokens.colors.gold,
@@ -369,8 +398,8 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radii.xs,
   },
   discountBadgeText: {
-    color: tokens.colors.background,
-    fontSize: 9,
+    color: tokens.colors.onAccent,
+    fontSize: 9.5,
     fontWeight: '800',
   },
   planCardHeader: {
@@ -379,9 +408,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   planName: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
+  },
+  planNameSelected: {
+    color: tokens.colors.onAccent,
   },
   planPrice: {
     color: tokens.colors.gold,
@@ -389,26 +421,29 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: 2,
   },
+  planPriceSelected: {
+    color: tokens.colors.burgundy,
+  },
   radioCircle: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: tokens.colors.textMuted,
+    borderColor: 'rgba(246, 239, 228, 0.55)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   radioCircleSelected: {
-    borderColor: tokens.colors.gold,
+    borderColor: tokens.colors.burgundy,
   },
   radioInnerDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: tokens.colors.gold,
+    backgroundColor: tokens.colors.burgundy,
   },
   sectionTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCanvas,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
     marginBottom: tokens.spacing.sm,
@@ -423,15 +458,15 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.colors.surface,
     padding: tokens.spacing.md,
     borderRadius: tokens.radii.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: tokens.colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacing.sm,
   },
   providerCardSelected: {
-    borderColor: tokens.colors.gold,
-    backgroundColor: 'rgba(255, 194, 26, 0.08)',
+    borderColor: tokens.colors.burgundy,
+    backgroundColor: tokens.colors.onCard,
   },
   clickBadge: {
     width: 24,
@@ -450,9 +485,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   providerName: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.sm,
     fontWeight: '700',
+  },
+  providerNameSelected: {
+    color: tokens.colors.onAccent,
   },
   featuresList: {
     backgroundColor: tokens.colors.surface,
@@ -468,8 +506,9 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.xs,
   },
   featureText: {
-    color: tokens.colors.textPrimary,
-    fontSize: tokens.fontSizes.xs,
+    color: tokens.colors.onCard,
+    fontSize: tokens.fontSizes.sm,
+    lineHeight: 18,
     flex: 1,
   },
   bottomBar: {
@@ -490,8 +529,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomTotalLabel: {
-    color: tokens.colors.textMuted,
-    fontSize: 10,
+    color: tokens.colors.onCardSecondary,
+    fontSize: 11,
   },
   bottomTotalPrice: {
     color: tokens.colors.gold,
@@ -534,7 +573,7 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.xs,
   },
   successText: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.sm,
     textAlign: 'center',
     lineHeight: 20,

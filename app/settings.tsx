@@ -122,7 +122,7 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowRight}>
               <Text style={styles.rowValue}>{getLanguageLabel(settings.language)}</Text>
-              <Ionicons name="chevron-forward" size={18} color={tokens.colors.textMuted} />
+              <Ionicons name="chevron-forward" size={18} color={tokens.colors.onCardSecondary} />
             </View>
           </TouchableOpacity>
 
@@ -140,7 +140,7 @@ export default function SettingsScreen() {
               <Text style={styles.rowValue}>
                 {getSubtitleLabel(settings.defaultSubtitleLang)}
               </Text>
-              <Ionicons name="chevron-forward" size={18} color={tokens.colors.textMuted} />
+              <Ionicons name="chevron-forward" size={18} color={tokens.colors.onCardSecondary} />
             </View>
           </TouchableOpacity>
         </View>
@@ -160,7 +160,7 @@ export default function SettingsScreen() {
               value={settings.autoplayNext}
               onValueChange={val => updateSettings({ autoplayNext: val })}
               trackColor={{ false: tokens.colors.background, true: tokens.colors.gold }}
-              thumbColor={tokens.colors.textPrimary}
+              thumbColor={tokens.colors.onCard}
             />
           </View>
         </View>
@@ -180,7 +180,7 @@ export default function SettingsScreen() {
               value={settings.wifiOnlyDownloads}
               onValueChange={val => updateSettings({ wifiOnlyDownloads: val })}
               trackColor={{ false: tokens.colors.background, true: tokens.colors.gold }}
-              thumbColor={tokens.colors.textPrimary}
+              thumbColor={tokens.colors.onCard}
             />
           </View>
         </View>
@@ -402,9 +402,9 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.sm,
   },
   sectionHeader: {
-    color: tokens.colors.gold,
+    color: tokens.colors.onCanvasSecondary,
     fontSize: tokens.fontSizes.xs,
-    fontWeight: '700',
+    fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginTop: tokens.spacing.sm,
@@ -431,12 +431,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowLabel: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.sm,
     fontWeight: '600',
   },
   rowSub: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: 11,
     marginTop: 2,
   },
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     gap: tokens.spacing.xs,
   },
   rowValue: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.sm,
   },
   profileBadge: {
@@ -500,13 +500,13 @@ const styles = StyleSheet.create({
     borderColor: tokens.colors.border,
   },
   modalTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
     marginBottom: tokens.spacing.sm,
   },
   modalSub: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.xs,
     marginBottom: tokens.spacing.md,
     lineHeight: 18,
@@ -517,10 +517,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: tokens.spacing.md,
     borderBottomWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(246,239,228,0.12)',
   },
   modalRowLabel: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.sm,
     fontWeight: '500',
   },
@@ -555,13 +555,13 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.sm,
   },
   deleteModalTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.base,
     fontWeight: '800',
     marginBottom: tokens.spacing.xs,
   },
   deleteModalText: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.xs,
     textAlign: 'center',
     lineHeight: 18,

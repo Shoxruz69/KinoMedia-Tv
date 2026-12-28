@@ -186,7 +186,7 @@ export default function DownloadsScreen() {
                   onPress={() => handleDelete(item)}
                   accessibilityLabel="O‘chirish"
                 >
-                  <Ionicons name="trash-outline" size={18} color={tokens.colors.textMuted} />
+                  <Ionicons name="trash-outline" size={18} color={tokens.colors.onCardSecondary} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.xs,
   },
   storageLabel: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.sm,
   },
   storageValue: {
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   storageBarBg: {
     height: 6,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'rgba(246, 239, 228, 0.22)',
     borderRadius: 3,
     overflow: 'hidden',
     marginVertical: 4,
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   storageSub: {
-    color: tokens.colors.textMuted,
-    fontSize: 10,
+    color: tokens.colors.onCardSecondary,
+    fontSize: 11,
     marginTop: 2,
   },
   emptyContainer: {
@@ -297,13 +297,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onCard,
     fontSize: tokens.fontSizes.sm,
     fontWeight: '700',
     marginBottom: 2,
   },
   cardSize: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onCardSecondary,
     fontSize: tokens.fontSizes.xs,
   },
   progressContainer: {
