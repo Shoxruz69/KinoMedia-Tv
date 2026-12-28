@@ -475,7 +475,7 @@ export const FAN_PIVOT_MULTIPLIER = 1.2; // 0.5H -> 1.7H (170% below card top)
 export const FAN_ROTATION_DEG_PER_CARD = 17;
 export const FAN_DRAG_WIDTH_RATIO = 0.75; // dragging 75% of banner width moves 1.0 card
 export const FAN_SNAP_THRESHOLD_CARDS = 0.15;
-export const FAN_SNAP_DURATION_MS = 280;
+export const FAN_SNAP_DURATION_MS = 190;
 
 export interface FanCardTransform {
   wrappedDistance: number;
@@ -596,14 +596,14 @@ export function formatFanDuration(runtimeMinutes?: number): string {
 // Accordion Hero Banner Math & Constants (60 FPS, Clamped 0..n-1, Zero Bounce)
 // ============================================================================
 
-export const ACCORDION_BANNER_HEIGHT = 250;
+export const ACCORDION_BANNER_HEIGHT = 184;
 export const ACCORDION_CARD_GAP = 6;
-export const ACCORDION_CARD_RADIUS = 22;
+export const ACCORDION_CARD_RADIUS = 18;
 export const ACCORDION_MAX_ITEMS = 5;
-export const ACCORDION_ACTIVE_RATIO = 0.6;
+export const ACCORDION_ACTIVE_RATIO = 0.58;
 export const ACCORDION_DRAG_WIDTH_RATIO = 0.4; // dragging 40% of banner width moves 1.0 card
 export const ACCORDION_SNAP_THRESHOLD_CARDS = 0.15;
-export const ACCORDION_SNAP_DURATION_MS = 280;
+export const ACCORDION_SNAP_DURATION_MS = 190;
 
 export interface AccordionDimensions {
   activeWidth: number;
