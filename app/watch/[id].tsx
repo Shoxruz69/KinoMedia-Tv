@@ -9,20 +9,23 @@ import {
   ActivityIndicator,
   Animated,
   Platform,
+  BackHandler,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { tokens } from '../../src/theme/tokens';
-import { client } from '../../src/api/client';
-import { MovieSchema, Movie } from '../../src/api/schemas';
-import { parseWebVTT, getActiveCueText, VttCue } from '../../src/features/player/vttParser';
+import { client, getApiBaseUrl } from '../../src/api/client';
+import { fetchMovieById } from '../../src/api/catalog';
+import { Movie } from '../../src/api/schemas';
+import { parseWebVTT, VttCue } from '../../src/features/player/vttParser';
 import { useAppStore } from '../../src/store';
 import { ErrorState } from '../../src/components/ErrorState';
-import { VideoControlsBar } from '../../src/ui/VideoControlsBar';
+import { VideoControlsBar, PlayerLiveOverlay } from '../../src/ui/VideoControlsBar';
 
 const SPEEDS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
 const QUALITIES = ['Avto', '1080p', '720p', '480p'];
@@ -44,6 +47,7 @@ export default function WatchScreen() {
   }>();
 
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { settings, watchProgress, saveLocalProgress } = useAppStore();
 
   // Overlay state
@@ -51,10 +55,7 @@ export default function WatchScreen() {
   const controlsOpacity = useRef(new Animated.Value(1)).current;
   const hideTimerRef = useRef<any>(null);
 
-  // Playback state
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  // Playback config state (live clock lives inside VideoControlsBar to prevent full-screen re-renders)
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [selectedQuality, setSelectedQuality] = useState(settings.dataSaver ? '720p' : '1080p');
   const [selectedAudio, setSelectedAudio] = useState<'uz' | 'ru' | 'en'>('uz');
@@ -62,13 +63,13 @@ export default function WatchScreen() {
     settings.defaultSubtitleLang
   );
 
-  // Subtitles & Cues
+  // Subtitles parsed once per language switch
   const [subtitles, setSubtitles] = useState<VttCue[]>([]);
-  const [activeSubtitleText, setActiveSubtitleText] = useState<string | null>(null);
 
-  // Sleep Timer
+  // Sleep Timer (tracked via ref so timer ticks never re-render WatchScreen)
   const [sleepTimerMinutes, setSleepTimerMinutes] = useState<number>(0);
-  const [sleepTimerEndTime, setSleepTimerEndTime] = useState<number | null>(null);
+  const sleepTimerEndTimeRef = useRef<number | null>(null);
+  const resumeCheckedIdRef = useRef<string | null>(null);
 
   // Modals
   const [settingsModalVisible, setSettingsModalVisible] = useState(false);
@@ -79,7 +80,7 @@ export default function WatchScreen() {
   // Fullscreen / Orientation
   const [isLandscape, setIsLandscape] = useState(false);
 
-  // Fetch movie data
+  // Fetch movie data via unified API client (unwraps { movie } + catalog fallback)
   const {
     data: movie,
     isLoading,
@@ -87,10 +88,7 @@ export default function WatchScreen() {
     refetch,
   } = useQuery<Movie>({
     queryKey: ['movie', id],
-    queryFn: async () => {
-      const res = await client.get(`/movies/${id}`);
-      return MovieSchema.parse(res);
-    },
+    queryFn: () => fetchMovieById(id as string),
     enabled: !!id,
   });
 
@@ -126,9 +124,10 @@ export default function WatchScreen() {
     };
   }, []);
 
-  // Check saved progress on load
+  // Check saved progress ONCE per movie ID (prevents re-popping when local progress saves)
   useEffect(() => {
-    if (!id || t) return;
+    if (!id || t || resumeCheckedIdRef.current === id) return;
+    resumeCheckedIdRef.current = id;
     const local = watchProgress[id];
     if (local && local.positionSeconds > 15 && !local.isCompleted) {
       setSavedPositionToResume(local.positionSeconds);
@@ -136,22 +135,30 @@ export default function WatchScreen() {
     }
   }, [id, t, watchProgress]);
 
-  // Load subtitles when language changes
+  // Android Hardware BackHandler: close player settings sheet first
+  useEffect(() => {
+    if (!settingsModalVisible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSettingsModalVisible(false);
+      return true;
+    });
+    return () => sub.remove();
+  }, [settingsModalVisible]);
+
+  // Load WebVTT subtitles as raw text (not JSON)
   useEffect(() => {
     if (selectedSubtitle === 'off' || !id) {
       setSubtitles([]);
-      setActiveSubtitleText(null);
       return;
     }
 
     let isMounted = true;
-    client
-      .get(`/movies/${id}/subtitles/${selectedSubtitle}.vtt`)
-      .then((rawVtt: unknown) => {
+    const vttUrl = `${getApiBaseUrl()}/movies/${encodeURIComponent(id)}/subtitles/${selectedSubtitle}.vtt`;
+    fetch(vttUrl)
+      .then(res => (res.ok ? res.text() : ''))
+      .then(text => {
         if (!isMounted) return;
-        const text = typeof rawVtt === 'string' ? rawVtt : '';
-        const parsed = parseWebVTT(text);
-        setSubtitles(parsed);
+        setSubtitles(text ? parseWebVTT(text) : []);
       })
       .catch(() => {
         if (isMounted) setSubtitles([]);
@@ -162,77 +169,70 @@ export default function WatchScreen() {
     };
   }, [id, selectedSubtitle]);
 
-  // Player state synchronizer loop
+  // Lightweight sleep-timer watcher (only updates state when timer actually expires)
   useEffect(() => {
+    if (!player || sleepTimerMinutes === 0) return;
     const interval = setInterval(() => {
+      const endTs = sleepTimerEndTimeRef.current;
+      if (endTs && Date.now() >= endTs) {
+        try {
+          player.pause();
+        } catch {
+          // ignore
+        }
+        sleepTimerEndTimeRef.current = null;
+        setSleepTimerMinutes(0);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [player, sleepTimerMinutes]);
+
+  // Local progress save (every 5 seconds — reads player clock directly without re-rendering WatchScreen)
+  useEffect(() => {
+    if (!id || !player) return;
+    const saveTimer = setInterval(() => {
       try {
-        if (player) {
-          const current = player.currentTime || 0;
-          const dur = player.duration || 0;
-          const playing = player.playing;
-
-          setCurrentTime(current);
-          setDuration(dur);
-          setIsPlaying(playing);
-
-          // Subtitle lookup
-          if (subtitles.length > 0) {
-            const cue = getActiveCueText(subtitles, current);
-            setActiveSubtitleText(cue);
-          } else {
-            setActiveSubtitleText(null);
-          }
-
-          // Sleep timer check
-          if (sleepTimerEndTime && Date.now() >= sleepTimerEndTime) {
-            player.pause();
-            setSleepTimerEndTime(null);
-            setSleepTimerMinutes(0);
-          }
+        const cur = player.currentTime || 0;
+        const dur = player.duration || 0;
+        if (cur > 0 && dur > 0) {
+          saveLocalProgress(id, cur, dur);
         }
       } catch {
-        // Safe check on player detach
-      }
-    }, 250);
-
-    return () => clearInterval(interval);
-  }, [player, subtitles, sleepTimerEndTime]);
-
-  // Local progress save (every 5 seconds)
-  useEffect(() => {
-    if (!id || currentTime <= 0) return;
-    const saveTimer = setInterval(() => {
-      if (currentTime > 0 && duration > 0) {
-        saveLocalProgress(id, currentTime, duration);
+        // ignore player detach
       }
     }, 5000);
 
     return () => clearInterval(saveTimer);
-  }, [id, currentTime, duration, saveLocalProgress]);
+  }, [id, player, saveLocalProgress]);
 
-  // Backend progress sync (every 30 seconds)
+  // Backend progress sync (every 30 seconds — matches PUT /me/progress/:movieId contract)
   useEffect(() => {
-    if (!id || currentTime <= 0) return;
+    if (!id || !player) return;
     const syncTimer = setInterval(() => {
-      if (currentTime > 0 && duration > 0) {
-        const isCompleted = currentTime / duration >= 0.92;
-        client
-          .put(`/me/progress/${id}`, {
-            positionSeconds: currentTime,
-            durationSeconds: duration,
-            isCompleted,
-          })
-          .catch(() => { });
+      try {
+        const cur = player.currentTime || 0;
+        const dur = player.duration || 0;
+        if (cur > 0 && dur > 0) {
+          client
+            .put(`/me/progress/${id}`, {
+              positionSec: Math.floor(cur),
+              durationSec: Math.floor(dur),
+            })
+            .catch(() => { });
+        }
+      } catch {
+        // ignore player detach
       }
     }, 30000);
 
     return () => clearInterval(syncTimer);
-  }, [id, currentTime, duration]);
+  }, [id, player]);
 
   // Controls auto-hide timer
   const resetHideTimer = useCallback(() => {
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    if (!isPlaying) {
+    const currentlyPlaying = player ? Boolean(player.playing) : true;
+    if (!currentlyPlaying) {
       // Don't auto-hide when paused
       return;
     }
@@ -243,9 +243,9 @@ export default function WatchScreen() {
         useNativeDriver: true,
       }).start(() => setControlsVisible(false));
     }, 3500);
-  }, [controlsOpacity, isPlaying]);
+  }, [controlsOpacity, player]);
 
-  const toggleControls = () => {
+  const toggleControls = useCallback(() => {
     if (controlsVisible) {
       Animated.timing(controlsOpacity, {
         toValue: 0,
@@ -261,42 +261,50 @@ export default function WatchScreen() {
         useNativeDriver: true,
       }).start(() => resetHideTimer());
     }
-  };
+  }, [controlsVisible, controlsOpacity, resetHideTimer]);
 
-  const handlePlayPause = () => {
+  const handlePlayPause = useCallback(() => {
     if (!player) return;
-    if (isPlaying) {
+    if (player.playing) {
       player.pause();
     } else {
       player.play();
     }
     resetHideTimer();
-  };
+  }, [player, resetHideTimer]);
 
-  const handleSeekBy = (seconds: number) => {
-    if (!player) return;
-    player.seekBy(seconds);
-    resetHideTimer();
-  };
+  const handleSeekBy = useCallback(
+    (seconds: number) => {
+      if (!player) return;
+      player.seekBy(seconds);
+      resetHideTimer();
+    },
+    [player, resetHideTimer]
+  );
 
-  const handleSeekTo = (targetSeconds: number) => {
-    if (!player) return;
-    const clamped = Math.max(0, Math.min(duration || 0, targetSeconds));
-    player.currentTime = clamped;
-    setCurrentTime(clamped);
-    resetHideTimer();
-  };
+  const handleSeekTo = useCallback(
+    (targetSeconds: number) => {
+      if (!player) return;
+      const dur = player.duration || 0;
+      const clamped = Math.max(0, Math.min(dur, targetSeconds));
+      player.currentTime = clamped;
+      resetHideTimer();
+    },
+    [player, resetHideTimer]
+  );
 
   const [isMuted, setIsMuted] = useState(false);
-  const handleToggleMute = () => {
+  const handleToggleMute = useCallback(() => {
     if (!player) return;
-    const next = !isMuted;
-    player.muted = next;
-    setIsMuted(next);
+    setIsMuted(prev => {
+      const next = !prev;
+      player.muted = next;
+      return next;
+    });
     resetHideTimer();
-  };
+  }, [player, resetHideTimer]);
 
-  const handleTogglePiP = () => {
+  const handleTogglePiP = useCallback(() => {
     try {
       if (player && typeof (player as any).startPictureInPicture === 'function') {
         (player as any).startPictureInPicture();
@@ -305,31 +313,32 @@ export default function WatchScreen() {
       // ignore
     }
     resetHideTimer();
-  };
+  }, [player, resetHideTimer]);
 
-  const handleToggleSpeed = () => {
+  const handleToggleSpeed = useCallback(() => {
     const SPEEDS_ORDER = [1.0, 1.25, 1.5, 2.0, 0.5, 0.75];
-    const currIdx = SPEEDS_ORDER.indexOf(playbackSpeed);
-    const nextSpeed = SPEEDS_ORDER[(currIdx + 1) % SPEEDS_ORDER.length] ?? 1.0;
-    setPlaybackSpeed(nextSpeed);
-    if (player) {
-      player.playbackRate = nextSpeed;
-    }
+    setPlaybackSpeed(prev => {
+      const currIdx = SPEEDS_ORDER.indexOf(prev);
+      const nextSpeed = SPEEDS_ORDER[(currIdx + 1) % SPEEDS_ORDER.length] ?? 1.0;
+      if (player) {
+        player.playbackRate = nextSpeed;
+      }
+      return nextSpeed;
+    });
     resetHideTimer();
-  };
+  }, [player, resetHideTimer]);
 
-  const handleToggleQuality = () => {
+  const handleToggleQuality = useCallback(() => {
     setActiveSettingsTab('quality');
     setSettingsModalVisible(true);
     resetHideTimer();
-  };
+  }, [resetHideTimer]);
 
-  const handleSkipIntro = () => {
+  const handleSkipIntro = useCallback(() => {
     if (!player || !movie?.introRange) return;
-    const target = movie.introRange.end;
-    player.currentTime = target;
+    player.currentTime = movie.introRange.end;
     resetHideTimer();
-  };
+  }, [player, movie?.introRange, resetHideTimer]);
 
   const toggleOrientation = async () => {
     try {
@@ -340,13 +349,13 @@ export default function WatchScreen() {
             await doc.documentElement.requestFullscreen?.();
             try {
               await (screen.orientation as any)?.lock?.('landscape');
-            } catch {}
+            } catch { }
             setIsLandscape(true);
           } else {
             await doc.exitFullscreen?.();
             try {
               await (screen.orientation as any)?.lock?.('portrait');
-            } catch {}
+            } catch { }
             setIsLandscape(false);
           }
           return;
@@ -369,7 +378,7 @@ export default function WatchScreen() {
     if (isLandscape) {
       try {
         await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-      } catch {}
+      } catch { }
       setIsLandscape(false);
     }
     if (router.canGoBack()) {
@@ -389,13 +398,15 @@ export default function WatchScreen() {
   const activateSleepTimer = (minutes: number) => {
     setSleepTimerMinutes(minutes);
     if (minutes === 0) {
-      setSleepTimerEndTime(null);
+      sleepTimerEndTimeRef.current = null;
     } else if (minutes === -1) {
       // At episode end
-      const remainingSec = Math.max(0, duration - currentTime);
-      setSleepTimerEndTime(Date.now() + remainingSec * 1000);
+      const cur = player?.currentTime || 0;
+      const dur = player?.duration || 0;
+      const remainingSec = Math.max(0, dur - cur);
+      sleepTimerEndTimeRef.current = Date.now() + remainingSec * 1000;
     } else {
-      setSleepTimerEndTime(Date.now() + minutes * 60 * 1000);
+      sleepTimerEndTimeRef.current = Date.now() + minutes * 60 * 1000;
     }
     setSettingsModalVisible(false);
   };
@@ -415,7 +426,7 @@ export default function WatchScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={tokens.colors.gold} />
+        <ActivityIndicator size="large" color="#1AD2F3" />
         <Text style={styles.loadingText}>Film yuklanmoqda...</Text>
       </View>
     );
@@ -433,12 +444,6 @@ export default function WatchScreen() {
       </View>
     );
   }
-
-  const isIntroActive =
-    movie.introRange &&
-    currentTime >= movie.introRange.start &&
-    currentTime <= movie.introRange.end;
-
 
   return (
     <View style={styles.container}>
@@ -471,27 +476,13 @@ export default function WatchScreen() {
         </View>
       </Pressable>
 
-      {/* Subtitles Overlay */}
-      {activeSubtitleText && (
-        <View style={styles.subtitlesContainer} pointerEvents="none">
-          <View style={styles.subtitlePill}>
-            <Text style={styles.subtitleText}>{activeSubtitleText}</Text>
-          </View>
-        </View>
-      )}
-
-      {/* Skip Intro Button */}
-      {isIntroActive && (
-        <TouchableOpacity
-          style={styles.skipIntroButton}
-          onPress={handleSkipIntro}
-          activeOpacity={0.8}
-          accessibilityLabel="Intro o'tkazish"
-        >
-          <Text style={styles.skipIntroText}>Intro o'tkazish</Text>
-          <Ionicons name="play-forward" size={16} color={tokens.colors.textPrimary} />
-        </TouchableOpacity>
-      )}
+      {/* Isolated Subtitles & Skip Intro Overlay (never re-renders WatchScreen on timer ticks) */}
+      <PlayerLiveOverlay
+        player={player}
+        subtitles={subtitles}
+        introRange={movie.introRange}
+        onSkipIntro={handleSkipIntro}
+      />
 
       {/* Resume Prompt Toast */}
       {showResumePrompt && savedPositionToResume !== null && (
@@ -522,17 +513,24 @@ export default function WatchScreen() {
       {/* Custom Controls Overlay */}
       {controlsVisible && (
         <Animated.View
-          style={[styles.controlsOverlay, { opacity: controlsOpacity }]}
+          style={[
+            styles.controlsOverlay,
+            {
+              opacity: controlsOpacity,
+              paddingTop: Math.max(insets.top + 8, 20),
+              paddingBottom: Math.max(insets.bottom + 8, 12),
+            },
+          ]}
           pointerEvents="box-none"
         >
-          {/* Top Bar */}
+          {/* Single Clean Top Header Bar (with SafeAreaInsets — ONLY one gear icon!) */}
           <View style={styles.topBar}>
             <TouchableOpacity
-              style={styles.iconButton}
+              style={styles.headerCircleBtn}
               onPress={handleBack}
               accessibilityLabel="Orqaga"
             >
-              <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
+              <Ionicons name="arrow-back" size={21} color="#FFFFFF" />
             </TouchableOpacity>
 
             <View style={styles.titleContainer}>
@@ -549,17 +547,17 @@ export default function WatchScreen() {
             <View style={styles.topRightActions}>
               {party && (
                 <View style={styles.partyBadge}>
-                  <Ionicons name="people" size={14} color={tokens.colors.gold} />
+                  <Ionicons name="people" size={14} color="#1AD2F3" />
                   <Text style={styles.partyBadgeText}>{party}</Text>
                 </View>
               )}
 
               <TouchableOpacity
-                style={styles.iconButton}
+                style={styles.headerCircleBtn}
                 onPress={() => setSettingsModalVisible(true)}
                 accessibilityLabel="Pleyer sozlamalari"
               >
-                <Ionicons name="settings-outline" size={22} color={tokens.colors.textPrimary} />
+                <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
           </View>
@@ -580,13 +578,11 @@ export default function WatchScreen() {
           {/* Spacer */}
           <View style={{ flex: 1 }} />
 
-          {/* Transparent Liquid Glass Bottom Controls Bar */}
+          {/* Isolated Bottom Controls Bar (owns its own playback clock tick) */}
           <VideoControlsBar
-            isPlaying={isPlaying}
+            player={player}
             onPlayPause={handlePlayPause}
             onSeekBy={handleSeekBy}
-            currentTime={currentTime}
-            duration={duration}
             onSeekTo={handleSeekTo}
             playbackSpeed={playbackSpeed}
             onToggleSpeed={handleToggleSpeed}
@@ -955,24 +951,33 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'space-between',
-    paddingVertical: Platform.OS === 'ios' ? 44 : 20,
     paddingHorizontal: 12,
   },
   playerBarFloating: {
-    marginBottom: Platform.OS === 'ios' ? 14 : 8,
+    marginBottom: 4,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  ecoPill: {
-    backgroundColor: 'rgba(255, 194, 26, 0.12)',
+  headerCircleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#111822',
     borderWidth: 1,
-    borderColor: 'rgba(255, 194, 26, 0.3)',
-    borderRadius: 10,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  ecoPill: {
+    backgroundColor: '#111822',
+    borderWidth: 1,
+    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 7,
     marginTop: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -985,11 +990,11 @@ const styles = StyleSheet.create({
   ecoTitle: {
     fontSize: 11,
     fontWeight: '700',
-    color: tokens.colors.gold,
+    color: '#1AD2F3',
   },
   ecoSubtitle: {
     fontSize: 10,
-    color: tokens.colors.textMuted,
+    color: '#94A3B8',
   },
   iconButton: {
     width: 44,
@@ -1002,12 +1007,12 @@ const styles = StyleSheet.create({
     marginHorizontal: tokens.spacing.md,
   },
   movieTitle: {
-    color: tokens.colors.textPrimary,
+    color: '#FFFFFF',
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
   },
   movieSubtitle: {
-    color: tokens.colors.gold,
+    color: '#1AD2F3',
     fontSize: tokens.fontSizes.xs,
     marginTop: 2,
   },
@@ -1019,16 +1024,16 @@ const styles = StyleSheet.create({
   partyBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: tokens.colors.surface,
+    backgroundColor: '#111822',
     paddingHorizontal: tokens.spacing.sm,
     paddingVertical: 4,
     borderRadius: tokens.radii.full,
     gap: 4,
     borderWidth: 1,
-    borderColor: tokens.colors.gold,
+    borderColor: '#1AD2F3',
   },
   partyBadgeText: {
-    color: tokens.colors.gold,
+    color: '#1AD2F3',
     fontSize: tokens.fontSizes.xs,
     fontWeight: '700',
   },
@@ -1113,13 +1118,15 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.72)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: tokens.colors.surface,
-    borderTopLeftRadius: tokens.radii.xl,
-    borderTopRightRadius: tokens.radii.xl,
+    backgroundColor: '#111822',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.10)',
     padding: tokens.spacing.lg,
     maxHeight: '60%',
   },
@@ -1130,14 +1137,14 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.md,
   },
   modalTitle: {
-    color: tokens.colors.textPrimary,
+    color: '#FFFFFF',
     fontSize: tokens.fontSizes.lg,
     fontWeight: '700',
   },
   modalTabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderColor: tokens.colors.border,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     marginBottom: tokens.spacing.md,
   },
   modalTab: {
@@ -1147,15 +1154,15 @@ const styles = StyleSheet.create({
   },
   modalTabActive: {
     borderBottomWidth: 2,
-    borderColor: tokens.colors.gold,
+    borderColor: '#1AD2F3',
   },
   modalTabText: {
-    color: tokens.colors.textMuted,
+    color: '#94A3B8',
     fontSize: tokens.fontSizes.xs,
     fontWeight: '600',
   },
   modalTabTextActive: {
-    color: tokens.colors.gold,
+    color: '#1AD2F3',
   },
   modalContent: {
     paddingBottom: tokens.spacing.xl,

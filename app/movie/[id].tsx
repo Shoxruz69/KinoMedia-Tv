@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,9 +6,7 @@ import {
   ScrollView,
   Pressable,
   Share,
-  Dimensions,
   Alert,
-  Modal,
   BackHandler,
   useWindowDimensions,
 } from 'react-native';
@@ -18,15 +16,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { apiClient } from '../../src/api/client';
-import { MovieSchema } from '../../src/api/schemas';
+import { fetchMovieById, fetchRecommendations } from '../../src/api/catalog';
 import { useAppStore } from '../../src/store';
 import { Skeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
 import { MovieCard } from '../../src/components/MovieCard';
+import {
+  MovieEpisodesSection,
+  EpisodeCardItem,
+} from '../../src/components/movie/MovieEpisodesSection';
+import { MovieCastSection } from '../../src/components/movie/MovieCastSection';
+import { MovieDetailModals } from '../../src/components/movie/MovieDetailModals';
 import { Episode, Movie } from '../../src/types';
 import { radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
@@ -35,117 +37,45 @@ import {
   getBilingualSubtitle,
   getMoviesByGenre,
   getDirectorAvatar,
+  getActorAvatar,
   CastMember,
 } from '../../src/data/kadrCatalog';
 import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
-import { z } from 'zod';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
-const MovieDetailResponseSchema = z.object({
-  movie: MovieSchema,
-});
-
-const RecommendationsResponseSchema = z.object({
-  recommendations: z.array(MovieSchema),
-});
 
 const FALLBACK_CAST: CastMember[] = [
   {
     id: 'c1',
     name: 'Timothée Chalamet',
     role: 'Pol Atreydes',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBaLa0BIKPCkugqxrfbhKV7SHVtbTEQ0A98iN91xKCK4j_602CZ1OtciR98qhgscK00TS7QZUz6MOruLjypbQgWHDP0Om0TbbeHp5DYwimnzqkHlPNPggBeN8GZoQ4rA66pJu-J24trBI0SmLQntSVLkx2-8v3P63o2BBAuVlOWBczscsyGHqR9YyC2DyBf1t6Nej4ph9CBT8tQAWZzN-DUnJic1g9_9mSGhhjWrenh',
+    imageUrl: getActorAvatar('timothée chalamet'),
   },
   {
     id: 'c2',
     name: 'Zendaya',
     role: 'Chani',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCZ80biEU1CN0gmGRt6fbHpR7S5w5wrJqHeZ241zTIAc-b_LqiwMZlKrruAp_S4KN8Qwh1Kjvi-_4skiFprgIPcm7finafMZD_vyFDqZpzbrHhadsgC64Uzk7lSh1GRLWWj6paHhfbWvSErlaqv7xyyOW2nO6FibX64wLOKArh9mENRu3kFlYUJv8b52SpYHoDgagIBTcSvj5PEEIGiaubMpKE8Mkf5MPuG8h4TOdul',
+    imageUrl: getActorAvatar('zendaya'),
   },
   {
     id: 'c3',
     name: 'Rebecca Ferguson',
     role: 'Ledi Jessica',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBedg01xOS4jKT6YKwlxFhUqYM2s1KowFtnGBLSBz88fY-6r0_EJzSZaUS712Zbz7j1m2ls8mf5eKben5wQSt8NyAlNN666npG_6NfuFR75zz4_iSnx2DNd1UlfiIbIX8keXUEiWwPxWNUSrEabXc_h31ODc8PMEH2qH0LfF9nxT-yVgf1Qy6flMab0RsSlvsTykM2fXOQRBg2aCYkpG5VhwuKVuTeUe66w-8670mVc',
+    imageUrl: getActorAvatar('rebecca ferguson'),
   },
   {
     id: 'c4',
     name: 'Javier Bardem',
     role: 'Stilgar',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBafsqCsJOCp2gA_7e99lT3baDz7GnS3xE8dSfjb9MgOSbjI85zJuupFFRcIfFyYtsHXZgOwbEcJwTEVsv--KZ3znloNj5Nc1aKAqASpmLq5ZUxPrrE8_l1e6oKvwTOcYqhQdH-H2pHXM1zdQjyzFZUrYQrL4vJiQu8nf_BdoE9jR3H_AfemodJLqoGk1XG4nVF-gmQ5b9RHOcbWbsE53Erauh1XNGwGJuyNkwEFksU',
+    imageUrl: getActorAvatar('javier bardem'),
   },
   {
     id: 'c5',
     name: 'Austin Butler',
     role: 'Feyd-Rauta',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDhSEaTaePrUk2_o0i7S_ZTMeZvpc3KhRXErmenS-K9wAoTKJXdbnPNcy6SPBxCEJAtI37VzGrBhh7Y3rEyvStyulkBf0_9VDowSeee0feN2XH8Y4R-Ez0MlAeMkcKYzne_NU1hJlV0_Qk68DhhDKDrqV9PHEc7ZR0T8GoUPgQ9wkiRRv7QjJdhdDsmPu24gV_5H-c17Xwg6N9pmb5x8ULP8IcOeDT1xz92bunCwxgg',
-  },
-  {
-    id: 'c6',
-    name: 'Josh Brolin',
-    role: 'Gurni Xallik',
-    imageUrl:
-      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 'c7',
-    name: 'Florence Pugh',
-    role: 'Malika Irulan',
-    imageUrl:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
+    imageUrl: getActorAvatar('austin butler'),
   },
 ];
 
-const DUNE_EPISODES = [
-  {
-    number: 1,
-    title: '1-Qism (Boshlanish)',
-    runtime: '42:15',
-    sub: 'BEPUL • 1080p',
-    isCurrent: true,
-    isLocked: false,
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA4GCRMW80d-YY_Oya7TscW9z8snRKpurgjplGPzJaQ50G7j2ng1ZdxpE4T7j-JA7_8_u0ucUyOuP06hNniYBXpK1CjcwOxQMr1sdaGqVY1aBMLt0RSgBr6BjdmTonhdSOjwAWTnyzVunOduipJZrQrbsefIq1PSGZzKhCzjhUbm1rtI6nHDZSPrvzJVPy8DXrqbAzziYzrjDEAG3M9ak9P9Qy5e_VISwxmfxjQAIwH',
-  },
-  {
-    number: 2,
-    title: '2-Qism (Jang maydoni)',
-    runtime: '48:00',
-    sub: 'BEPUL • 1080p',
-    isCurrent: false,
-    isLocked: false,
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDLeAHVVM-h1sbCXdKTKHzl0s1s2zYDL8sJ5NoJQaWKFy4elndXbNin5t85rVNMeUM0FZnML2A2Cvg4TFUlUbh8BHHiDvrwj4gA9aYLHmXlUpSR91OotJFVWe11NqyEgZQdJltvmYDm0KCGZx3yJ2RfQGgLU-xuB4_hwGLscB09t76UZ0JLxueEY8sg3_KM_DrHifLwcQEmYrZOYWF2V95yjeA1x83Rk0QpLoIb78jV',
-  },
-  {
-    number: 3,
-    title: '3-Qism (Qum qurtlari)',
-    runtime: '51:30',
-    sub: 'BEPUL • 1080p',
-    isCurrent: false,
-    isLocked: false,
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuD6pV21rbQ8VhYMXRAxOP2y3Bd-s-5dNSFKxA2yvsaGsZs4nSS-l0aCUhX0npMkuXrML1EBR26Xo2-fhnEqJhvScNQRLKzGyOYWxuatMdIyjk0oqR2sNt5RK5RQ2KAvDQXgR5Ygtm7P40afQ2Z0KImb6IigiD3e3yzfzvuX4CCk_HnlJjlR_cCJYZYQpf9MpKPVCpyWs19O58KIG72B-Iz6Oiqi_IjIt5gDuTj6WmSp',
-  },
-  {
-    number: 4,
-    title: '4-Qism (Hukmdor)',
-    runtime: '55:10',
-    sub: 'OBUNA • 4K HDR',
-    isCurrent: false,
-    isLocked: true,
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA4GCRMW80d-YY_Oya7TscW9z8snRKpurgjplGPzJaQ50G7j2ng1ZdxpE4T7j-JA7_8_u0ucUyOuP06hNniYBXpK1CjcwOxQMr1sdaGqVY1aBMLt0RSgBr6BjdmTonhdSOjwAWTnyzVunOduipJZrQrbsefIq1PSGZzKhCzjhUbm1rtI6nHDZSPrvzJVPy8DXrqbAzziYzrjDEAG3M9ak9P9Qy5e_VISwxmfxjQAIwH',
-  },
-];
-
-const DUNE_TRAILERS = [
+const MOVIE_STILLS = [
   {
     id: 't1',
     badge: 'Rasmiy Treyler 4K',
@@ -169,36 +99,6 @@ const DUNE_TRAILERS = [
   },
 ];
 
-const CURATED_SIMILAR_MOVIES = [
-  {
-    id: 'kadr-bladerunner2049',
-    title: 'Blade Runner 2049',
-    year: 2017,
-    subtitle: '2017 • Fantastika',
-    rating: 8.8,
-    poster:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAf3W5cWf6j9Xvq2wtcbHO6s2FS-f2IoOPj1mfRNgJVatwTgcPUmuFViM7eq5U7WZfDPYse61xnu511JXecuEoukba2vhI_2B3BSyxbza8gZjb34xdr2MsD0BDNyJYaWw_adTv3XX2YKWfKO_Vh-mT6-ASoegJ8OSrnFjhoDhi7uUVf6Nhw42tYfbiMBtfN0S2LszFsASL9z2Fz_dvGXaeonYE5Kn3p1wZoqQkMs9Cn',
-  },
-  {
-    id: 'kadr-interstellar',
-    title: 'Interstellar',
-    year: 2014,
-    subtitle: '2014 • Kosmos',
-    rating: 8.9,
-    poster:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCJU6FclM6tKAE1VSVM1h48Mh5s13LpSKmLxYzCk9FmRbI54O0UNmbYVAfekndLdTAe__toXzyTP3ZQCYYjfmRtrwvDnwD7aJZccFIy6Ehwsfe_IDR2Cnre7p07K8J2A-Z5HYn9vnGK2paQC_fJ0Eu1VktHFoqTWHdSGoYIaiBTz15dsKeeRL0VlTpDqqbQxNbLSLw9U80H1y9Il3ds02wO8e08no0MH1jZ0u6wtjQu',
-  },
-  {
-    id: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    year: 2024,
-    subtitle: '2024 • Jangari',
-    rating: 8.6,
-    poster:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDLeAHVVM-h1sbCXdKTKHzl0s1s2zYDL8sJ5NoJQaWKFy4elndXbNin5t85rVNMeUM0FZnML2A2Cvg4TFUlUbh8BHHiDvrwj4gA9aYLHmXlUpSR91OotJFVWe11NqyEgZQdJltvmYDm0KCGZx3yJ2RfQGgLU-xuB4_hwGLscB09t76UZ0JLxueEY8sg3_KM_DrHifLwcQEmYrZOYWF2V95yjeA1x83Rk0QpLoIb78jV',
-  },
-];
-
 function formatRuntimeFull(mins: number): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
@@ -207,8 +107,8 @@ function formatRuntimeFull(mins: number): string {
 
 /**
  * Movie Detail Screen (Solid Obsidian Dark #080C12 + Electric Cyan #1AD2F3)
- * Inspired by video_1.mp4 and image_c4bf9d.jpg.
- * CRITICAL RULE: ZERO LIQUID GLASS! No backdrop-filter blur, no translucent glass rims.
+ * Split into memoized subcomponents (MovieEpisodesSection, MovieCastSection, MovieDetailModals)
+ * and backed by unified API + catalog fallback (`src/api/catalog.ts`).
  */
 export default function MovieDetailScreen() {
   const router = useRouter();
@@ -226,7 +126,6 @@ export default function MovieDetailScreen() {
   const downloads = useAppStore(s => s.downloads);
   const user = useAppStore(s => s.user);
 
-  // Dedicated Genre Movies View / Modal State & Seasons/Episodes Modal State
   const [selectedGenreModal, setSelectedGenreModal] = useState<string | null>(null);
   const [seasonsModalVisible, setSeasonsModalVisible] = useState(false);
   const [activeSeasonNumber, setActiveSeasonNumber] = useState(1);
@@ -248,21 +147,24 @@ export default function MovieDetailScreen() {
     return () => sub.remove();
   }, [selectedGenreModal, seasonsModalVisible]);
 
-  // Fetch movie details from API
-  const { data, isLoading, isError, refetch } = useQuery({
+  // Fetch movie details via unified API client with clean catalog fallback
+  const {
+    data: movie,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<Movie>({
     queryKey: ['movie', movieId],
-    queryFn: async () => apiClient(`/movies/${movieId}`, MovieDetailResponseSchema),
+    queryFn: () => fetchMovieById(movieId),
   });
 
-  // Fetch recommendations
-  const { data: recData } = useQuery({
+  // Fetch recommendations via unified API client with clean catalog fallback
+  const { data: recommendations = [] } = useQuery<Movie[]>({
     queryKey: ['recommendations', movieId],
-    queryFn: async () => apiClient(`/recommendations/${movieId}`, RecommendationsResponseSchema),
+    queryFn: () => fetchRecommendations(movieId),
   });
 
-  // Resolve movie from API or catalog fallback
   const catalogMovie = useMemo(() => getCatalogMovie(movieId), [movieId]);
-  const movie: Movie | undefined = data?.movie;
 
   const title = movie?.title || catalogMovie?.title || 'Dune: 2-Qism';
   const originalTitle = movie?.originalTitle || catalogMovie?.originalTitle || title;
@@ -272,18 +174,19 @@ export default function MovieDetailScreen() {
 
   const year = movie?.year || catalogMovie?.year || 2024;
   const runtime = movie?.runtime || catalogMovie?.runtime || 166;
+  const ageRating = movie?.ageRating || '16+';
   const director = movie?.director || catalogMovie?.director || 'Denis Villeneuve';
   const description =
     movie?.description ||
     catalogMovie?.description ||
-    'Pol Atreydes Chani va Fremenlar bilan birlashib, uning oilasini yoʻq qilgan fitnachilarga qarshi qasos yoʻliga chiqadi. U oʻz hayotidagi muhabbat va koinot taqdiri oʻrtasida tanlov qilishi shart.';
+    'Pol Atreydes Chani va Fremenlar bilan birlashib, uning oilasini yoʻq qilgan fitnachilarga qarshi qasos yoʻliga chiqadi.';
 
   const genres: string[] = useMemo(() => {
-    if (movie?.genres && Array.isArray(movie.genres) && movie.genres.length > 0) {
-      return movie.genres.map(g => (typeof g === 'string' ? g : (g as any).name || 'Kino'));
-    }
     if (catalogMovie?.genres && catalogMovie.genres.length > 0) {
       return catalogMovie.genres;
+    }
+    if (movie?.genres && Array.isArray(movie.genres) && movie.genres.length > 0) {
+      return movie.genres.map(g => (typeof g === 'string' ? g : (g as any).name || 'Kino'));
     }
     return ['Fantastika', 'Sarguzasht', 'Drama'];
   }, [movie, catalogMovie]);
@@ -293,27 +196,26 @@ export default function MovieDetailScreen() {
     catalogMovie?.backdropBg ||
     'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju';
 
-  // Resolved Cast members: lead actor is always index 0
+  // Resolved Cast members: prefer curated portraits, then real API cast, then fallback
   const resolvedCast: CastMember[] = useMemo(() => {
     if (catalogMovie?.cast && catalogMovie.cast.length > 0) {
       return catalogMovie.cast;
     }
+    if (movie?.cast && movie.cast.length > 0) {
+      return movie.cast.map((name, idx) => ({
+        id: `${movie.id}-cast-${idx}`,
+        name,
+        role: idx === 0 ? 'Bosh rol' : 'Aktyor',
+        imageUrl: getActorAvatar(name),
+      }));
+    }
     return FALLBACK_CAST;
-  }, [catalogMovie]);
+  }, [catalogMovie, movie]);
 
-  // Lead actor remains permanently fixed in the large teardrop frame
   const leadActor: CastMember = resolvedCast[0] || FALLBACK_CAST[0]!;
+  const supportingActors = useMemo(() => resolvedCast.slice(1), [resolvedCast]);
+  const directorAvatar = useMemo(() => getDirectorAvatar(director), [director]);
 
-  // Supporting actors row: strictly excluding the lead actor (index 0) so they do NOT appear twice!
-  const supportingActors = useMemo(() => {
-    return resolvedCast.slice(1);
-  }, [resolvedCast]);
-
-  const directorAvatar = useMemo(() => {
-    return getDirectorAvatar(director);
-  }, [director]);
-
-  // Movies for the selected genre modal
   const genreMovies = useMemo(() => {
     if (!selectedGenreModal) return [];
     return getMoviesByGenre(selectedGenreModal);
@@ -324,55 +226,51 @@ export default function MovieDetailScreen() {
     d => d.movieId === (movie?.id || movieId) && d.status === 'completed'
   );
 
-  const handleWatch = (episode?: Episode | (typeof DUNE_EPISODES)[0]) => {
-    const targetMovieId = movie?.id || movieId;
-    const access = movie?.access || catalogMovie?.access || 'free';
+  const handleOpenPlans = useCallback(() => {
+    if (!canNavigate('plans', 500)) return;
+    router.push('/plans');
+  }, [router]);
 
-    if (access === 'premium' && !user?.isPremium) {
-      Alert.alert(
-        t('billing.premiumRequiredTitle', 'Obuna talab qilinadi'),
-        t(
-          'billing.premiumRequiredDesc',
-          'Ushbu kontentni tomosha qilish uchun premium obunaga ega bo‘lishingiz kerak.'
-        ),
-        [
-          { text: t('common.cancel', 'Bekor qilish'), style: 'cancel' },
-          {
-            text: 'Tariflarni ko‘rish',
-            onPress: () => {
-              if (!canNavigate('plans', 500)) return;
-              router.push('/plans');
-            },
-          },
-        ]
-      );
-      return;
-    }
+  const handleWatch = useCallback(
+    (episode?: Episode | EpisodeCardItem) => {
+      const targetMovieId = movie?.id || movieId;
+      const access = movie?.access || catalogMovie?.access || 'free';
 
-    if (!canNavigate(`watch:${targetMovieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
+      if (access === 'premium' && !user?.isPremium) {
+        Alert.alert(
+          t('billing.premiumRequiredTitle', 'Obuna talab qilinadi'),
+          t(
+            'billing.premiumRequiredDesc',
+            'Ushbu kontentni tomosha qilish uchun premium obunaga ega bo‘lishingiz kerak.'
+          ),
+          [
+            { text: t('common.cancel', 'Bekor qilish'), style: 'cancel' },
+            { text: 'Tariflarni ko‘rish', onPress: handleOpenPlans },
+          ]
+        );
+        return;
+      }
 
-    const epNum = (episode as any)?.number || (episode as any)?.episodeNumber;
-    router.push({
-      pathname: '/watch/[id]',
-      params: {
-        id: targetMovieId,
-        episodeNum: epNum ? epNum.toString() : undefined,
-      },
-    });
-  };
+      if (!canNavigate(`watch:${targetMovieId}`)) return;
 
-  const handleToggleFav = () => {
+      const epNum = (episode as any)?.number || (episode as any)?.episodeNumber;
+      router.push({
+        pathname: '/watch/[id]',
+        params: {
+          id: targetMovieId,
+          episodeNum: epNum ? epNum.toString() : undefined,
+        },
+      });
+    },
+    [movie, movieId, catalogMovie, user?.isPremium, t, handleOpenPlans, router]
+  );
+
+  const handleToggleFav = useCallback(() => {
     const targetId = movie?.id || movieId;
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
     toggleFavorite(targetId);
-  };
+  }, [movie?.id, movieId, toggleFavorite]);
 
-  const handleDownload = () => {
+  const handleDownload = useCallback(() => {
     const targetId = movie?.id || movieId;
     const access = movie?.access || catalogMovie?.access || 'free';
 
@@ -382,21 +280,11 @@ export default function MovieDetailScreen() {
         'Faqat Premium obunachilar kinolarni internetsiz ko‘rish uchun yuklab olishi mumkin.',
         [
           { text: t('common.cancel', 'Bekor qilish'), style: 'cancel' },
-          {
-            text: 'Obuna bo‘lish',
-            onPress: () => {
-              if (!canNavigate('plans', 500)) return;
-              router.push('/plans');
-            },
-          },
+          { text: 'Obuna bo‘lish', onPress: handleOpenPlans },
         ]
       );
       return;
     }
-
-    try {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
 
     addDownload({
       id: `dl-${targetId}`,
@@ -420,37 +308,34 @@ export default function MovieDetailScreen() {
       'Yuklab olindi',
       `"${title}" muvaffaqiyatli yuklab olindi. Internetsiz tomosha qilishingiz mumkin!`
     );
-  };
+  }, [movie, movieId, catalogMovie, user?.isPremium, t, handleOpenPlans, addDownload, title]);
 
-  const handleShare = async () => {
+  const handleShare = useCallback(async () => {
     const targetId = movie?.id || movieId;
     try {
       await Share.share({
         message: `KinoMedia Tv ilovasida "${title}" filmini 4K sifatda tomosha qiling! https://kinomedia.uz/movie/${targetId}`,
       });
     } catch {}
-  };
+  }, [movie?.id, movieId, title]);
 
-  const handleOpenActor = (actor: CastMember) => {
-    if (!canNavigate(`actor:${actor.name}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
-    router.push({
-      pathname: '/actor/[name]',
-      params: {
-        name: encodeURIComponent(actor.name),
-        avatar: actor.imageUrl,
-        role: actor.role,
-      },
-    });
-  };
+  const handleOpenActor = useCallback(
+    (actor: CastMember) => {
+      if (!canNavigate(`actor:${actor.name}`)) return;
+      router.push({
+        pathname: '/actor/[name]',
+        params: {
+          name: encodeURIComponent(actor.name),
+          avatar: actor.imageUrl,
+          role: actor.role,
+        },
+      });
+    },
+    [router]
+  );
 
-  const handleOpenDirector = () => {
+  const handleOpenDirector = useCallback(() => {
     if (!canNavigate(`actor:${director}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
     router.push({
       pathname: '/actor/[name]',
       params: {
@@ -459,19 +344,38 @@ export default function MovieDetailScreen() {
         role: 'Rejissyor',
       },
     });
-  };
+  }, [director, directorAvatar, router]);
 
-  const similarList =
-    recData?.recommendations && recData.recommendations.length > 0
-      ? recData.recommendations.slice(0, 3).map(r => ({
-          id: r.id,
-          title: r.title,
-          year: r.year,
-          subtitle: `${r.year} • ${r.genres[0] || 'Kino'}`,
-          rating: r.rating,
-          poster: r.posterBg,
-        }))
-      : CURATED_SIMILAR_MOVIES;
+  const handleOpenSeasons = useCallback(() => setSeasonsModalVisible(true), []);
+  const handleCloseSeasons = useCallback(() => setSeasonsModalVisible(false), []);
+  const handleSelectSeason = useCallback((seasonNum: number) => {
+    setActiveSeasonNumber(seasonNum);
+    setSeasonsModalVisible(false);
+  }, []);
+  const handleCloseGenreModal = useCallback(() => setSelectedGenreModal(null), []);
+  const handleSelectGenreMovie = useCallback(
+    (id: string) => {
+      if (!canNavigate(`movie:${id}`)) return;
+      setSelectedGenreModal(null);
+      router.push({ pathname: '/movie/[id]', params: { id } });
+    },
+    [router]
+  );
+
+  const similarList = useMemo(
+    () =>
+      recommendations.slice(0, 3).map(r => ({
+        id: r.id,
+        title: r.title,
+        year: r.year,
+        rating: r.rating,
+        posterBg: r.posterBg,
+        access: r.access,
+        isFree: r.access === 'free',
+        tier: r.access === 'free' ? 'BEPUL' : 'OBUNA',
+      })),
+    [recommendations]
+  );
 
   if (isLoading && !catalogMovie) {
     return (
@@ -513,10 +417,10 @@ export default function MovieDetailScreen() {
             }
             style={StyleSheet.absoluteFill}
             contentFit="cover"
+            cachePolicy="memory-disk"
             transition={300}
           />
 
-          {/* Cinematic Vignette Fading into Solid #080C12 Canvas */}
           <LinearGradient
             colors={[
               'rgba(8, 12, 18, 0.70)',
@@ -528,7 +432,7 @@ export default function MovieDetailScreen() {
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Top Navigation Row: Back Button + Centered Title + Prominent Share Button Alone */}
+          {/* Top Navigation Row: Back Left, Title Center, Slightly Larger Share Button Alone Top-Right */}
           <View style={[styles.heroNavRow, { paddingTop: insets.top + 8 }]}>
             <Pressable
               onPress={() => safeBack(router)}
@@ -544,7 +448,6 @@ export default function MovieDetailScreen() {
               {title}
             </Text>
 
-            {/* Slightly Larger Share Button Alone in Top-Right Corner */}
             <Pressable
               onPress={handleShare}
               accessibilityRole="button"
@@ -580,7 +483,7 @@ export default function MovieDetailScreen() {
           </Pressable>
         </View>
 
-        {/* 2. CENTERED CINEMATIC TITLE & BILINGUAL SUBTITLE (NO BADGES) */}
+        {/* 2. CENTERED CINEMATIC TITLE & BILINGUAL SUBTITLE */}
         <View style={styles.movieHeaderCentered}>
           <Text style={styles.movieCenteredTitle}>{title.toUpperCase()}</Text>
           {bilingualSubtitle ? (
@@ -591,9 +494,8 @@ export default function MovieDetailScreen() {
           </Text>
         </View>
 
-        {/* 3. BALANCED 3-BUTTON CTA ROW: [ Download (Left) ] + [ ▶ Tomosha qilish (Center) ] + [ Like Heart (Right) ] */}
+        {/* 3. BALANCED 3-BUTTON CTA ROW: [ Download ] + [ ▶ Tomosha qilish ] + [ Like Heart ] */}
         <View style={styles.ctaRow}>
-          {/* 1. Left: Download / Yuklanmalar */}
           <Pressable
             onPress={handleDownload}
             accessibilityRole="button"
@@ -610,7 +512,6 @@ export default function MovieDetailScreen() {
             />
           </Pressable>
 
-          {/* 2. Center: Primary Cyan Watch Button */}
           <Pressable
             onPress={() => handleWatch()}
             accessibilityRole="button"
@@ -624,7 +525,6 @@ export default function MovieDetailScreen() {
             <Text style={styles.watchPrimaryText}>Tomosha qilish</Text>
           </Pressable>
 
-          {/* 3. Right: Like / Favorite Heart Button */}
           <Pressable
             onPress={handleToggleFav}
             accessibilityRole="button"
@@ -643,7 +543,7 @@ export default function MovieDetailScreen() {
           </Pressable>
         </View>
 
-        {/* 4. INTERACTIVE GENRE CHIPS (Janri: opens dedicated modal) */}
+        {/* 4. INTERACTIVE GENRE CHIPS */}
         <View style={styles.genreChipsSection}>
           <Text style={styles.sectionSubHeading}>Janri:</Text>
           <ScrollView
@@ -655,9 +555,6 @@ export default function MovieDetailScreen() {
               <Pressable
                 key={genre}
                 onPress={() => {
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
                   setSelectedGenreModal(genre);
                 }}
                 style={styles.genreChip}
@@ -670,119 +567,19 @@ export default function MovieDetailScreen() {
           </ScrollView>
         </View>
 
-        {/* 5. FASLLAR VA QISMLAR (2-COLUMN COMPACT EPISODES GRID) */}
-        <View style={styles.episodesSection}>
-          <View style={styles.sectionHeaderRow}>
-            <View style={styles.sectionHeaderLeft}>
-              <View style={styles.verticalCyanBar} />
-              <Text style={styles.sectionTitle}>Fasllar va Qismlar</Text>
-              <Pressable
-                onPress={() => {
-                  Promise.resolve(Haptics.selectionAsync()).catch(() => {});
-                  setSeasonsModalVisible(true);
-                }}
-                style={styles.activeSeasonPill}
-                accessibilityRole="button"
-                accessibilityLabel="Faslni tanlash"
-              >
-                <Text style={styles.activeSeasonText}>
-                  {`${activeSeasonNumber}-Fasl faol ▾`}
-                </Text>
-              </Pressable>
-            </View>
-            <Text style={styles.sectionCountText}>4 qism</Text>
-          </View>
-
-          {/* 2-Column Grid */}
-          <View style={styles.episodesGrid}>
-            {DUNE_EPISODES.map(ep => (
-              <Pressable
-                key={ep.number}
-                onPress={() => {
-                  if (ep.isLocked) {
-                    Alert.alert(
-                      'Premium Obuna',
-                      'Ushbu qismni tomosha qilish uchun Premium obunani faollashtiring.',
-                      [
-                        { text: 'Bekor qilish', style: 'cancel' },
-                        { text: 'Tariflar', onPress: () => router.push('/plans') },
-                      ]
-                    );
-                  } else {
-                    handleWatch(ep);
-                  }
-                }}
-                style={styles.episodeCardCol}
-                accessibilityRole="button"
-                accessibilityLabel={ep.title}
-              >
-                <View style={styles.episodeThumbWrap}>
-                  <Image
-                    source={{ uri: ep.image }}
-                    style={styles.episodeThumbImage}
-                    contentFit="cover"
-                  />
-                  <LinearGradient
-                    colors={['transparent', 'rgba(8, 12, 18, 0.90)']}
-                    style={StyleSheet.absoluteFill}
-                  />
-
-                  {/* Tier Badge Top-Left */}
-                  <View
-                    style={[
-                      styles.episodeTierBadge,
-                      ep.isLocked ? styles.badgeObuna : styles.badgeBepul,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.episodeTierText,
-                        ep.isLocked ? styles.textObuna : styles.textBepul,
-                      ]}
-                    >
-                      {ep.isLocked ? 'OBUNA' : 'BEPUL'}
-                    </Text>
-                  </View>
-
-                  {/* Center Play or Lock Icon */}
-                  <View style={styles.episodeCenterOrb}>
-                    <Ionicons
-                      name={ep.isLocked ? 'lock-closed' : 'play'}
-                      size={14}
-                      color={ep.isLocked ? '#F5B041' : '#FFFFFF'}
-                      style={!ep.isLocked ? { marginLeft: 2 } : undefined}
-                    />
-                  </View>
-
-                  {/* Duration Bottom-Right */}
-                  <View style={styles.episodeDurationBadge}>
-                    <Text style={styles.episodeDurationText}>{ep.runtime}</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.episodeTitleText} numberOfLines={1}>
-                  {ep.title}
-                </Text>
-                <Text
-                  style={[
-                    styles.episodeSubText,
-                    ep.isLocked && styles.episodeSubLocked,
-                  ]}
-                  numberOfLines={1}
-                >
-                  {ep.sub}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
+        {/* 5. MEMOIZED EPISODES GRID */}
+        <MovieEpisodesSection
+          activeSeasonNumber={activeSeasonNumber}
+          onOpenSeasons={handleOpenSeasons}
+          onWatchEpisode={handleWatch}
+          onOpenPlans={handleOpenPlans}
+        />
 
         {/* 6. COMPACT SYNOPSIS & STRUCTURED METADATA */}
         <View style={styles.synopsisSection}>
           <Text style={styles.sectionTitle}>Film haqida qisqacha:</Text>
           <Text style={styles.synopsisBodyText}>{description}</Text>
 
-          {/* Solid Metadata Card (#131922 - Zero Liquid Glass) */}
           <View style={styles.solidMetaCard}>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Davlat</Text>
@@ -796,120 +593,23 @@ export default function MovieDetailScreen() {
             <View style={styles.metaDivider} />
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Yosh cheklovi</Text>
-              <Text style={styles.metaValue}>16+</Text>
+              <Text style={styles.metaValue}>{ageRating}</Text>
             </View>
           </View>
         </View>
 
-        {/* 7. BOSH ROLLARDA (Two-Tier: Top Lead Spotlight + Bottom Pinned Director & Scrollable Cast) */}
-        <View style={styles.castSection}>
-          {/* Header: Vertical Cyan Bar + "Bosh rollarda" + "14 ijodkor" */}
-          <View style={styles.sectionHeaderRow}>
-            <View style={styles.sectionHeaderLeft}>
-              <View style={styles.verticalCyanBar} />
-              <Text style={styles.sectionTitle}>Bosh rollarda</Text>
-            </View>
-            <Text style={styles.sectionCountText}>14 ijodkor</Text>
-          </View>
+        {/* 7. MEMOIZED TWO-TIER CAST & PINNED DIRECTOR SECTION */}
+        <MovieCastSection
+          leadActor={leadActor}
+          supportingActors={supportingActors}
+          director={director}
+          directorAvatar={directorAvatar}
+          totalPeopleCount={Math.max(14, resolvedCast.length + 1)}
+          onOpenActor={handleOpenActor}
+          onOpenDirector={handleOpenDirector}
+        />
 
-          {/* 1. Top Tier: Main Lead Actor Spotlight (Teardrop Portrait — Excluded from bottom list) */}
-          <View style={styles.featuredActorSpotlight}>
-            <Pressable
-              onPress={() => handleOpenActor(leadActor)}
-              style={({ pressed }) => [
-                styles.leadTeardropFrame,
-                pressed && styles.leadTeardropPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`${leadActor.name} filmlari`}
-            >
-              <Image
-                source={{ uri: leadActor.imageUrl }}
-                style={styles.leadTeardropImage}
-                contentFit="cover"
-                priority="high"
-                transition={200}
-              />
-            </Pressable>
-
-            {/* Lead Actor Name & Role */}
-            <Text style={styles.leadActorNameText}>{leadActor.name}</Text>
-            <Text style={styles.leadActorRoleText}>{leadActor.role}</Text>
-          </View>
-
-          {/* 2. Bottom Tier: Pinned "Rejissyor:" Column (Left) + Horizontally Scrollable "Rollarda:" Track (Right) */}
-          <View style={styles.castTwoTierRow}>
-            {/* Left Pinned Director Column (Stays fixed while cast scrolls behind its border) */}
-            <View style={styles.directorFixedCol}>
-              <Text style={styles.subTierLabel}>Rejissyor:</Text>
-              <Pressable
-                onPress={handleOpenDirector}
-                style={({ pressed }) => [
-                  styles.personPressable,
-                  pressed && styles.personPressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={`${director} filmlari`}
-              >
-                <View style={styles.circleAvatarRing}>
-                  <Image
-                    source={{ uri: directorAvatar }}
-                    style={styles.circleAvatarImage}
-                    contentFit="cover"
-                    transition={200}
-                  />
-                </View>
-                <Text style={styles.directorNameText} numberOfLines={1}>
-                  {director}
-                </Text>
-                <Text style={styles.directorRoleText} numberOfLines={1}>
-                  Rejissyor
-                </Text>
-              </Pressable>
-            </View>
-
-            {/* Right Horizontally Scrollable Cast Track (Clips cleanly behind pinned Director) */}
-            <View style={styles.castScrollContainer}>
-              <Text style={styles.subTierLabel}>Rollarda:</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                nestedScrollEnabled={true}
-                contentContainerStyle={styles.castScrollRail}
-              >
-                {supportingActors.map(actor => (
-                  <Pressable
-                    key={actor.id}
-                    onPress={() => handleOpenActor(actor)}
-                    style={({ pressed }) => [
-                      styles.personPressable,
-                      pressed && styles.personPressed,
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${actor.name} filmlari`}
-                  >
-                    <View style={styles.circleAvatarRing}>
-                      <Image
-                        source={{ uri: actor.imageUrl }}
-                        style={styles.circleAvatarImage}
-                        contentFit="cover"
-                        transition={200}
-                      />
-                    </View>
-                    <Text style={styles.supportingActorName} numberOfLines={1}>
-                      {actor.name}
-                    </Text>
-                    <Text style={styles.supportingActorRole} numberOfLines={1}>
-                      {actor.role}
-                    </Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </View>
-          </View>
-        </View>
-
-        {/* 8. LAVHALAR VA TREYLERLAR (TRAILERS & STILLS) */}
+        {/* 8. LAVHALAR VA TREYLERLAR */}
         <View style={styles.trailersSection}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionHeaderLeft}>
@@ -924,7 +624,7 @@ export default function MovieDetailScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.trailersRail}
           >
-            {DUNE_TRAILERS.map(item => (
+            {MOVIE_STILLS.map(item => (
               <Pressable
                 key={item.id}
                 onPress={() => handleWatch()}
@@ -939,6 +639,7 @@ export default function MovieDetailScreen() {
                   source={{ uri: item.image }}
                   style={styles.trailerCardImage}
                   contentFit="cover"
+                  cachePolicy="memory-disk"
                 />
                 <LinearGradient
                   colors={['transparent', 'rgba(8, 12, 18, 0.85)']}
@@ -964,7 +665,7 @@ export default function MovieDetailScreen() {
           </ScrollView>
         </View>
 
-        {/* 9. O'XSHASH KINOLAR (SIMILAR MOVIES - 3-COLUMN UNIFIED MovieCard) */}
+        {/* 9. O'XSHASH KINOLAR (3-COLUMN UNIFIED MovieCard) */}
         <View style={styles.similarSection}>
           <View style={styles.sectionHeaderRow}>
             <View style={styles.sectionHeaderLeft}>
@@ -975,9 +676,6 @@ export default function MovieDetailScreen() {
               onPress={() => {
                 const targetId = movie?.id || movieId;
                 if (!canNavigate('category:similar')) return;
-                try {
-                  void Haptics.selectionAsync();
-                } catch {}
                 router.push({
                   pathname: '/category/[key]',
                   params: {
@@ -1000,21 +698,12 @@ export default function MovieDetailScreen() {
             {similarList.map(item => (
               <MovieCard
                 key={item.id}
-                movie={{
-                  id: item.id,
-                  title: item.title,
-                  rating: item.rating,
-                  posterBg: item.poster,
-                  year: item.year,
-                }}
+                movie={item}
                 width={cardWidth3Col}
                 height={cardHeight3Col}
                 style={{ marginRight: 0 }}
                 onPress={() => {
                   if (!canNavigate(`movie:${item.id}`)) return;
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
                   router.push({
                     pathname: '/movie/[id]',
                     params: { id: item.id },
@@ -1026,150 +715,21 @@ export default function MovieDetailScreen() {
         </View>
       </ScrollView>
 
-      {/* DEDICATED GENRE MOVIES VIEW / MODAL */}
-      <Modal
-        visible={selectedGenreModal !== null}
-        animationType="slide"
-        transparent={false}
-        onRequestClose={() => setSelectedGenreModal(null)}
-      >
-        <View style={[styles.genreModalContainer, { paddingTop: insets.top }]}>
-          {/* Header */}
-          <View style={styles.genreModalHeader}>
-            <Pressable
-              onPress={() => setSelectedGenreModal(null)}
-              style={styles.backBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Yopish"
-            >
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
-            </Pressable>
-
-            <View style={styles.genreModalTitleCol}>
-              <Text style={styles.genreModalTitle} numberOfLines={1}>
-                {selectedGenreModal ? `${selectedGenreModal} filmlari` : 'Filmlar'}
-              </Text>
-              <Text style={styles.genreModalSubtitle}>
-                {`${genreMovies.length} ta film mavjud`}
-              </Text>
-            </View>
-
-            <View style={{ width: 40 }} />
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[
-              styles.genreModalScroll,
-              { paddingBottom: insets.bottom + 32 },
-            ]}
-          >
-            {genreMovies.length === 0 ? (
-              <View style={styles.genreModalEmpty}>
-                <Ionicons name="film-outline" size={44} color="#8492A6" />
-                <Text style={styles.genreModalEmptyTitle}>
-                  Ushbu janrda filmlar topilmadi
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.genreModalGrid}>
-                {genreMovies.map(item => (
-                  <MovieCard
-                    key={item.id}
-                    movie={{
-                      id: item.id,
-                      title: item.title,
-                      rating: item.rating,
-                      posterBg: item.posterBg,
-                      year: item.year,
-                      tier: item.tier,
-                      isFree: item.isFree,
-                    }}
-                    width={cardWidth3Col}
-                    height={cardHeight3Col}
-                    style={{ marginRight: 0 }}
-                    onPress={() => {
-                      if (!canNavigate(`movie:${item.id}`)) return;
-                      setSelectedGenreModal(null);
-                      router.push({
-                        pathname: '/movie/[id]',
-                        params: { id: item.id },
-                      });
-                    }}
-                  />
-                ))}
-              </View>
-            )}
-          </ScrollView>
-        </View>
-      </Modal>
-
-      {/* SOLID OBSIDIAN SEASONS / EPISODES MODAL (Android BackHandler Supported) */}
-      <Modal
-        visible={seasonsModalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setSeasonsModalVisible(false)}
-      >
-        <View style={styles.seasonsModalBackdrop}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setSeasonsModalVisible(false)}
-          />
-          <View
-            style={[
-              styles.seasonsModalSheet,
-              { paddingBottom: Math.max(insets.bottom, 16) + 8 },
-            ]}
-          >
-            <View style={styles.seasonsSheetHeader}>
-              <Text style={styles.seasonsSheetTitle}>Faslni tanlang</Text>
-              <Pressable
-                onPress={() => setSeasonsModalVisible(false)}
-                style={styles.backBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Yopish"
-              >
-                <Ionicons name="close" size={20} color="#FFFFFF" />
-              </Pressable>
-            </View>
-            {[1, 2].map(seasonNum => {
-              const isSelected = activeSeasonNumber === seasonNum;
-              return (
-                <Pressable
-                  key={seasonNum}
-                  onPress={() => {
-                    setActiveSeasonNumber(seasonNum);
-                    setSeasonsModalVisible(false);
-                  }}
-                  style={[
-                    styles.seasonOptionRow,
-                    isSelected && styles.seasonOptionRowActive,
-                  ]}
-                  accessibilityRole="button"
-                >
-                  <View>
-                    <Text
-                      style={[
-                        styles.seasonOptionTitle,
-                        isSelected && { color: '#1AD2F3' },
-                      ]}
-                    >
-                      {`${seasonNum}-Fasl`}
-                    </Text>
-                    <Text style={styles.seasonOptionSub}>
-                      {seasonNum === 1 ? '4 ta qism • 1080p / 4K HDR' : 'Tez kunda • Premyera'}
-                    </Text>
-                  </View>
-                  {isSelected && (
-                    <Ionicons name="checkmark-circle" size={22} color="#1AD2F3" />
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      </Modal>
+      {/* MEMOIZED GENRE & SEASONS MODALS */}
+      <MovieDetailModals
+        topInset={insets.top}
+        bottomInset={insets.bottom}
+        cardWidth3Col={cardWidth3Col}
+        cardHeight3Col={cardHeight3Col}
+        selectedGenreModal={selectedGenreModal}
+        genreMovies={genreMovies}
+        onCloseGenreModal={handleCloseGenreModal}
+        onSelectGenreMovie={handleSelectGenreMovie}
+        seasonsModalVisible={seasonsModalVisible}
+        activeSeasonNumber={activeSeasonNumber}
+        onCloseSeasonsModal={handleCloseSeasons}
+        onSelectSeason={handleSelectSeason}
+      />
     </View>
   );
 }
@@ -1182,8 +742,6 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 40,
   },
-
-  // 1. Hero Viewport
   heroViewport: {
     position: 'relative',
     width: '100%',
@@ -1255,14 +813,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 4,
-    elevation: 3,
   },
-
-  // 2. Centered Title & Bilingual Subtitle
   movieHeaderCentered: {
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -1289,8 +840,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
-
-  // 3. Balanced 3-Button Primary CTA Row: [ Download (Left) ] + [ ▶ Tomosha qilish (Center) ] + [ Like Heart (Right) ]
   ctaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1333,8 +882,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -0.2,
   },
-
-  // 4. Interactive Genre Chips
   genreChipsSection: {
     marginTop: 20,
   },
@@ -1364,8 +911,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#E2E8F0',
   },
-
-  // Common Section Headers
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1393,118 +938,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#8492A6',
   },
-  activeSeasonPill: {
-    backgroundColor: '#1AD2F3',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  activeSeasonText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#04131A',
-  },
-
-  // 5. Episodes Section (2-Column Compact Grid)
-  episodesSection: {
-    marginTop: 24,
-  },
-  episodesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 16,
-    gap: 10,
-  },
-  episodeCardCol: {
-    width: (SCREEN_WIDTH - 32 - 10) / 2,
-    marginBottom: 4,
-  },
-  episodeThumbWrap: {
-    width: '100%',
-    height: 94,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#131922',
-    position: 'relative',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  episodeThumbImage: {
-    width: '100%',
-    height: '100%',
-  },
-  episodeTierBadge: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 1,
-  },
-  badgeBepul: {
-    backgroundColor: 'rgba(26, 210, 243, 0.20)',
-    borderColor: '#1AD2F3',
-  },
-  badgeObuna: {
-    backgroundColor: 'rgba(245, 176, 65, 0.20)',
-    borderColor: '#F5B041',
-  },
-  episodeTierText: {
-    fontSize: 9,
-    fontWeight: '800',
-  },
-  textBepul: {
-    color: '#1AD2F3',
-  },
-  textObuna: {
-    color: '#F5B041',
-  },
-  episodeCenterOrb: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginLeft: -15,
-    marginTop: -15,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(8, 12, 18, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  episodeDurationBadge: {
-    position: 'absolute',
-    bottom: 6,
-    right: 6,
-    backgroundColor: 'rgba(0, 0, 0, 0.70)',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  episodeDurationText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  episodeTitleText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginTop: 6,
-  },
-  episodeSubText: {
-    fontSize: 11,
-    color: '#8492A6',
-    marginTop: 2,
-  },
-  episodeSubLocked: {
-    color: '#F5B041',
-  },
-
-  // 6. Compact Synopsis & Structured Metadata
   synopsisSection: {
     marginTop: 24,
     paddingHorizontal: 16,
@@ -1543,148 +976,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     marginVertical: 8,
   },
-
-  // 7. Bosh Rollarda (Two-Tier: Top Lead Spotlight + Bottom Pinned Director & Scrollable Cast)
-  castSection: {
-    marginTop: 24,
-    backgroundColor: '#080C12',
-  },
-  featuredActorSpotlight: {
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  leadTeardropFrame: {
-    width: 184,
-    height: 184,
-    borderTopLeftRadius: 92,
-    borderTopRightRadius: 92,
-    borderBottomLeftRadius: 92,
-    borderBottomRightRadius: 8,
-    borderWidth: 2,
-    borderColor: '#1AD2F3',
-    backgroundColor: '#131922',
-    overflow: 'hidden',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  leadTeardropPressed: {
-    transform: [{ scale: 0.96 }],
-    opacity: 0.9,
-  },
-  leadTeardropImage: {
-    width: '100%',
-    height: '100%',
-    borderTopLeftRadius: 90,
-    borderTopRightRadius: 90,
-    borderBottomLeftRadius: 90,
-    borderBottomRightRadius: 6,
-  },
-  leadActorNameText: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginTop: 12,
-    textAlign: 'center',
-  },
-  leadActorRoleText: {
-    fontSize: 13,
-    color: '#8492A6',
-    marginTop: 2,
-    textAlign: 'center',
-  },
-  castTwoTierRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    width: '100%',
-    marginTop: 24,
-    paddingTop: 8,
-    paddingHorizontal: 16,
-  },
-  directorFixedCol: {
-    flexShrink: 0,
-    paddingRight: 14,
-    borderRightWidth: 1,
-    borderRightColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: '#080C12',
-    zIndex: 10,
-    alignItems: 'center',
-  },
-  subTierLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginBottom: 10,
-    alignSelf: 'flex-start',
-  },
-  castScrollContainer: {
-    flex: 1,
-    minWidth: 0,
-    paddingLeft: 14,
-    overflow: 'hidden',
-  },
-  castScrollRail: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingBottom: 4,
-    paddingRight: 16,
-  },
-  personPressable: {
-    alignItems: 'center',
-    width: 72,
-  },
-  personPressed: {
-    transform: [{ scale: 0.95 }],
-    opacity: 0.85,
-  },
-  circleAvatarRing: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-    overflow: 'hidden',
-    backgroundColor: '#131922',
-  },
-  circleAvatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  directorNameText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    marginTop: 8,
-    maxWidth: 72,
-  },
-  directorRoleText: {
-    fontSize: 10,
-    color: '#8492A6',
-    textAlign: 'center',
-    marginTop: 2,
-    maxWidth: 72,
-  },
-  supportingActorName: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    marginTop: 8,
-    maxWidth: 70,
-  },
-  supportingActorRole: {
-    fontSize: 10,
-    color: '#8492A6',
-    textAlign: 'center',
-    marginTop: 2,
-    maxWidth: 70,
-  },
-
-  // 8. Trailers & Stills
   trailersSection: {
     marginTop: 24,
   },
@@ -1723,11 +1014,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#1AD2F3',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.6,
-    shadowRadius: 8,
-    elevation: 4,
   },
   trailerBadgeTag: {
     position: 'absolute',
@@ -1745,8 +1031,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
   },
-
-  // 9. Similar Movies
   similarSection: {
     marginTop: 24,
   },
@@ -1765,105 +1049,5 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     marginTop: 4,
-  },
-
-  // 10. Dedicated Genre Movies Modal
-  genreModalContainer: {
-    flex: 1,
-    backgroundColor: '#080C12',
-  },
-  genreModalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  genreModalTitleCol: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  genreModalTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  genreModalSubtitle: {
-    fontSize: 12,
-    color: '#8492A6',
-    marginTop: 2,
-  },
-  genreModalScroll: {
-    paddingHorizontal: 12,
-    paddingTop: 14,
-  },
-  genreModalGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  seasonsModalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(4, 7, 11, 0.80)',
-    justifyContent: 'flex-end',
-  },
-  seasonsModalSheet: {
-    backgroundColor: '#111822',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    paddingHorizontal: 18,
-    paddingTop: 16,
-    gap: 10,
-  },
-  seasonsSheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  seasonsSheetTitle: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  seasonOptionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-  },
-  seasonOptionRowActive: {
-    borderColor: '#1AD2F3',
-    backgroundColor: '#10202C',
-  },
-  seasonOptionTitle: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  seasonOptionSub: {
-    color: '#8492A6',
-    fontSize: 12,
-    marginTop: 2,
-  },
-  genreModalEmpty: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 80,
-    gap: 12,
-  },
-  genreModalEmptyTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#8492A6',
   },
 });

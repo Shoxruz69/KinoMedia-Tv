@@ -40,6 +40,7 @@ export const MovieSchema = z.object({
   description: z.string(),
   posterBg: z.string(),
   backdropBg: z.string(),
+  heroCutoutUrl: z.string().optional(),
   accentColor: z.string(),
   languages: z.array(LanguageSchema),
   subtitles: z.array(LanguageSchema),

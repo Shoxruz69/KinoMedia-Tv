@@ -5,26 +5,22 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  Modal,
-  TextInput,
   Share,
   Platform,
   Animated,
   Easing,
   BackHandler,
   useWindowDimensions,
-  KeyboardAvoidingView,
-  ScrollView,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import Svg, { Path } from 'react-native-svg';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { TrailerCommentsModal } from '../../src/components/trailers/TrailerCommentsModal';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
 import { useAppStore } from '../../src/store';
@@ -44,16 +40,6 @@ interface TrailerItem {
   videoUrl: string;
   likes: string;
   comments: string;
-}
-
-interface CommentEntry {
-  id: string;
-  user: string;
-  initials: string;
-  avatarColor: string;
-  text: string;
-  time: string;
-  likes: number;
 }
 
 const TRAILER_FEED: TrailerItem[] = [
@@ -116,45 +102,6 @@ const TRAILER_FEED: TrailerItem[] = [
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
     likes: '71.5k',
     comments: '3.4k',
-  },
-];
-
-const DEFAULT_COMMENTS: CommentEntry[] = [
-  {
-    id: 'c1',
-    user: 'Jasur B.',
-    initials: 'JB',
-    avatarColor: '#0B4F71',
-    text: 'Dahshatli film bo‘libdi, dublyajga gap yo‘q! 10/10',
-    time: '5d avval',
-    likes: 24,
-  },
-  {
-    id: 'c2',
-    user: 'Madina K.',
-    initials: 'MK',
-    avatarColor: '#1AD2F3',
-    text: 'Kinozalda ko‘rgan edim, yana qayta ko‘rishga tayyorman!',
-    time: '12d avval',
-    likes: 18,
-  },
-  {
-    id: 'c3',
-    user: 'Sardor A.',
-    initials: 'SA',
-    avatarColor: '#F59E0B',
-    text: 'O‘zbek tilida professional dublyaj qilingani juda ajoyib!',
-    time: '20d avval',
-    likes: 15,
-  },
-  {
-    id: 'c4',
-    user: 'Ulug‘bek M.',
-    initials: 'UM',
-    avatarColor: '#8B5CF6',
-    text: 'Ridli Skott yana bir haqiqiy epik durdona yaratibdi.',
-    time: '1s avval',
-    likes: 9,
   },
 ];
 
@@ -230,11 +177,11 @@ interface TrailerSlideProps {
   bar1Anim: Animated.Value;
   bar2Anim: Animated.Value;
   bar3Anim: Animated.Value;
-  onTogglePlayPause: () => void;
-  onToggleLike: () => void;
-  onToggleBookmark: () => void;
-  onOpenComments: () => void;
-  onShare: () => void;
+  onTogglePlayPause: (id: string) => void;
+  onToggleLike: (id: string) => void;
+  onToggleBookmark: (movieId: string) => void;
+  onOpenComments: (item: TrailerItem) => void;
+  onShare: (item: TrailerItem) => void;
   onWatch: (movieId: string) => void;
 }
 
@@ -292,7 +239,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
       {/* Tap anywhere on backdrop to Toggle Play / Pause */}
       <Pressable
         style={StyleSheet.absoluteFill}
-        onPress={onTogglePlayPause}
+        onPress={() => onTogglePlayPause(item.id)}
       />
 
       {/* 4. Custom Brand Pause ("Stop") Indicator Using New KinoMedia Tv Play Triangle */}
@@ -393,7 +340,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
           {/* 1. Like */}
           <View style={styles.dropletActionItem}>
             <Pressable
-              onPress={onToggleLike}
+              onPress={() => onToggleLike(item.id)}
               style={({ pressed }) => [
                 styles.sphericalDropletBtn,
                 isLiked && styles.sphericalDropletBtnActive,
@@ -416,7 +363,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
           {/* 2. Comments */}
           <View style={styles.dropletActionItem}>
             <Pressable
-              onPress={onOpenComments}
+              onPress={() => onOpenComments(item)}
               style={({ pressed }) => [
                 styles.sphericalDropletBtn,
                 pressed && styles.dropletPressed,
@@ -432,7 +379,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
           {/* 3. Sevimlilar (Renamed from Ro'yxat, synced with Sevimlilar store!) */}
           <View style={styles.dropletActionItem}>
             <Pressable
-              onPress={onToggleBookmark}
+              onPress={() => onToggleBookmark(item.movieId)}
               style={({ pressed }) => [
                 styles.sphericalDropletBtn,
                 isSaved && styles.sphericalDropletBtnActive,
@@ -455,7 +402,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
           {/* 4. Ulashish (Share) */}
           <View style={styles.dropletActionItem}>
             <Pressable
-              onPress={onShare}
+              onPress={() => onShare(item)}
               style={({ pressed }) => [
                 styles.sphericalDropletBtn,
                 pressed && styles.dropletPressed,
@@ -518,9 +465,6 @@ export default function TrailersScreen() {
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [pausedIds, setPausedIds] = useState<string[]>([]);
   const [activeCommentsTrailer, setActiveCommentsTrailer] = useState<TrailerItem | null>(null);
-  const [newCommentText, setNewCommentText] = useState('');
-  const [customComments, setCustomComments] = useState<Record<string, CommentEntry[]>>({});
-  const [commentLikes, setCommentLikes] = useState<Record<string, boolean>>({});
 
   // Immediately pause all trailer audio/video when navigating away from Trailer tab
   useFocusEffect(
@@ -629,7 +573,6 @@ export default function TrailersScreen() {
 
   // 1. Top-Right Mute / Unmute handler
   const toggleMute = useCallback(() => {
-    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     setIsMuted(prev => {
       const next = !prev;
       showToast(next ? 'Ovoz o‘chirildi' : 'Ovoz yoqildi', next ? 'volume-mute' : 'volume-high');
@@ -638,7 +581,6 @@ export default function TrailersScreen() {
   }, [showToast]);
 
   const toggleLike = useCallback((id: string) => {
-    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
     setLikedIds(prev => {
       const alreadyLiked = prev.includes(id);
       if (!alreadyLiked) {
@@ -650,7 +592,6 @@ export default function TrailersScreen() {
 
   // 5. Sevimlilar Toggle Handler (Directly synced with Sevimlilar store)
   const toggleBookmark = useCallback((movieId: string) => {
-    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
     const alreadySaved = favorites.includes(movieId);
     toggleFavorite(movieId);
     showToast(
@@ -661,7 +602,6 @@ export default function TrailersScreen() {
 
   // 4. Tap-to-Pause interaction
   const togglePlayPause = useCallback((id: string) => {
-    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     setPausedIds(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
     );
@@ -669,7 +609,6 @@ export default function TrailersScreen() {
 
   const handleShare = useCallback(async (item: TrailerItem) => {
     try {
-      Promise.resolve(Haptics.selectionAsync()).catch(() => {});
       showToast('Havola nusxalandi!', 'link');
       await Share.share({
         title: item.title,
@@ -682,7 +621,6 @@ export default function TrailersScreen() {
 
   const handleWatch = useCallback((movieId: string) => {
     if (!canNavigate(`movie:${movieId}`, 500)) return;
-    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     setIsScreenFocused(false);
     router.push({
       pathname: '/movie/[id]',
@@ -690,36 +628,12 @@ export default function TrailersScreen() {
     });
   }, [router]);
 
-  // 6. Comments Submission
-  const handleAddComment = useCallback(() => {
-    if (!newCommentText.trim() || !activeCommentsTrailer) return;
-    Promise.resolve(
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-    ).catch(() => {});
-    const trailerId = activeCommentsTrailer.id;
-    const authorName = activeProfile?.name || 'Siz';
-    const commentObj: CommentEntry = {
-      id: `c-user-${Date.now()}`,
-      user: authorName,
-      initials: authorName.slice(0, 2).toUpperCase(),
-      avatarColor: '#00C4E8',
-      text: newCommentText.trim(),
-      time: 'Hozirgina',
-      likes: 0,
-    };
-    setCustomComments(prev => ({
-      ...prev,
-      [trailerId]: [commentObj, ...(prev[trailerId] || [])],
-    }));
-    setNewCommentText('');
-  }, [newCommentText, activeCommentsTrailer, activeProfile]);
+  const handleOpenComments = useCallback((item: TrailerItem) => {
+    setActiveCommentsTrailer(item);
+  }, []);
 
-  const toggleCommentLike = useCallback((commentId: string) => {
-    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
-    setCommentLikes(prev => ({
-      ...prev,
-      [commentId]: !prev[commentId],
-    }));
+  const handleCloseComments = useCallback(() => {
+    setActiveCommentsTrailer(null);
   }, []);
 
   // Strict 1-video-per-swipe viewability tracker
@@ -733,6 +647,60 @@ export default function TrailersScreen() {
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 60,
   }).current;
+
+  const bottomOffset = insets.bottom + 92;
+
+  const renderTrailerItem = useCallback(
+    ({ item, index }: { item: TrailerItem; index: number }) => (
+      <TrailerSlide
+        item={item}
+        isActive={isScreenFocused && index === activeIndex}
+        shouldMountVideo={
+          isScreenFocused && (index === activeIndex || index === activeIndex + 1)
+        }
+        isMuted={isMuted}
+        isPaused={pausedIds.includes(item.id)}
+        containerHeight={containerHeight}
+        windowWidth={windowWidth}
+        bottomOffset={bottomOffset}
+        isLiked={likedIds.includes(item.id)}
+        isSaved={favorites.includes(item.movieId)}
+        spinInterpolate={spinInterpolate}
+        pulseAnim={pulseAnim}
+        bar1Anim={bar1Anim}
+        bar2Anim={bar2Anim}
+        bar3Anim={bar3Anim}
+        onTogglePlayPause={togglePlayPause}
+        onToggleLike={toggleLike}
+        onToggleBookmark={toggleBookmark}
+        onOpenComments={handleOpenComments}
+        onShare={handleShare}
+        onWatch={handleWatch}
+      />
+    ),
+    [
+      isScreenFocused,
+      activeIndex,
+      isMuted,
+      pausedIds,
+      containerHeight,
+      windowWidth,
+      bottomOffset,
+      likedIds,
+      favorites,
+      spinInterpolate,
+      pulseAnim,
+      bar1Anim,
+      bar2Anim,
+      bar3Anim,
+      togglePlayPause,
+      toggleLike,
+      toggleBookmark,
+      handleOpenComments,
+      handleShare,
+      handleWatch,
+    ]
+  );
 
   return (
     <View
@@ -822,159 +790,16 @@ export default function TrailersScreen() {
         })}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        renderItem={({ item, index }) => (
-          <TrailerSlide
-            item={item}
-            isActive={isScreenFocused && index === activeIndex}
-            shouldMountVideo={
-              isScreenFocused && (index === activeIndex || index === activeIndex + 1)
-            }
-            isMuted={isMuted}
-            isPaused={pausedIds.includes(item.id)}
-            containerHeight={containerHeight}
-            windowWidth={windowWidth}
-            bottomOffset={insets.bottom + 92}
-            isLiked={likedIds.includes(item.id)}
-            isSaved={favorites.includes(item.movieId)}
-            spinInterpolate={spinInterpolate}
-            pulseAnim={pulseAnim}
-            bar1Anim={bar1Anim}
-            bar2Anim={bar2Anim}
-            bar3Anim={bar3Anim}
-            onTogglePlayPause={() => togglePlayPause(item.id)}
-            onToggleLike={() => toggleLike(item.id)}
-            onToggleBookmark={() => toggleBookmark(item.movieId)}
-            onOpenComments={() => setActiveCommentsTrailer(item)}
-            onShare={() => handleShare(item)}
-            onWatch={handleWatch}
-          />
-        )}
+        renderItem={renderTrailerItem}
       />
 
-      {/* 6. Interactive Comments Modal Sheet — Solid Obsidian Dark (#0D131C) */}
-      <Modal
-        visible={!!activeCommentsTrailer}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setActiveCommentsTrailer(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={() => setActiveCommentsTrailer(null)}
-          />
-
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.modalKeyboardAvoid}
-          >
-            <View style={[styles.solidObsidianSheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-              {/* Top Drag Handle */}
-              <View style={styles.sheetHandle} />
-
-              {/* Header: "Fikrlar" + cyan count badge + close button */}
-              <View style={styles.sheetHeaderRow}>
-                <View style={styles.sheetTitleGroup}>
-                  <Text style={styles.sheetTitle}>Fikrlar</Text>
-                  <View style={styles.sheetCountBadge}>
-                    <Text style={styles.sheetCountText}>
-                      {activeCommentsTrailer?.comments || '1.4k'}
-                    </Text>
-                  </View>
-                </View>
-                <Pressable
-                  onPress={() => setActiveCommentsTrailer(null)}
-                  style={({ pressed }) => [
-                    styles.sheetCloseBtn,
-                    pressed && styles.dropletPressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Yopish"
-                >
-                  <Ionicons name="close" size={18} color="#ffffff" />
-                </Pressable>
-              </View>
-
-              {/* Comments Scrollable List */}
-              <ScrollView
-                style={styles.commentsScrollView}
-                contentContainerStyle={styles.commentsScrollContent}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-              >
-                {[
-                  ...(activeCommentsTrailer
-                    ? customComments[activeCommentsTrailer.id] || []
-                    : []),
-                  ...DEFAULT_COMMENTS,
-                ].map((c, idx) => {
-                  const isCommentLiked = commentLikes[c.id] || false;
-                  return (
-                    <View key={c.id || `c-${idx}`} style={styles.commentCard}>
-                      {/* Circular Avatar with Initials */}
-                      <View style={[styles.commentAvatar, { backgroundColor: c.avatarColor || '#0B4F71' }]}>
-                        <Text style={styles.commentAvatarText}>{c.initials}</Text>
-                      </View>
-
-                      {/* Content Column */}
-                      <View style={styles.commentContentCol}>
-                        <View style={styles.commentUserRow}>
-                          <Text style={styles.commentUserName}>{c.user}</Text>
-                          <Text style={styles.commentTimestamp}>{c.time}</Text>
-                        </View>
-                        <Text style={styles.commentMessage}>{c.text}</Text>
-                      </View>
-
-                      {/* Interactive Comment Like Heart */}
-                      <Pressable
-                        onPress={() => toggleCommentLike(c.id)}
-                        style={styles.commentLikeBtn}
-                        accessibilityRole="button"
-                        accessibilityLabel="Izohni yoqtirish"
-                      >
-                        <Ionicons
-                          name={isCommentLiked ? 'heart' : 'heart-outline'}
-                          size={15}
-                          color={isCommentLiked ? '#EF4444' : '#8492A6'}
-                        />
-                        <Text style={[styles.commentLikeCount, isCommentLiked && styles.commentLikeCountActive]}>
-                          {c.likes + (isCommentLiked ? 1 : 0)}
-                        </Text>
-                      </Pressable>
-                    </View>
-                  );
-                })}
-              </ScrollView>
-
-              {/* Working Bottom Comment Input Bar (Solid #131922) */}
-              <View style={styles.bottomInputBar}>
-                <TextInput
-                  value={newCommentText}
-                  onChangeText={setNewCommentText}
-                  placeholder="Fikr bildiring..."
-                  placeholderTextColor="#8492A6"
-                  style={styles.bottomTextInput}
-                  returnKeyType="send"
-                  onSubmitEditing={handleAddComment}
-                />
-                <Pressable
-                  onPress={handleAddComment}
-                  style={({ pressed }) => [
-                    styles.sendCommentBtn,
-                    !newCommentText.trim() && styles.sendBtnDisabled,
-                    pressed && styles.dropletPressed,
-                  ]}
-                  disabled={!newCommentText.trim()}
-                  accessibilityRole="button"
-                  accessibilityLabel="Fikr yuborish"
-                >
-                  <Ionicons name="arrow-up" size={18} color="#04131A" />
-                </Pressable>
-              </View>
-            </View>
-          </KeyboardAvoidingView>
-        </View>
-      </Modal>
+      {/* 6. Isolated Comments Modal Sheet — Solid Obsidian Dark (#0D131C) */}
+      <TrailerCommentsModal
+        trailer={activeCommentsTrailer}
+        authorName={activeProfile?.name || 'Siz'}
+        bottomInset={insets.bottom}
+        onClose={handleCloseComments}
+      />
     </View>
   );
 }
@@ -1355,182 +1180,5 @@ const styles = StyleSheet.create({
   },
   scrubberFill: {
     height: '100%',
-  },
-
-  /* 6. Solid Obsidian Dark Comments Modal Sheet (#0D131C) */
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.70)',
-  },
-  modalBackdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  modalKeyboardAvoid: {
-    width: '100%',
-  },
-  solidObsidianSheet: {
-    width: '100%',
-    maxHeight: 520,
-    backgroundColor: '#0D131C',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.10)',
-    overflow: 'hidden',
-  },
-  sheetHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
-    alignSelf: 'center',
-    marginTop: 10,
-    marginBottom: 12,
-  },
-  sheetHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
-  },
-  sheetTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sheetTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  sheetCountBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
-  },
-  sheetCountText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.cyan,
-  },
-  sheetCloseBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#131922',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commentsScrollView: {
-    maxHeight: 330,
-  },
-  commentsScrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  commentCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#131922',
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    marginBottom: 10,
-    gap: 10,
-  },
-  commentAvatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commentAvatarText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#ffffff',
-  },
-  commentContentCol: {
-    flex: 1,
-    gap: 3,
-  },
-  commentUserRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  commentUserName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#ffffff',
-  },
-  commentTimestamp: {
-    fontSize: 11,
-    color: '#8492A6',
-  },
-  commentMessage: {
-    fontSize: 12.5,
-    color: '#CBD5E1',
-    lineHeight: 17,
-  },
-  commentLikeBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingTop: 2,
-    paddingLeft: 4,
-  },
-  commentLikeCount: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#8492A6',
-  },
-  commentLikeCountActive: {
-    color: '#EF4444',
-  },
-  bottomInputBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#131922',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.10)',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    gap: 10,
-  },
-  bottomTextInput: {
-    flex: 1,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#0D131C',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    paddingHorizontal: 16,
-    color: '#ffffff',
-    fontSize: 13,
-  },
-  sendCommentBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.cyan,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sendBtnDisabled: {
-    opacity: 0.4,
   },
 });

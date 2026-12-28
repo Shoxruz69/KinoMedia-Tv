@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
+  Animated,
   Pressable,
   RefreshControl,
 } from 'react-native';
@@ -11,90 +12,31 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
-import { GlassSurface } from '../../src/ui/GlassSurface';
-import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
-import { DiagonalHeroBanner } from '../../src/ui/DiagonalHeroBanner';
+import { FanHeroBanner, FanHeroMovie } from '../../src/ui/FanHeroBanner';
+import { AccordionTopTen, AccordionTopTenMovie } from '../../src/ui/AccordionTopTen';
+import { HybridGlassSurface } from '../../src/ui/HybridGlassSurface';
+import { HYBRID_GLASS_HEADER_SCROLL_THRESHOLD } from '../../src/ui/hybridGlassSupport';
 import { MovieCard } from '../../src/components/MovieCard';
 import { Row } from '../../src/components/Row';
 import { RowSkeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
-import { apiClient } from '../../src/api/client';
-import { HomeResponseSchema } from '../../src/api/schemas';
+import { fetchHomeFeed, apiMovieToCatalogMovie, mergeMoviesById } from '../../src/api/catalog';
+import { getMoviesByCategory, getTop10WeeklyMovies } from '../../src/data/kadrCatalog';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../../src/utils/safeNavigation';
 
-// Static trending movies list matching Reference Image 2 specifications
-const TRENDING_MOVIES = [
-  {
-    id: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    year: 2024,
-    genres: ['Tarixiy', 'Jangari'],
-    rating: 8.9,
-    runtime: 148,
-    posterBg: '',
-    access: 'premium' as const,
-    isFree: false,
-  },
-  {
-    id: 'kadr-bladerunner2049',
-    title: 'Blade Runner 2049',
-    year: 2017,
-    genres: ['Kiberpank', 'Neo-noir'],
-    rating: 8.8,
-    runtime: 164,
-    posterBg: '',
-    access: 'free' as const,
-    isFree: true,
-  },
+const CONTINUE_WATCHING_FALLBACK = [
   {
     id: 'kadr-dune2',
     title: 'Dune: 2-Qism',
-    year: 2024,
-    genres: ['Fantastika', 'Drama'],
-    rating: 8.8,
-    runtime: 166,
-    posterBg: '',
-    access: 'premium' as const,
-    isFree: false,
-  },
-  {
-    id: 'kadr-oppenheimer',
-    title: 'Oppenheimer',
-    year: 2023,
-    genres: ['Biografiya', 'Drama'],
-    rating: 8.9,
-    runtime: 180,
-    posterBg: '',
-    access: 'premium' as const,
-    isFree: false,
-  },
-  {
-    id: 'kadr-inception',
-    title: 'Inception',
-    year: 2010,
-    genres: ['Fantastika', 'Triller'],
-    rating: 8.8,
-    runtime: 148,
-    posterBg: '',
-    access: 'free' as const,
-    isFree: true,
-  },
-];
-
-const CONTINUE_WATCHING_ITEMS = [
-  {
-    id: 'kadr-dune2',
-    title: 'Dune: Part Two',
     progress: 0.68,
     remaining: '1:12:36 qoldi',
-    image: localArt['poster-dune2'],
+    image: localArt['wallpaper-dune'],
   },
   {
     id: 'kadr-bladerunner2049',
@@ -108,51 +50,124 @@ const CONTINUE_WATCHING_ITEMS = [
     title: 'Interstellar',
     progress: 0.82,
     remaining: '45:00 qoldi',
-    image: localArt['wallpaper-interstellar'],
+    image: { uri: 'https://image.tmdb.org/t/p/w1280/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg' },
   },
   {
     id: 'kadr-gladiator2',
     title: 'Gladiator II',
     progress: 0.30,
     remaining: '1:54:12 qoldi',
-    image: localArt['poster-gladiator2'],
+    image: localArt['wallpaper-gladiator'],
   },
 ];
+
+function formatRemainingTime(remainingSec: number): string {
+  const safe = Math.max(60, Math.floor(remainingSec));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} qoldi`;
+  }
+  return `${m}:${String(s).padStart(2, '0')} qoldi`;
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const activeProfile = useAppStore(s => s.activeProfile);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const headerBarHeight = insets.top + 56;
+
+  const headerGlassOpacity = scrollY.interpolate({
+    inputRange: [
+      Math.max(0, HYBRID_GLASS_HEADER_SCROLL_THRESHOLD - 12),
+      HYBRID_GLASS_HEADER_SCROLL_THRESHOLD + 18,
+    ],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
+  const handleMainScroll = React.useMemo(
+    () =>
+      Animated.event(
+        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+        { useNativeDriver: true }
+      ),
+    [scrollY]
+  );
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['home', activeProfile?.maxAge],
-    queryFn: async () => {
-      const q = activeProfile?.isKids ? `?maxAge=${activeProfile.maxAge}` : '';
-      return apiClient(`/home${q}`, HomeResponseSchema);
-    },
+    queryFn: () =>
+      fetchHomeFeed(activeProfile?.isKids ? activeProfile.maxAge : undefined),
   });
 
-  const handleMoviePress = (movieId: string) => {
-    if (!canNavigate(`movie:${movieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
+  const trendingMovies = React.useMemo(() => {
+    if (data?.trending && data.trending.length > 0) {
+      return data.trending.map(apiMovieToCatalogMovie);
     }
-    router.push({
-      pathname: '/movie/[id]',
-      params: { id: movieId },
-    });
-  };
+    return getMoviesByCategory('trending').slice(0, 8);
+  }, [data?.trending]);
+
+  const heroFanMovies: FanHeroMovie[] = React.useMemo(() => {
+    return trendingMovies.slice(0, 7).map(m => ({
+      id: m.id,
+      title: m.title,
+      genres: m.genres,
+      runtime: m.runtime,
+      rating: m.rating,
+      qualityBadge: '4K',
+      posterBg: m.posterBg,
+      backdropBg: m.backdropBg,
+    }));
+  }, [trendingMovies]);
+
+  const topTenAccordionMovies: AccordionTopTenMovie[] = React.useMemo(() => {
+    return mergeMoviesById(trendingMovies, getTop10WeeklyMovies())
+      .slice(0, 5)
+      .map(m => ({
+        id: m.id,
+        title: m.title,
+        genres: m.genres,
+        runtime: m.runtime,
+        posterBg: m.posterBg,
+        backdropBg: m.backdropBg,
+      }));
+  }, [trendingMovies]);
+
+  const continueWatchingItems = React.useMemo(() => {
+    if (data?.continueWatching && data.continueWatching.length > 0) {
+      return data.continueWatching.map(item => ({
+        id: item.movie.id,
+        title: item.movie.title,
+        progress:
+          item.durationSec > 0
+            ? Math.min(0.95, Math.max(0.05, item.positionSec / item.durationSec))
+            : 0.35,
+        remaining: formatRemainingTime(Math.max(0, item.durationSec - item.positionSec)),
+        image: item.movie.posterBg
+          ? { uri: item.movie.posterBg }
+          : localArt['wallpaper-dune'],
+      }));
+    }
+    return CONTINUE_WATCHING_FALLBACK;
+  }, [data?.continueWatching]);
+
+  const handleMoviePress = React.useCallback(
+    (movieId: string) => {
+      if (!canNavigate(`movie:${movieId}`)) return;
+      router.push({
+        pathname: '/movie/[id]',
+        params: { id: movieId },
+      });
+    },
+    [router]
+  );
 
   const handleOpenCategory = (sectionKey: string, sectionTitle: string) => {
     if (!canNavigate(`category:${sectionKey}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
     router.push({
       pathname: '/category/[key]',
       params: { key: sectionKey, title: sectionTitle },
@@ -160,32 +175,59 @@ export default function HomeScreen() {
   };
 
   return (
-    <LiquidWallpaper>
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Centered Top Brand Header (No Side Navigation Arrows) */}
-        <View style={styles.header}>
-          <KinoMediaLogo size={34} />
-        </View>
-
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: insets.bottom + 108 },
-          ]}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => {
-                void refetch();
-              }}
-              tintColor={colors.cyan}
-              colors={[colors.cyan]}
-            />
-          }
+    <View style={styles.container}>
+      {/* Zone 3: Sticky Top Brand Header (Solid #080C12 at y=0, smooth Hybrid Glass when scrolled y > 24) */}
+      <View
+        style={[
+          styles.stickyHeader,
+          { height: headerBarHeight, paddingTop: insets.top },
+        ]}
+      >
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { opacity: headerGlassOpacity }]}
         >
-          {/* 1. Diagonal IMAX Kadr Hero Banner (14px Margins, 26px Radius, 3s Auto-Advance, Soft White Beam) */}
-          <DiagonalHeroBanner onSlidePress={handleMoviePress} />
+          <HybridGlassSurface
+            intensity={22}
+            borderRadius={0}
+            borderWidth={0}
+            tintColor="rgba(17, 24, 34, 0.72)"
+            fallbackColor="rgba(17, 24, 34, 0.92)"
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.stickyHeaderHairline} />
+        </Animated.View>
+        <KinoMediaLogo size={34} />
+      </View>
+
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={handleMainScroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: headerBarHeight + 4,
+            paddingBottom: insets.bottom + 112,
+          },
+        ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              void refetch();
+            }}
+            progressViewOffset={headerBarHeight}
+            tintColor={colors.cyan}
+            colors={[colors.cyan]}
+          />
+        }
+      >
+          {/* 1. Interactive 60 FPS "Fan" (Playing-Cards) Hero Banner Carousel */}
+          <FanHeroBanner
+            movies={heroFanMovies}
+            onSelectMovie={handleMoviePress}
+          />
 
           {/* 2. Section: Davom ettirish (Continue Watching Landscape Cards) */}
           <View style={styles.sectionWrap}>
@@ -210,7 +252,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.continueWatchingRail}
             >
-              {CONTINUE_WATCHING_ITEMS.map(item => (
+              {continueWatchingItems.map(item => (
                 <Pressable
                   key={item.id}
                   onPress={() => handleMoviePress(item.id)}
@@ -218,63 +260,68 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${item.title} davom ettirish`}
                 >
-                  <GlassSurface
-                    variant="card"
-                    radius={radii.card}
-                    blur={false}
-                    style={styles.cwGlassWrapper}
-                    contentStyle={styles.cwGlassInner}
-                  >
-                    <Image
-                      source={item.image}
-                      style={StyleSheet.absoluteFill}
-                      contentFit="cover"
-                    />
-                    <LinearGradient
-                      colors={[
-                        'transparent',
-                        'rgba(6, 10, 18, 0.35)',
-                        'rgba(6, 10, 18, 0.92)',
-                      ]}
-                      locations={[0, 0.45, 1]}
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    {/* Centered Play Orb */}
-                    <View style={styles.playOrbCenter}>
-                      <Ionicons
-                        name="play"
-                        size={14}
-                        color="#1AD2F3"
-                        style={{ marginLeft: 2 }}
+                  <View style={styles.cwGlassWrapper}>
+                    <View style={styles.cwGlassInner}>
+                      <Image
+                        source={item.image}
+                        style={StyleSheet.absoluteFill}
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
                       />
-                    </View>
+                      <LinearGradient
+                        colors={[
+                          'transparent',
+                          'rgba(6, 10, 18, 0.35)',
+                          'rgba(6, 10, 18, 0.92)',
+                        ]}
+                        locations={[0, 0.45, 1]}
+                        style={StyleSheet.absoluteFill}
+                      />
 
-                    {/* Bottom Metadata & Progress */}
-                    <View style={styles.cwBottomContainer}>
-                      <Text style={styles.cwLandscapeTitle} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-
-                      {/* Glowing Cyan Progress Bar */}
-                      <View style={styles.cwProgressBarTrack}>
-                        <View
-                          style={[
-                            styles.cwProgressBarFill,
-                            { width: `${Math.round(item.progress * 100)}%` },
-                          ]}
+                      {/* Centered Play Orb */}
+                      <View style={styles.playOrbCenter}>
+                        <Ionicons
+                          name="play"
+                          size={14}
+                          color="#1AD2F3"
+                          style={{ marginLeft: 2 }}
                         />
                       </View>
 
-                      <View style={styles.cwTimeRow}>
-                        <Text style={styles.cwTimeText}>{item.remaining}</Text>
+                      {/* Bottom Metadata & Progress */}
+                      <View style={styles.cwBottomContainer}>
+                        <Text style={styles.cwLandscapeTitle} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+
+                        {/* Cyan Progress Bar */}
+                        <View style={styles.cwProgressBarTrack}>
+                          <View
+                            style={[
+                              styles.cwProgressBarFill,
+                              { width: `${Math.round(item.progress * 100)}%` },
+                            ]}
+                          />
+                        </View>
+
+                        <View style={styles.cwTimeRow}>
+                          <Text style={styles.cwTimeText}>{item.remaining}</Text>
+                        </View>
                       </View>
                     </View>
-                  </GlassSurface>
+                  </View>
                 </Pressable>
               ))}
             </ScrollView>
           </View>
+
+          {/* 2b. Section: TOP-10 hafta (Interactive 60 FPS Accordion Showcase) */}
+          <AccordionTopTen
+            title="TOP-10 hafta"
+            movies={topTenAccordionMovies}
+            onSelectMovie={handleMoviePress}
+            onSeeAllPress={() => handleOpenCategory('top-10', 'TOP-10 hafta')}
+          />
 
           {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}
           <View style={styles.sectionWrap}>
@@ -299,7 +346,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.trendingRail}
             >
-              {TRENDING_MOVIES.map((film, index) => (
+              {trendingMovies.map((film, index) => (
                 <MovieCard
                   key={film.id}
                   movie={film}
@@ -355,29 +402,37 @@ export default function HomeScreen() {
               )}
             </>
           )}
-        </ScrollView>
-      </View>
-    </LiquidWallpaper>
+      </Animated.ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#080C12',
   },
-  header: {
-    width: '100%',
+  stickyHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 14,
-    paddingBottom: 10,
     paddingHorizontal: 16,
-    backgroundColor: '#080C12',
-    zIndex: 50,
+    zIndex: 40,
+  },
+  stickyHeaderHairline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: 112,
   },
   sectionWrap: {
     marginVertical: spacing.md,

@@ -9,11 +9,12 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 
 import { MovieCard } from '../../src/components/MovieCard';
+import { fetchActorMovies } from '../../src/api/catalog';
 import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
 import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 
@@ -43,18 +44,16 @@ export default function ActorFilmographyScreen() {
     };
   }, [rawName, params.avatar, params.role]);
 
-  // Query platform catalog for movies featuring this actor
-  const actorMovies = useMemo(() => {
-    return getMoviesByActor(rawName);
-  }, [rawName]);
+  // Query unified platform catalog (API + fallback) for movies featuring this actor/director
+  const fallbackActorMovies = useMemo(() => getMoviesByActor(rawName), [rawName]);
+  const { data: actorMovies = fallbackActorMovies } = useQuery({
+    queryKey: ['actor-movies', rawName],
+    queryFn: () => fetchActorMovies(rawName),
+    initialData: fallbackActorMovies,
+  });
 
   const handleMoviePress = (movie: any) => {
     if (!canNavigate(`movie:${movie.id}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
     router.push({
       pathname: '/movie/[id]',
       params: { id: movie.id },

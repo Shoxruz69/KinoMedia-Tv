@@ -74,9 +74,6 @@ export function KinoMediaLogo({
 }
 
 export const KinoMediaBrand = KinoMediaLogo;
-export const KadrBrand = KinoMediaLogo;
-export const KadrLogo = KinoMediaLogo;
-export const AetherLogo = KinoMediaLogo;
 export default KinoMediaLogo;
 
 const styles = StyleSheet.create({

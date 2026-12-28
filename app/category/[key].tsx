@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { useQuery } from '@tanstack/react-query';
 
 import { CategoryMoviesScreen } from '../../src/components/CategoryMoviesScreen';
+import { fetchCategoryMovies } from '../../src/api/catalog';
 import { getMoviesByCategory, getCategoryTitle } from '../../src/data/kadrCatalog';
 import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 
@@ -25,17 +26,19 @@ export default function CategoryScreenRoute() {
     [sectionKey, params.title]
   );
 
-  const movies = useMemo(() => {
-    return getMoviesByCategory(sectionKey, params.movieId);
-  }, [sectionKey, params.movieId]);
+  const fallbackMovies = useMemo(
+    () => getMoviesByCategory(sectionKey, params.movieId),
+    [sectionKey, params.movieId]
+  );
+
+  const { data: movies = fallbackMovies } = useQuery({
+    queryKey: ['category', sectionKey, params.movieId],
+    queryFn: () => fetchCategoryMovies(sectionKey, params.movieId),
+    initialData: fallbackMovies,
+  });
 
   const handleMoviePress = (movieId: string) => {
     if (!canNavigate(`movie:${movieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
     router.push({
       pathname: '/movie/[id]',
       params: { id: movieId },

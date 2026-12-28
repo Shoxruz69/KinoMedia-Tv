@@ -12,174 +12,12 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { GlassSurface } from '../../src/ui/GlassSurface';
-import { LiquidWallpaper } from '../../src/ui/LiquidWallpaper';
 import { MovieCard } from '../../src/components/MovieCard';
-import { apiClient } from '../../src/api/client';
-import { HomeResponseSchema } from '../../src/api/schemas';
+import { fetchAllCatalogMovies } from '../../src/api/catalog';
+import { KADR_CATALOG } from '../../src/data/kadrCatalog';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
-import { Movie } from '../../src/types';
 import { canNavigate } from '../../src/utils/safeNavigation';
-
-const STATIC_FAVORITES_POOL: (Movie & { isFree?: boolean; tier?: string })[] = [
-  {
-    id: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    year: 2024,
-    genres: ['action', 'drama'] as any,
-    rating: 8.9,
-    runtime: 148,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'premium',
-    isFree: false,
-    tier: 'OBUNA',
-    originalTitle: 'Gladiator II',
-    type: 'movie',
-    ageRating: '16+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Ridley Scott',
-  },
-  {
-    id: 'kadr-bladerunner2049',
-    title: 'Blade Runner 2049',
-    year: 2017,
-    genres: ['action', 'drama'] as any,
-    rating: 8.8,
-    runtime: 164,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'free',
-    isFree: true,
-    tier: 'BEPUL',
-    originalTitle: 'Blade Runner 2049',
-    type: 'movie',
-    ageRating: '16+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Denis Villeneuve',
-  },
-  {
-    id: 'kadr-dune2',
-    title: 'Dune: 2-Qism',
-    year: 2024,
-    genres: ['action', 'drama'] as any,
-    rating: 8.8,
-    runtime: 166,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'premium',
-    isFree: false,
-    tier: 'OBUNA',
-    originalTitle: 'Dune: Part Two',
-    type: 'movie',
-    ageRating: '12+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Denis Villeneuve',
-  },
-  {
-    id: 'kadr-oppenheimer',
-    title: 'Oppenheimer',
-    year: 2023,
-    genres: ['drama'] as any,
-    rating: 8.9,
-    runtime: 180,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'premium',
-    isFree: false,
-    tier: 'OBUNA',
-    originalTitle: 'Oppenheimer',
-    type: 'movie',
-    ageRating: '16+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Christopher Nolan',
-  },
-  {
-    id: 'kadr-inception',
-    title: 'Inception',
-    year: 2010,
-    genres: ['action'] as any,
-    rating: 8.8,
-    runtime: 148,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'free',
-    isFree: true,
-    tier: 'BEPUL',
-    originalTitle: 'Inception',
-    type: 'movie',
-    ageRating: '12+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Christopher Nolan',
-  },
-  {
-    id: 'kadr-interstellar',
-    title: 'Interstellar',
-    year: 2014,
-    genres: ['drama'] as any,
-    rating: 8.7,
-    runtime: 169,
-    posterBg: '',
-    backdropBg: '',
-    accentColor: '#1AD2F3',
-    access: 'premium',
-    isFree: false,
-    tier: 'OBUNA',
-    originalTitle: 'Interstellar',
-    type: 'movie',
-    ageRating: '12+',
-    description: '',
-    languages: ['uz'],
-    subtitles: ['uz'],
-    introRange: { start: 0, end: 0 },
-    trailerUrl: '',
-    streamUrl: '',
-    audioTracks: [],
-    cast: [],
-    director: 'Christopher Nolan',
-  },
-];
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -193,28 +31,11 @@ export default function FavoritesScreen() {
   const cardWidth = Math.floor((screenWidth - horizontalPad * 2 - gap * 2) / 3);
   const cardHeight = Math.round(cardWidth * 1.52);
 
-  const { data } = useQuery({
-    queryKey: ['home'],
-    queryFn: async () => apiClient('/home', HomeResponseSchema),
+  const { data: allMovies = KADR_CATALOG } = useQuery({
+    queryKey: ['catalog-all'],
+    queryFn: () => fetchAllCatalogMovies(),
+    initialData: KADR_CATALOG,
   });
-
-  const allMovies: Movie[] = React.useMemo(() => {
-    const pool = [
-      ...STATIC_FAVORITES_POOL,
-      ...(data
-        ? [
-            ...data.trending,
-            ...data.newReleases,
-            ...data.topRated,
-            ...data.kids,
-            ...Object.values(data.moods).flat(),
-          ]
-        : []),
-    ];
-    const unique = new Map<string, Movie>();
-    pool.forEach(m => unique.set(m.id, m as any));
-    return Array.from(unique.values());
-  }, [data]);
 
   const savedMovies = React.useMemo(() => {
     const activeIds = new Set([...watchlist, ...favorites]);
@@ -222,9 +43,8 @@ export default function FavoritesScreen() {
   }, [allMovies, watchlist, favorites]);
 
   return (
-    <LiquidWallpaper>
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        {/* Header */}
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.headerIconWrap}>
@@ -259,19 +79,13 @@ export default function FavoritesScreen() {
           ]}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
-              <GlassSurface
-                variant="card"
-                radius={36}
-                blur={false}
-                style={styles.emptyIconCircle}
-                contentStyle={styles.emptyIconInner}
-              >
+              <View style={styles.emptyIconCircle}>
                 <Ionicons
                   name="heart-outline"
                   size={36}
                   color="#1AD2F3"
                 />
-              </GlassSurface>
+              </View>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
               <Text style={styles.emptySub}>
                 O'zingizga yoqqan kinolarni saqlash uchun karta burchagidagi
@@ -305,14 +119,14 @@ export default function FavoritesScreen() {
             />
           )}
         />
-      </View>
-    </LiquidWallpaper>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#080C12',
   },
   header: {
     height: 60,
@@ -369,9 +183,9 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     marginBottom: 16,
-  },
-  emptyIconInner: {
-    flex: 1,
+    backgroundColor: '#131922',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },

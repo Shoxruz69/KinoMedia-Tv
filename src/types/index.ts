@@ -35,6 +35,7 @@ export interface Movie {
   description: string;
   posterBg: string;
   backdropBg: string;
+  heroCutoutUrl?: string;
   accentColor: string;
   languages: MovieLanguage[];
   subtitles: MovieLanguage[];

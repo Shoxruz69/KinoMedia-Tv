@@ -21,6 +21,7 @@ export interface CatalogMovie {
   description: string;
   posterBg: string;
   backdropBg: string;
+  heroCutoutUrl?: string;
   accentColor: string;
   cast: CastMember[];
   director: string;
@@ -925,6 +926,9 @@ export function getCategoryTitle(key: string, fallback?: string): string {
   if (fallback && fallback.trim().length > 0) return fallback.trim();
   const norm = (key || '').toLowerCase().trim();
   switch (norm) {
+    case 'top-10':
+    case 'top-10-hafta':
+      return 'TOP-10 hafta';
     case 'trending':
     case 'hozir-trendda':
       return 'Hozir trendda';
@@ -956,6 +960,10 @@ export function getCategoryTitle(key: string, fallback?: string): string {
 export function getMoviesByCategory(categoryKey: string, movieId?: string): CatalogMovie[] {
   const norm = (categoryKey || '').toLowerCase().trim();
   switch (norm) {
+    case 'top-10':
+    case 'top-10-hafta': {
+      return getTop10WeeklyMovies();
+    }
     case 'trending':
     case 'hozir-trendda': {
       return [...KADR_CATALOG].sort((a, b) => (b.rating || 0) - (a.rating || 0));

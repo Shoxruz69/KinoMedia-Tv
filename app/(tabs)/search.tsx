@@ -12,12 +12,13 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { MovieCard } from '../../src/components/MovieCard';
+import { fetchAllCatalogMovies, fetchSearchMovies } from '../../src/api/catalog';
 import { useAppStore } from '../../src/store';
 import {
   getTop10WeeklyMovies,
@@ -106,11 +107,23 @@ export default function SearchScreen() {
     (filterTier !== 'Barchasi' ? 1 : 0) +
     (filterYear !== 'Barchasi' ? 1 : 0);
 
-  // Top 10 Weekly Movies list
-  const top10Movies = useMemo(() => getTop10WeeklyMovies(), []);
+  // Top 10 Weekly Movies list (unified API catalog + curated fallback)
+  const { data: catalogPool } = useQuery({
+    queryKey: ['catalog-all'],
+    queryFn: () => fetchAllCatalogMovies(),
+  });
 
-  // Filtered search results
-  const searchResults = useMemo(() => {
+  const top10Movies = useMemo(() => {
+    if (catalogPool && catalogPool.length > 0) {
+      return [...catalogPool]
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+        .slice(0, 10);
+    }
+    return getTop10WeeklyMovies();
+  }, [catalogPool]);
+
+  // Instant local search fallback while live API query resolves
+  const localSearchResults = useMemo(() => {
     if (!debouncedQuery && !hasActiveFilters) {
       return [];
     }
@@ -123,10 +136,23 @@ export default function SearchScreen() {
     });
   }, [debouncedQuery, hasActiveFilters, filterType, filterGenre, filterTier, filterYear]);
 
+  const { data: apiSearchResults } = useQuery({
+    queryKey: ['search', debouncedQuery, filterType, filterGenre, filterTier, filterYear],
+    queryFn: () =>
+      fetchSearchMovies({
+        query: debouncedQuery,
+        type: filterType,
+        genre: filterGenre,
+        tier: filterTier,
+        yearRange: filterYear,
+      }),
+    enabled: debouncedQuery.length > 0 || hasActiveFilters,
+  });
+
+  const searchResults =
+    apiSearchResults !== undefined ? apiSearchResults : localSearchResults;
+
   const handleOpenFilterModal = () => {
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
     setTempType(filterType);
     setTempGenre(filterGenre);
     setTempTier(filterTier);
@@ -135,9 +161,6 @@ export default function SearchScreen() {
   };
 
   const handleApplyFilters = () => {
-    try {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
     setFilterType(tempType);
     setFilterGenre(tempGenre);
     setFilterTier(tempTier);
@@ -146,9 +169,6 @@ export default function SearchScreen() {
   };
 
   const handleResetFilters = () => {
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
     setTempType('Barchasi');
     setTempGenre('Barchasi');
     setTempTier('Barchasi');
@@ -162,9 +182,6 @@ export default function SearchScreen() {
 
   const handleMoviePress = (movie: CatalogMovie | { id: string }) => {
     if (!canNavigate(`movie:${movie.id}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
     router.push({
       pathname: '/movie/[id]',
       params: { id: movie.id },
@@ -173,9 +190,6 @@ export default function SearchScreen() {
 
   const handleToggleFav = (e: any, movieId: string) => {
     e?.stopPropagation?.();
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
     toggleFavorite(movieId);
   };
 

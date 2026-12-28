@@ -6,15 +6,16 @@ import {
   Pressable,
   ViewStyle,
   Animated,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
 import { Genre } from '../types';
 import { useAppStore } from '../store';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../utils/safeNavigation';
+import { HybridGlassSurface } from '../ui/HybridGlassSurface';
 
 export interface MovieCardProps {
   movie: {
@@ -61,18 +62,16 @@ export const MovieCard = React.memo(function MovieCard({
     movie.isFree !== undefined
       ? movie.isFree
       : movie.access === 'free' ||
-        movie.tier === 'BEPUL' ||
-        movie.badge?.toLowerCase() === 'bepul';
+      movie.tier === 'BEPUL' ||
+      movie.badge?.toLowerCase() === 'bepul';
 
   const handlePress = () => {
     if (!canNavigate(`movie_card:${movie.id}`, 500)) return;
-    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
     onPress(movie);
   };
 
   const handleFavorite = (e: any) => {
     e?.stopPropagation?.();
-    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
 
     Animated.sequence([
       Animated.spring(scaleAnim, {
@@ -170,12 +169,17 @@ export const MovieCard = React.memo(function MovieCard({
         pointerEvents="none"
       />
 
-      {/* 3. Top-Left: High-Contrast OBUNA / BEPUL Badge */}
-      <View
-        style={[
-          styles.accessBadge,
-          isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
-        ]}
+      {/* 3. Top-Left: Zone 2 Compact Hybrid Glass OBUNA / BEPUL Pill Badge */}
+      <HybridGlassSurface
+        intensity={18}
+        borderRadius={999}
+        borderColor={isFree ? 'rgba(26, 210, 243, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
+        tintColor="rgba(8, 12, 18, 0.62)"
+        fallbackColor="rgba(8, 12, 18, 0.85)"
+        forceFallback={Platform.OS === 'android'}
+        style={styles.accessBadge}
+        contentStyle={styles.accessBadgeInner}
+        pointerEvents="none"
       >
         <Text
           style={[
@@ -185,7 +189,7 @@ export const MovieCard = React.memo(function MovieCard({
         >
           {isFree ? 'BEPUL' : 'OBUNA'}
         </Text>
-      </View>
+      </HybridGlassSurface>
 
       {/* 4. Top-Right: Favorite Heart Button (Adds to / Removes from Sevimlilar) */}
       <Pressable
@@ -206,15 +210,24 @@ export const MovieCard = React.memo(function MovieCard({
         </Animated.View>
       </Pressable>
 
-      {/* 5. Bottom INSIDE Card: Movie Title + Rating Badge (ZERO text outside!) */}
+      {/* 5. Bottom INSIDE Card: Movie Title + Zone 2 Compact Hybrid Glass Rating Pill */}
       <View style={styles.bottomInfoWrap} pointerEvents="none">
         <Text style={styles.movieTitle} numberOfLines={2}>
           {movie.title}
         </Text>
-        <View style={styles.ratingBadge}>
+        <HybridGlassSurface
+          intensity={18}
+          borderRadius={999}
+          borderColor="rgba(255, 255, 255, 0.14)"
+          tintColor="rgba(8, 12, 18, 0.62)"
+          fallbackColor="rgba(8, 12, 18, 0.85)"
+          forceFallback={Platform.OS === 'android'}
+          style={styles.ratingBadge}
+          contentStyle={styles.ratingBadgeInner}
+        >
           <Ionicons name="star" size={10} color="#F5B041" />
           <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
-        </View>
+        </HybridGlassSurface>
       </View>
 
       {/* Optional Progress Bar (for Continue Watching Rail) */}
@@ -262,18 +275,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 6,
-    borderWidth: 1,
-    backgroundColor: 'rgba(8, 12, 18, 0.85)',
     zIndex: 10,
   },
-  accessBadgeSub: {
-    borderColor: 'rgba(245, 176, 65, 0.55)',
-  },
-  accessBadgeFree: {
-    borderColor: 'rgba(26, 210, 243, 0.55)',
+  accessBadgeInner: {
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
   },
   accessBadgeText: {
     fontSize: 9,
@@ -322,15 +328,13 @@ const styles = StyleSheet.create({
   },
   ratingBadge: {
     marginTop: 4,
+  },
+  ratingBadgeInner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3.5,
-    paddingHorizontal: 6,
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: 'rgba(8, 12, 18, 0.85)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
   },
   ratingText: {
     color: '#FFFFFF',
