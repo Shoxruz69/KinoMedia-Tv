@@ -9,6 +9,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
@@ -183,7 +184,8 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Zone 3: Sticky Top Brand Header (Solid #080C12 at y=0, smooth Hybrid Glass when scrolled y > 24) */}
+      <StatusBar style="dark" />
+      {/* Zone 3: Sticky Top Brand Header (Warm Cream #E6DCCB at y=0, smooth Hybrid Glass when scrolled y > 24) */}
       <View
         style={[
           styles.stickyHeader,
@@ -196,11 +198,12 @@ export default function HomeScreen() {
         >
           <HybridGlassSurface
             zone="header"
+            blurTint="light"
             intensity={22}
             borderRadius={0}
             borderWidth={0}
-            tintColor="rgba(17, 24, 34, 0.72)"
-            fallbackColor="rgba(17, 24, 34, 0.92)"
+            tintColor="rgba(230, 220, 203, 0.78)"
+            fallbackColor="rgba(230, 220, 203, 0.94)"
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.stickyHeaderHairline} />
@@ -226,8 +229,8 @@ export default function HomeScreen() {
               void refetch();
             }}
             progressViewOffset={headerBarHeight}
-            tintColor={colors.cyan}
-            colors={[colors.cyan]}
+            tintColor={colors.burgundy}
+            colors={[colors.burgundy, colors.aqua]}
           />
         }
       >
@@ -241,7 +244,7 @@ export default function HomeScreen() {
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="time-outline" size={18} color="#ffffff" />
+                <Ionicons name="time-outline" size={18} color="#6B1F2E" />
                 <Text style={styles.sectionTitle}>Davom ettirish</Text>
               </View>
               <Pressable
@@ -251,7 +254,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Davom ettirish barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
+                <Ionicons name="chevron-forward" size={14} color="#4A1923" />
               </Pressable>
             </View>
 
@@ -279,8 +282,8 @@ export default function HomeScreen() {
                       <LinearGradient
                         colors={[
                           'transparent',
-                          'rgba(6, 10, 18, 0.35)',
-                          'rgba(6, 10, 18, 0.92)',
+                          'rgba(84, 22, 34, 0.42)',
+                          'rgba(36, 11, 17, 0.94)',
                         ]}
                         locations={[0, 0.45, 1]}
                         style={StyleSheet.absoluteFill}
@@ -291,7 +294,7 @@ export default function HomeScreen() {
                         <Ionicons
                           name="play"
                           size={14}
-                          color="#1AD2F3"
+                          color="#85CED1"
                           style={{ marginLeft: 2 }}
                         />
                       </View>
@@ -302,7 +305,7 @@ export default function HomeScreen() {
                           {item.title}
                         </Text>
 
-                        {/* Cyan Progress Bar */}
+                        {/* Aqua Progress Bar */}
                         <View style={styles.cwProgressBarTrack}>
                           <View
                             style={[
@@ -331,11 +334,11 @@ export default function HomeScreen() {
             onSeeAllPress={handleOpenTopTen}
           />
 
-          {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}
+          {/* 3. Section: Hozir trendda (Trending Editorial Rail) */}
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="flame" size={18} color="#ffffff" />
+                <Ionicons name="flame" size={18} color="#6B1F2E" />
                 <Text style={styles.sectionTitle}>Hozir trendda</Text>
               </View>
               <Pressable
@@ -345,7 +348,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Hozir trendda barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
+                <Ionicons name="chevron-forward" size={14} color="#4A1923" />
               </Pressable>
             </View>
 
@@ -418,7 +421,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   stickyHeader: {
     position: 'absolute',
@@ -437,7 +440,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    backgroundColor: 'rgba(107, 31, 46, 0.28)',
   },
   scrollContent: {
     paddingBottom: 112,
@@ -460,19 +463,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#6B1F2E',
     letterSpacing: -0.2,
   },
   sectionMetaBadge: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#8492A6',
-    backgroundColor: '#161D27',
+    color: '#E6DCCB',
+    backgroundColor: '#541622',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 9999,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   seeAllLink: {
     flexDirection: 'row',
@@ -482,7 +485,7 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1AD2F3',
+    color: '#4A1923',
   },
   continueWatchingRail: {
     paddingLeft: spacing.md,
@@ -495,18 +498,18 @@ const styles = StyleSheet.create({
     height: 130,
     borderRadius: radii.card,
     overflow: 'hidden',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   cwGlassWrapper: {
     width: 220,
     height: 130,
     borderRadius: radii.card,
     overflow: 'hidden',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   cwGlassInner: {
     flex: 1,
@@ -523,12 +526,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(26, 210, 243, 0.20)',
-    borderWidth: 1,
-    borderColor: '#1AD2F3',
+    backgroundColor: 'rgba(84, 22, 34, 0.80)',
+    borderWidth: 1.5,
+    borderColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 6,
@@ -541,7 +544,7 @@ const styles = StyleSheet.create({
   cwLandscapeTitle: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#F6EFE4',
     letterSpacing: 0.1,
     marginBottom: 5,
   },
@@ -549,18 +552,18 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 3,
     borderRadius: 1.5,
-    backgroundColor: '#232D3B',
+    backgroundColor: '#541622',
     overflow: 'hidden',
     marginBottom: 4,
   },
   cwProgressBarFill: {
     height: '100%',
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     borderRadius: 1.5,
-    shadowColor: '#1AD2F3',
+    shadowColor: '#85CED1',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 5,
+    shadowOpacity: 0.85,
+    shadowRadius: 4,
   },
   cwTimeRow: {
     flexDirection: 'row',
@@ -569,7 +572,7 @@ const styles = StyleSheet.create({
   },
   cwTimeText: {
     fontSize: 10.5,
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontWeight: '500',
   },
   trendingRail: {

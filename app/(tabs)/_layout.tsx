@@ -51,12 +51,12 @@ const TABS: TabConfig[] = [
 ];
 
 /**
- * Zone 1 — Detached Floating 5-Tab Pill Dock (Smart Hybrid Liquid Glass)
+ * Zone 1 — Detached Floating 5-Tab Pill Dock (Smart Hybrid Liquid Glass, Editorial Burgundy #6B1F2E)
  * - Detached 14px + safe-area-bottom from bottom edge, 16px left & right margins, max-width 448px
  * - Full pill rounding (borderRadius: 9999), height 62px
- * - Uses adaptive HybridGlassSurface (subtle blur on iOS 15+ / Android 12+, obsidian fallback otherwise)
- * - Active Tab: Electric Cyan (#1AD2F3) bold label + filled icon
- * - Inactive Tabs: Muted slate gray (#8492A6)
+ * - Uses adaptive HybridGlassSurface (subtle blur on iOS 15+ / Android 12+, burgundy fallback otherwise)
+ * - Active Tab: Aqua Splash (#85CED1) bold label + filled icon
+ * - Inactive Tabs: Warm Cream (#E6DCCB) muted label + outline icon
  */
 function FloatingPillTabBar({ state, navigation }: any) {
   const router = useRouter();
@@ -79,10 +79,12 @@ function FloatingPillTabBar({ state, navigation }: any) {
       <View style={styles.floatingDockShadow}>
         <HybridGlassSurface
           zone="dock"
+          blurTint="dark"
           intensity={22}
           borderRadius={9999}
-          borderColor="rgba(255, 255, 255, 0.12)"
-          tintColor="rgba(17, 24, 34, 0.64)"
+          borderColor="rgba(133, 206, 209, 0.38)"
+          tintColor="rgba(107, 31, 46, 0.78)"
+          fallbackColor="rgba(107, 31, 46, 0.94)"
           style={styles.floatingDockPill}
           contentStyle={styles.floatingDockRow}
         >
@@ -130,7 +132,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
                 <Ionicons
                   name={isFocused ? tab.activeIcon : tab.inactiveIcon}
                   size={22}
-                  color={isFocused ? '#1AD2F3' : '#8492A6'}
+                  color={isFocused ? '#85CED1' : 'rgba(230, 220, 203, 0.72)'}
                 />
                 <Text
                   style={[
@@ -157,7 +159,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: {
-          backgroundColor: '#080C12',
+          backgroundColor: '#E6DCCB',
         },
       }}
     >
@@ -189,11 +191,11 @@ const styles = StyleSheet.create({
     maxWidth: 448,
     height: 62,
     borderRadius: 9999,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.82,
-    shadowRadius: 24,
-    elevation: 16,
+    shadowColor: '#240B11',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.38,
+    shadowRadius: 20,
+    elevation: 14,
   },
   floatingDockPill: {
     width: '100%',
@@ -221,11 +223,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   tabLabelActive: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontWeight: '700',
   },
   tabLabelInactive: {
-    color: '#8492A6',
+    color: 'rgba(230, 220, 203, 0.72)',
     fontWeight: '600',
   },
 });

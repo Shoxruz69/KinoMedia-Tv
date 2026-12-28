@@ -95,7 +95,7 @@ export function catalogMovieToApiMovie(cm: CatalogMovie): Movie {
     posterBg: cm.posterBg,
     backdropBg: cm.backdropBg,
     heroCutoutUrl: cm.heroCutoutUrl,
-    accentColor: cm.accentColor || '#1AD2F3',
+    accentColor: cm.accentColor || '#85CED1',
     languages: ['uz', 'ru', 'en'],
     subtitles: ['uz', 'ru', 'en'],
     introRange: { start: 10, end: 45 },
@@ -160,7 +160,7 @@ export function apiMovieToCatalogMovie(m: Movie): CatalogMovie {
     posterBg: m.posterBg,
     backdropBg: m.backdropBg,
     heroCutoutUrl: m.heroCutoutUrl,
-    accentColor: m.accentColor || '#1AD2F3',
+    accentColor: m.accentColor || '#85CED1',
     cast: m.cast.map((name, idx) => ({
       id: `${m.id}-c-${idx}`,
       name,

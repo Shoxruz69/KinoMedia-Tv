@@ -43,7 +43,7 @@ const DEFAULT_COMMENTS: CommentEntry[] = [
     id: 'c2',
     user: 'Madina K.',
     initials: 'MK',
-    avatarColor: '#1AD2F3',
+    avatarColor: '#85CED1',
     text: 'Kinozalda ko‘rgan edim, yana qayta ko‘rishga tayyorman!',
     time: '12d avval',
     likes: 18,
@@ -98,7 +98,7 @@ export const TrailerCommentsModal = React.memo(function TrailerCommentsModal({
       id: `c-user-${Date.now()}`,
       user: safeAuthor,
       initials: safeAuthor.slice(0, 2).toUpperCase(),
-      avatarColor: '#00C4E8',
+      avatarColor: '#85CED1',
       text: newCommentText.trim(),
       time: 'Hozirgina',
       likes: 0,
@@ -204,7 +204,7 @@ export const TrailerCommentsModal = React.memo(function TrailerCommentsModal({
                       <Ionicons
                         name={isCommentLiked ? 'heart' : 'heart-outline'}
                         size={15}
-                        color={isCommentLiked ? '#EF4444' : '#8492A6'}
+                        color={isCommentLiked ? '#EF4444' : '#E6DCCB'}
                       />
                       <Text
                         style={[
@@ -226,7 +226,7 @@ export const TrailerCommentsModal = React.memo(function TrailerCommentsModal({
                 value={newCommentText}
                 onChangeText={setNewCommentText}
                 placeholder="Fikr bildiring..."
-                placeholderTextColor="#8492A6"
+                placeholderTextColor="rgba(230, 220, 203, 0.65)"
                 style={styles.bottomTextInput}
                 returnKeyType="send"
                 onSubmitEditing={handleAddComment}
@@ -242,7 +242,7 @@ export const TrailerCommentsModal = React.memo(function TrailerCommentsModal({
                 accessibilityRole="button"
                 accessibilityLabel="Fikr yuborish"
               >
-                <Ionicons name="arrow-up" size={18} color="#04131A" />
+                <Ionicons name="arrow-up" size={18} color="#240B11" />
               </Pressable>
             </View>
           </View>
@@ -271,18 +271,18 @@ const styles = StyleSheet.create({
   solidObsidianSheet: {
     width: '100%',
     maxHeight: 520,
-    backgroundColor: '#0D131C',
+    backgroundColor: '#6B1F2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.10)',
+    borderTopColor: 'rgba(133, 206, 209, 0.35)',
     overflow: 'hidden',
   },
   sheetHandle: {
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+    backgroundColor: 'rgba(230, 220, 203, 0.35)',
     alignSelf: 'center',
     marginTop: 10,
     marginBottom: 12,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+    borderBottomColor: 'rgba(230, 220, 203, 0.16)',
   },
   sheetTitleGroup: {
     flexDirection: 'row',
@@ -304,13 +304,13 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#F6EFE4',
   },
   sheetCountBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
   },
   sheetCountText: {
     fontSize: 12,
@@ -321,9 +321,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -341,11 +341,11 @@ const styles = StyleSheet.create({
   commentCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(230, 220, 203, 0.14)',
     marginBottom: 10,
     gap: 10,
   },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   commentAvatarText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#240B11',
   },
   commentContentCol: {
     flex: 1,
@@ -373,15 +373,15 @@ const styles = StyleSheet.create({
   commentUserName: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F6EFE4',
   },
   commentTimestamp: {
     fontSize: 11,
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
   commentMessage: {
     fontSize: 12.5,
-    color: '#CBD5E1',
+    color: '#F6EFE4',
     lineHeight: 17,
   },
   commentLikeBtn: {
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   commentLikeCount: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
   commentLikeCountActive: {
     color: '#EF4444',
@@ -402,9 +402,9 @@ const styles = StyleSheet.create({
   bottomInputBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.10)',
+    borderTopColor: 'rgba(230, 220, 203, 0.16)',
     paddingHorizontal: 16,
     paddingTop: 12,
     gap: 10,
@@ -413,11 +413,11 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#0D131C',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
     paddingHorizontal: 16,
-    color: '#ffffff',
+    color: '#F6EFE4',
     fontSize: 13,
   },
   sendCommentBtn: {

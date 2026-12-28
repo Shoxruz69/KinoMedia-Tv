@@ -204,7 +204,7 @@ const FanCardItem = React.memo(function FanCardItem({
       elevation,
       opacity,
       borderWidth: isFront ? 1.5 : 1,
-      borderColor: isFront ? '#1AD2F3' : 'rgba(255, 255, 255, 0.10)',
+      borderColor: isFront ? '#85CED1' : 'rgba(107, 31, 46, 0.35)',
       transform: [
         { translateY: pivotY },
         { rotate: `${angle}deg` },
@@ -227,22 +227,22 @@ const FanCardItem = React.memo(function FanCardItem({
         onError={() => setImageFailed(true)}
       />
 
-      {/* Smooth Dark Bottom Gradient Scrim */}
+      {/* Smooth Editorial Burgundy Bottom Gradient Scrim */}
       <LinearGradient
-        colors={['transparent', 'rgba(8, 12, 18, 0.36)', 'rgba(8, 12, 18, 0.90)']}
+        colors={['transparent', 'rgba(84, 22, 34, 0.38)', 'rgba(36, 11, 17, 0.92)']}
         locations={[0, 0.48, 1]}
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Zone 2: Top-Right Compact Hybrid Glass Rating / 4K Badge (solid obsidian pill on Android for 60 FPS) */}
+      {/* Zone 2: Top-Right Compact Hybrid Glass Rating / 4K Badge (solid burgundy pill on Android for 60 FPS) */}
       <View style={styles.topBadgesRow}>
         <HybridGlassSurface
           zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(26, 210, 243, 0.35)"
-          tintColor="rgba(8, 12, 18, 0.56)"
-          fallbackColor="rgba(8, 12, 18, 0.86)"
+          borderColor="rgba(133, 206, 209, 0.42)"
+          tintColor="rgba(107, 31, 46, 0.72)"
+          fallbackColor="rgba(84, 22, 34, 0.88)"
           contentStyle={styles.topBadgeContent}
         >
           <Ionicons name="star" size={10} color="#F5B041" />
@@ -254,7 +254,7 @@ const FanCardItem = React.memo(function FanCardItem({
         </HybridGlassSurface>
       </View>
 
-      {/* Bottom-Left Bold White Title + Zone 2 Compact Hybrid Glass Genre/Duration Pill */}
+      {/* Bottom-Left Bold Ivory Title + Zone 2 Compact Hybrid Glass Genre/Duration Pill */}
       <View style={styles.cardFooter}>
         <Text style={styles.cardTitle} numberOfLines={2}>
           {movie.title}
@@ -263,9 +263,9 @@ const FanCardItem = React.memo(function FanCardItem({
           zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(26, 210, 243, 0.35)"
-          tintColor="rgba(8, 12, 18, 0.58)"
-          fallbackColor="rgba(8, 12, 18, 0.86)"
+          borderColor="rgba(133, 206, 209, 0.42)"
+          tintColor="rgba(107, 31, 46, 0.72)"
+          fallbackColor="rgba(84, 22, 34, 0.88)"
           style={styles.hybridMetaPill}
           contentStyle={styles.hybridMetaPillContent}
         >
@@ -280,7 +280,7 @@ const FanCardItem = React.memo(function FanCardItem({
 
 /**
  * 60 FPS Interactive "Fan" (Playing-Cards) Hero Banner Carousel
- * - Solid Obsidian Dark (#080C12, #111822, #131922) + Electric Cyan (#1AD2F3)
+ * - Editorial Magazine (#E6DCCB canvas, #6B1F2E burgundy cards, #85CED1 aqua accent)
  * - Infinitely wrapping playing-card arc (17deg/card, 170% vertical pivot via translateY/rotate/-translateY)
  * - 1:1 natural UI-thread pan physics (75% banner width = 1.0 card; > 0.15 card threshold; 280ms ease-out snap)
  * - Tap (< 8px movement) opens front movie detail (/movie/[id]); no autoplay
@@ -462,10 +462,10 @@ const styles = StyleSheet.create({
     right: '24%',
     borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: '#131922',
-    shadowColor: '#000000',
+    backgroundColor: '#6B1F2E',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.72,
+    shadowOpacity: 0.42,
     shadowRadius: 16,
   },
   topBadgesRow: {
@@ -483,16 +483,16 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   topBadgeText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 10,
     fontWeight: '800',
   },
   topBadgeDivider: {
-    color: 'rgba(255, 255, 255, 0.45)',
+    color: 'rgba(230, 220, 203, 0.55)',
     fontSize: 9,
   },
   topBadgeQuality: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 9.5,
     fontWeight: '800',
   },
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   cardTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 19,
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   matteMetaText: {
-    color: '#E2E8F0',
+    color: '#E6DCCB',
     fontSize: 10.5,
     fontWeight: '700',
   },

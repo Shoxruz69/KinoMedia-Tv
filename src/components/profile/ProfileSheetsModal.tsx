@@ -94,7 +94,7 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
       <Ionicons
         name={selected ? 'checkmark-circle' : 'ellipse-outline'}
         size={20}
-        color={selected ? '#1AD2F3' : '#64748B'}
+        color={selected ? '#85CED1' : '#E6DCCB'}
       />
     </Pressable>
   );
@@ -168,7 +168,7 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
                           style={styles.playOrb}
                           accessibilityLabel="Davom ettirish"
                         >
-                          <Ionicons name="play" size={16} color="#04131A" />
+                          <Ionicons name="play" size={16} color="#240B11" />
                         </Pressable>
                       </View>
                     ))
@@ -228,7 +228,7 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
                             onPress={() => onOpenMovie(item.movieId)}
                             style={styles.playOrb}
                           >
-                            <Ionicons name="play" size={16} color="#04131A" />
+                            <Ionicons name="play" size={16} color="#240B11" />
                           </Pressable>
                           <Pressable
                             onPress={() => onRemoveDownload(item.id)}
@@ -373,7 +373,7 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
                   {devicesList.map(dev => (
                     <View key={dev.id} style={styles.mediaCard}>
                       <View style={styles.devIcon}>
-                        <Ionicons name={dev.icon} size={20} color="#1AD2F3" />
+                        <Ionicons name={dev.icon} size={20} color="#85CED1" />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.mediaTitle}>{dev.name}</Text>
@@ -454,7 +454,7 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
 
                 <View style={styles.mediaCard}>
                   <View style={styles.devIcon}>
-                    <Ionicons name="sparkles" size={18} color="#1AD2F3" />
+                    <Ionicons name="sparkles" size={18} color="#85CED1" />
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.mediaTitle}>Yangi film: Gladiator II</Text>
@@ -508,15 +508,15 @@ export const ProfileSheetsModal = React.memo(function ProfileSheetsModal({
 const styles = StyleSheet.create({
   backdropBottom: {
     flex: 1,
-    backgroundColor: 'rgba(4, 7, 11, 0.80)',
+    backgroundColor: 'rgba(36, 11, 17, 0.72)',
     justifyContent: 'flex-end',
   },
   sheetBox: {
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     paddingHorizontal: 18,
     paddingTop: 12,
     maxHeight: '85%',
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(230, 220, 203, 0.35)',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -539,12 +539,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sheetTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 18,
     fontWeight: '800',
   },
   sheetSub: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 12,
     marginTop: 2,
   },
@@ -552,9 +552,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     maxHeight: 360,
   },
   groupLabel: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
@@ -573,28 +573,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(230, 220, 203, 0.16)',
     borderRadius: 13,
     padding: 12,
     marginBottom: 8,
     gap: 10,
   },
   optionRowActive: {
-    borderColor: '#1AD2F3',
-    backgroundColor: '#0E1F2A',
+    borderColor: '#85CED1',
+    backgroundColor: '#541622',
   },
   optionTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '700',
   },
   optionTitleActive: {
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   optionDesc: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11.5,
     marginTop: 2,
   },
@@ -602,9 +602,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(230, 220, 203, 0.16)',
     borderRadius: 14,
     padding: 10,
     marginBottom: 8,
@@ -615,29 +615,29 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   mediaTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 13.5,
     fontWeight: '700',
   },
   mediaSub: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11.5,
   },
   progressTrack: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#232D3B',
+    backgroundColor: 'rgba(230, 220, 203, 0.22)',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   playOrb: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -645,9 +645,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#2A1318',
+    backgroundColor: '#4A1923',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(239, 68, 68, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -655,14 +655,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#0D1E2A',
+    backgroundColor: '#6B1F2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
   removeDevBtn: {
-    backgroundColor: '#2A1318',
+    backgroundColor: '#4A1923',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(239, 68, 68, 0.45)',
     borderRadius: 9,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -673,16 +673,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   planCard: {
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(230, 220, 203, 0.16)',
     borderRadius: 14,
     padding: 14,
     gap: 6,
   },
   planCardActive: {
-    borderColor: '#1AD2F3',
-    backgroundColor: '#0E1F2A',
+    borderColor: '#85CED1',
+    backgroundColor: '#541622',
   },
   planHeader: {
     flexDirection: 'row',
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   planPrice: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 15,
     fontWeight: '800',
   },
@@ -700,28 +700,28 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   emptyTitle: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 14,
     fontWeight: '600',
   },
   primaryBtn: {
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    color: '#04131A',
+    color: '#240B11',
     fontSize: 14,
     fontWeight: '800',
   },
   dangerBtn: {
     height: 46,
     borderRadius: 14,
-    backgroundColor: '#2A1318',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(239, 68, 68, 0.45)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
   },
   backdropCenter: {
     flex: 1,
-    backgroundColor: 'rgba(4, 7, 11, 0.84)',
+    backgroundColor: 'rgba(36, 11, 17, 0.78)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -742,10 +742,10 @@ const styles = StyleSheet.create({
   logoutDialog: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     padding: 20,
     alignItems: 'center',
     gap: 12,
@@ -754,20 +754,20 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#2A1318',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(239, 68, 68, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   logoutTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 17,
     fontWeight: '800',
     textAlign: 'center',
   },
   logoutDesc: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 19,
@@ -782,14 +782,14 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderRadius: 12,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(230, 220, 203, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtnText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 13.5,
     fontWeight: '700',
   },

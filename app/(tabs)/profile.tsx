@@ -282,16 +282,16 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   header: {
     width: '100%',
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
   },
   scrollContent: {
     paddingHorizontal: 16,

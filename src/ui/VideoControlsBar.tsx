@@ -211,7 +211,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
               <Ionicons
                 name={isPlaying ? 'pause' : 'play'}
                 size={19}
-                color="#080C12"
+                color="#240B11"
                 style={!isPlaying ? { marginLeft: 2 } : undefined}
               />
             </TouchableOpacity>
@@ -222,7 +222,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
               activeOpacity={0.75}
               accessibilityLabel="10 soniya orqaga"
             >
-              <Ionicons name="play-back" size={15} color="#E2E8F0" />
+              <Ionicons name="play-back" size={15} color="#F6EFE4" />
               <Text style={styles.skipLabel}>10s</Text>
             </TouchableOpacity>
 
@@ -233,7 +233,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
               accessibilityLabel="10 soniya oldinga"
             >
               <Text style={styles.skipLabel}>10s</Text>
-              <Ionicons name="play-forward" size={15} color="#E2E8F0" />
+              <Ionicons name="play-forward" size={15} color="#F6EFE4" />
             </TouchableOpacity>
           </View>
 
@@ -267,7 +267,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
                 <Ionicons
                   name={isMuted ? 'volume-mute' : 'volume-high'}
                   size={18}
-                  color={isMuted ? '#1AD2F3' : '#FFFFFF'}
+                  color={isMuted ? '#85CED1' : '#F6EFE4'}
                 />
               </TouchableOpacity>
             )}
@@ -279,7 +279,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
                 activeOpacity={0.75}
                 accessibilityLabel="Kichik oyna (PiP)"
               >
-                <Ionicons name="albums-outline" size={17} color="#FFFFFF" />
+                <Ionicons name="albums-outline" size={17} color="#F6EFE4" />
               </TouchableOpacity>
             )}
 
@@ -295,7 +295,7 @@ export const VideoControlsBar = React.memo(function VideoControlsBar({
               <Ionicons
                 name={isLandscape ? 'contract' : 'scan-outline'}
                 size={18}
-                color="#FFFFFF"
+                color="#F6EFE4"
               />
             </TouchableOpacity>
           </View>
@@ -397,11 +397,11 @@ export const PlayerLiveOverlay = React.memo(function PlayerLiveOverlay({
 
   return (
     <>
-      {/* Centered Electric Cyan Buffering Spinner */}
+      {/* Centered Aqua Buffering Spinner */}
       {isBuffering && (
         <View style={overlayStyles.bufferingWrap} pointerEvents="none">
           <View style={overlayStyles.bufferingBadge}>
-            <ActivityIndicator size="large" color="#1AD2F3" />
+            <ActivityIndicator size="large" color="#85CED1" />
           </View>
         </View>
       )}
@@ -444,9 +444,9 @@ const overlayStyles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(8, 12, 18, 0.86)',
+    backgroundColor: 'rgba(84, 22, 34, 0.88)',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.28)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -459,15 +459,15 @@ const overlayStyles = StyleSheet.create({
     zIndex: 12,
   },
   subtitlePill: {
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 10,
   },
   subtitleText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '600',
     textAlign: 'center',
@@ -479,16 +479,16 @@ const overlayStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 9999,
     zIndex: 15,
   },
   skipIntroText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -508,12 +508,12 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 20,
     padding: 12,
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    shadowColor: '#000000',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.78,
+    shadowOpacity: 0.65,
     shadowRadius: 20,
     elevation: 16,
     gap: 10,
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   timeText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 12,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   durationText: {
-    color: '#94A3B8',
+    color: '#E6DCCB',
   },
   scrubberTouchArea: {
     flex: 1,
@@ -545,22 +545,22 @@ const styles = StyleSheet.create({
   scrubberTrack: {
     height: 5,
     borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(230, 220, 203, 0.28)',
     justifyContent: 'center',
   },
   scrubberFill: {
     height: '100%',
     borderRadius: 3,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   scrubberThumb: {
     position: 'absolute',
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F6EFE4',
     borderWidth: 2,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     marginLeft: -7,
   },
 
@@ -580,7 +580,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -591,12 +591,12 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 9,
     borderRadius: 10,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
   },
   skipLabel: {
-    color: '#E2E8F0',
+    color: '#F6EFE4',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -609,14 +609,14 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 9,
     borderRadius: 10,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   utilityLabel: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 11.5,
     fontWeight: '700',
   },
@@ -624,9 +624,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },

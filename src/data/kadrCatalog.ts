@@ -211,7 +211,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/2cxhvwyEwRlysAmRH4iodkvo0z5.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'g1',
@@ -259,7 +259,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg',
     backdropBg:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'c1',
@@ -325,7 +325,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'int1',
@@ -373,7 +373,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'br1',
@@ -415,7 +415,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'op1',
@@ -463,7 +463,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'inc1',
@@ -505,7 +505,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
     backdropBg:
       'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'sh1',
@@ -541,7 +541,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'dk1',
@@ -589,7 +589,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
     backdropBg:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Low_rw3-O10WrQtmkWv1cHveWq6xmBG_Nva8vUZsuWe3rDH1GBkkb0Ddd3dyWbgWDAe14nGe_-ncw75d4pmFuURJ2flU94Q49tsz2t76YgEa0HeZAOjSVPazb146N3Dr5RG_ZLVUrfh_WXtl6FFfHvdH70V8aYQ16Gk_rjfuF_fb0ysHA1Bh8wKXsSiEs_ISPRIEVRzgt38Wi6dQ4QrLyXlIw_eaffXJu1Mu2nju',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'c1',
@@ -637,7 +637,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     posterBg: 'https://image.tmdb.org/t/p/w1280/ehGpN04zAplI9qaYSTMPguJC5x.jpg',
     backdropBg:
       'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'gl1',
@@ -678,7 +678,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
       'Miles Morales boshqa oʻlchamlarga sayohat qilib, koʻplab Oʻrgimchak-odamlar bilan toʻqnashadi.',
     posterBg: 'https://image.tmdb.org/t/p/w1280/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg',
     backdropBg: 'https://image.tmdb.org/t/p/w1280/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'sm1',
@@ -713,7 +713,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
       'Chihiro sehrli ruhlar olamiga tushib qoladi va ota-onasini qutqarish uchun jasorat koʻrsatadi.',
     posterBg: 'https://image.tmdb.org/t/p/w1280/393mhUQRIikJVkdp872KTIavvu9.jpg',
     backdropBg: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1280',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'sa1',
@@ -742,7 +742,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
       'Kichik sher Simba taqdir sinovlariga dosh berib, magʻrur Pride Lands qiroliga aylanadi.',
     posterBg: 'https://image.tmdb.org/t/p/w1280/2bXbqYdUdNVa8VIWXVfclP2ICtT.jpg',
     backdropBg: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=1280',
-    accentColor: '#1AD2F3',
+    accentColor: '#85CED1',
     cast: [
       {
         id: 'lk1',

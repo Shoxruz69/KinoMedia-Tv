@@ -155,13 +155,13 @@ export const MovieCard = React.memo(function MovieCard({
         onError={() => setImageError(true)}
       />
 
-      {/* 2. Strong Bottom Dark Gradient Scrim for Legibility */}
+      {/* 2. Editorial Deep Burgundy Bottom Gradient Scrim for Legibility */}
       <LinearGradient
         colors={[
           'transparent',
-          'rgba(8, 12, 18, 0.40)',
-          'rgba(8, 12, 18, 0.78)',
-          'rgba(8, 12, 18, 0.96)',
+          'rgba(84, 22, 34, 0.42)',
+          'rgba(54, 15, 24, 0.82)',
+          'rgba(36, 11, 17, 0.96)',
         ]}
         locations={[0, 0.32, 0.68, 1]}
         style={styles.bottomGradientScrim}
@@ -173,9 +173,9 @@ export const MovieCard = React.memo(function MovieCard({
         zone="badge"
         intensity={18}
         borderRadius={999}
-        borderColor={isFree ? 'rgba(26, 210, 243, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
-        tintColor="rgba(8, 12, 18, 0.62)"
-        fallbackColor="rgba(8, 12, 18, 0.86)"
+        borderColor={isFree ? 'rgba(133, 206, 209, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
+        tintColor="rgba(107, 31, 46, 0.72)"
+        fallbackColor="rgba(84, 22, 34, 0.88)"
         style={styles.accessBadge}
         contentStyle={styles.accessBadgeInner}
         pointerEvents="none"
@@ -204,7 +204,7 @@ export const MovieCard = React.memo(function MovieCard({
           <Ionicons
             name={isSaved ? 'heart' : 'heart-outline'}
             size={15}
-            color={isSaved ? '#FF4D6D' : 'rgba(255, 255, 255, 0.90)'}
+            color={isSaved ? '#FF4D6D' : '#F6EFE4'}
           />
         </Animated.View>
       </Pressable>
@@ -218,9 +218,9 @@ export const MovieCard = React.memo(function MovieCard({
           zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(26, 210, 243, 0.35)"
-          tintColor="rgba(8, 12, 18, 0.62)"
-          fallbackColor="rgba(8, 12, 18, 0.86)"
+          borderColor="rgba(133, 206, 209, 0.42)"
+          tintColor="rgba(107, 31, 46, 0.72)"
+          fallbackColor="rgba(84, 22, 34, 0.88)"
           style={styles.ratingBadge}
           contentStyle={styles.ratingBadgeInner}
         >
@@ -250,12 +250,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    shadowColor: '#000000',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     color: '#F5B041',
   },
   accessTextFree: {
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   heartButton: {
     position: 'absolute',
@@ -299,9 +299,9 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: 'rgba(8, 12, 18, 0.80)',
+    backgroundColor: 'rgba(84, 22, 34, 0.84)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(246, 239, 228, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -318,10 +318,10 @@ const styles = StyleSheet.create({
   movieTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     lineHeight: 15,
     letterSpacing: -0.1,
-    textShadowColor: 'rgba(0, 0, 0, 0.95)',
+    textShadowColor: 'rgba(36, 11, 17, 0.95)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   ratingText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 10,
     fontWeight: '700',
     lineHeight: 12,
@@ -347,11 +347,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+    backgroundColor: 'rgba(230, 220, 203, 0.24)',
     zIndex: 15,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
 });

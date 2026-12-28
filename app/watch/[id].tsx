@@ -426,7 +426,7 @@ export default function WatchScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#1AD2F3" />
+        <ActivityIndicator size="large" color="#85CED1" />
         <Text style={styles.loadingText}>Film yuklanmoqda...</Text>
       </View>
     );
@@ -547,7 +547,7 @@ export default function WatchScreen() {
             <View style={styles.topRightActions}>
               {party && (
                 <View style={styles.partyBadge}>
-                  <Ionicons name="people" size={14} color="#1AD2F3" />
+                  <Ionicons name="people" size={14} color="#85CED1" />
                   <Text style={styles.partyBadgeText}>{party}</Text>
                 </View>
               )}
@@ -557,7 +557,7 @@ export default function WatchScreen() {
                 onPress={() => setSettingsModalVisible(true)}
                 accessibilityLabel="Pleyer sozlamalari"
               >
-                <Ionicons name="settings-outline" size={20} color="#FFFFFF" />
+                <Ionicons name="settings-outline" size={20} color="#F6EFE4" />
               </TouchableOpacity>
             </View>
           </View>
@@ -565,7 +565,7 @@ export default function WatchScreen() {
           {/* KinoMedia Eco Toast */}
           {(settings.dataSaver || selectedQuality === '720p') && (
             <View style={styles.ecoPill}>
-              <Ionicons name="flash" size={16} color="#1AD2F3" style={{ marginRight: 6 }} />
+              <Ionicons name="flash" size={16} color="#85CED1" style={{ marginRight: 6 }} />
               <View>
                 <Text style={styles.ecoTitle}>KinoMedia Eco faollashdi</Text>
                 <Text style={styles.ecoSubtitle}>
@@ -613,7 +613,7 @@ export default function WatchScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Pleyer sozlamalari</Text>
               <TouchableOpacity onPress={() => setSettingsModalVisible(false)}>
-                <Ionicons name="close" size={24} color={tokens.colors.textMuted} />
+                <Ionicons name="close" size={24} color="#E6DCCB" />
               </TouchableOpacity>
             </View>
 
@@ -741,7 +741,7 @@ export default function WatchScreen() {
                             : 'Inglizcha (Asl ovoz)'}
                       </Text>
                       {selectedAudio === lang && (
-                        <Ionicons name="checkmark" size={20} color="#1AD2F3" />
+                        <Ionicons name="checkmark" size={20} color="#85CED1" />
                       )}
                     </TouchableOpacity>
                   ))}
@@ -914,7 +914,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   resumeText: {
-    color: tokens.colors.textPrimary,
+    color: '#F6EFE4',
     fontSize: tokens.fontSizes.sm,
     marginBottom: tokens.spacing.sm,
   },
@@ -926,20 +926,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.xs,
     borderRadius: tokens.radii.sm,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#541622',
   },
   resumeButtonTextSecondary: {
-    color: tokens.colors.textMuted,
+    color: '#E6DCCB',
     fontSize: tokens.fontSizes.xs,
   },
   resumeButtonPrimary: {
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.xs,
     borderRadius: tokens.radii.sm,
-    backgroundColor: tokens.colors.gold,
+    backgroundColor: '#85CED1',
   },
   resumeButtonTextPrimary: {
-    color: tokens.colors.background,
+    color: '#240B11',
     fontSize: tokens.fontSizes.xs,
     fontWeight: '700',
   },
@@ -965,16 +965,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   ecoPill: {
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.38)',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -990,11 +990,11 @@ const styles = StyleSheet.create({
   ecoTitle: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   ecoSubtitle: {
     fontSize: 10,
-    color: '#94A3B8',
+    color: '#E6DCCB',
   },
   iconButton: {
     width: 44,
@@ -1007,12 +1007,12 @@ const styles = StyleSheet.create({
     marginHorizontal: tokens.spacing.md,
   },
   movieTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
   },
   movieSubtitle: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: tokens.fontSizes.xs,
     marginTop: 2,
   },
@@ -1024,16 +1024,16 @@ const styles = StyleSheet.create({
   partyBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     paddingHorizontal: tokens.spacing.sm,
     paddingVertical: 4,
     borderRadius: tokens.radii.full,
     gap: 4,
     borderWidth: 1,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
   },
   partyBadgeText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: tokens.fontSizes.xs,
     fontWeight: '700',
   },
@@ -1118,15 +1118,15 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: 'rgba(36, 11, 17, 0.72)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     padding: tokens.spacing.lg,
     maxHeight: '60%',
   },
@@ -1137,14 +1137,14 @@ const styles = StyleSheet.create({
     marginBottom: tokens.spacing.md,
   },
   modalTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: tokens.fontSizes.lg,
     fontWeight: '700',
   },
   modalTabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(230, 220, 203, 0.16)',
     marginBottom: tokens.spacing.md,
   },
   modalTab: {
@@ -1154,15 +1154,15 @@ const styles = StyleSheet.create({
   },
   modalTabActive: {
     borderBottomWidth: 2,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
   },
   modalTabText: {
-    color: '#94A3B8',
+    color: '#E6DCCB',
     fontSize: tokens.fontSizes.xs,
     fontWeight: '600',
   },
   modalTabTextActive: {
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   modalContent: {
     paddingBottom: tokens.spacing.xl,
@@ -1173,10 +1173,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: tokens.spacing.md,
     borderBottomWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(230, 220, 203, 0.12)',
   },
   optionLabel: {
-    color: tokens.colors.textPrimary,
+    color: '#F6EFE4',
     fontSize: tokens.fontSizes.sm,
     fontWeight: '500',
   },

@@ -47,7 +47,7 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: '#8B1E1E',
+    backgroundColor: '#541622',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs,
   },
   text: {
-    color: colors.text,
+    color: colors.onCard,
     fontSize: typography.sizes.caption,
     fontWeight: typography.fontWeights.semibold,
     flex: 1,

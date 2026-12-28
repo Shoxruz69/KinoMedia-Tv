@@ -180,7 +180,7 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
     return {
       width,
       borderWidth: isFront ? 1.5 : 1,
-      borderColor: isFront ? '#1AD2F3' : 'rgba(255, 255, 255, 0.08)',
+      borderColor: isFront ? '#85CED1' : 'rgba(107, 31, 46, 0.28)',
     };
   }, [index, activeWidth, narrowWidth]);
 
@@ -198,7 +198,7 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
     const isFront = dist < 0.35;
     return {
       left: collapsedRankLeft + (10 - collapsedRankLeft) * t,
-      borderColor: isFront ? '#1AD2F3' : 'rgba(26, 210, 243, 0.50)',
+      borderColor: isFront ? '#85CED1' : 'rgba(133, 206, 209, 0.55)',
     };
   }, [index, collapsedRankLeft]);
 
@@ -218,9 +218,9 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
         onError={() => setImageFailed(true)}
       />
 
-      {/* Smooth Dark Bottom Gradient for Crisp Readability */}
+      {/* Smooth Editorial Burgundy Bottom Gradient for Crisp Readability */}
       <LinearGradient
-        colors={['rgba(8, 12, 18, 0.14)', 'rgba(8, 12, 18, 0.32)', 'rgba(8, 12, 18, 0.92)']}
+        colors={['rgba(84, 22, 34, 0.14)', 'rgba(84, 22, 34, 0.36)', 'rgba(36, 11, 17, 0.94)']}
         locations={[0, 0.48, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -232,7 +232,7 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
         </Animated.View>
       )}
 
-      {/* Active-Only Bottom-Left Title + Genre/Duration Pill (solid translucent obsidian on Android) */}
+      {/* Active-Only Bottom-Left Title + Genre/Duration Pill (solid translucent burgundy on Android) */}
       <Animated.View
         style={[
           styles.cardFooter,
@@ -248,9 +248,9 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
           zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(26, 210, 243, 0.35)"
-          tintColor="rgba(8, 12, 18, 0.58)"
-          fallbackColor="rgba(8, 12, 18, 0.86)"
+          borderColor="rgba(133, 206, 209, 0.42)"
+          tintColor="rgba(107, 31, 46, 0.72)"
+          fallbackColor="rgba(84, 22, 34, 0.88)"
           style={styles.metaPill}
           contentStyle={styles.metaPillContent}
         >
@@ -265,7 +265,7 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
 
 /**
  * 60 FPS Reusable "Accordion" Hero Banner Carousel
- * - Up to 5 movies side by side (6px gap), height 184, borderRadius 18, solid #080C12 background
+ * - Up to 5 movies side by side (6px gap), height 184, borderRadius 18, warm oat cream #E6DCCB background
  * - Active card ~58% width; remaining narrow strips share leftover width equally
  * - Pure UI-thread Reanimated width, rank & opacity interpolation (zero JS re-renders on drag/tap)
  * - Fast 190ms cubic ease-out snap (clamped 0..n-1, no looping, no bounce)
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: HORIZONTAL_PADDING,
     paddingTop: 2,
     paddingBottom: 4,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   rowContainer: {
     width: '100%',
@@ -494,13 +494,13 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: ACCORDION_CARD_GAP,
     overflow: 'hidden',
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   card: {
     height: ACCORDION_BANNER_HEIGHT,
     borderRadius: ACCORDION_CARD_RADIUS,
     overflow: 'hidden',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
@@ -511,14 +511,14 @@ const styles = StyleSheet.create({
     width: RANK_BADGE_SIZE,
     height: RANK_BADGE_SIZE,
     borderRadius: RANK_BADGE_SIZE / 2,
-    backgroundColor: 'rgba(8, 12, 18, 0.88)',
+    backgroundColor: 'rgba(84, 22, 34, 0.92)',
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 6,
   },
   rankBadgeText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 11.5,
     fontWeight: '900',
     includeFontPadding: false,
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   cardTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '800',
     lineHeight: 19,
@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   metaPillText: {
-    color: '#E2E8F0',
+    color: '#E6DCCB',
     fontSize: 10.5,
     fontWeight: '700',
   },

@@ -46,7 +46,7 @@ export const AccordionTopTen = React.memo(function AccordionTopTen({
             accessibilityLabel={`${title} barchasi`}
           >
             <Text style={styles.seeAllText}>Barchasi</Text>
-            <Ionicons name="chevron-forward" size={14} color="#1AD2F3" />
+            <Ionicons name="chevron-forward" size={14} color="#4A1923" />
           </Pressable>
         )}
       </View>
@@ -82,12 +82,12 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 18,
     borderRadius: 2,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     letterSpacing: -0.2,
   },
   seeAllLink: {
@@ -98,6 +98,6 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1AD2F3',
+    color: '#4A1923',
   },
 });

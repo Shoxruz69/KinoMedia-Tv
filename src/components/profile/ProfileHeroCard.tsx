@@ -80,7 +80,7 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
               />
             </View>
             <View style={styles.avatarBadge}>
-              <Ionicons name="sparkles" size={11} color="#04131A" />
+              <Ionicons name="sparkles" size={11} color="#240B11" />
             </View>
           </View>
 
@@ -89,13 +89,13 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
               <Text style={styles.userNameText} numberOfLines={1}>
                 {userName}
               </Text>
-              <Ionicons name="checkmark-circle" size={18} color="#1AD2F3" />
+              <Ionicons name="checkmark-circle" size={18} color="#85CED1" />
             </View>
             <Text style={styles.userHandleText} numberOfLines={1}>
               {`@${handleSlug} • ${userPhone}`}
             </Text>
             <View style={styles.rankPill}>
-              <Ionicons name="ribbon-outline" size={12} color="#1AD2F3" />
+              <Ionicons name="ribbon-outline" size={12} color="#85CED1" />
               <Text style={styles.rankPillText}>Kinoman Darajasi IV</Text>
             </View>
           </View>
@@ -133,7 +133,7 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
             ]}
             accessibilityRole="button"
           >
-            <Ionicons name="card-outline" size={16} color="#04131A" />
+            <Ionicons name="card-outline" size={16} color="#240B11" />
             <Text style={styles.proCtaText}>
               PRO'ni boshqarish / Tarifni uzaytirish
             </Text>
@@ -149,7 +149,7 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
           accessibilityRole="button"
         >
           <View style={styles.statIconOrb}>
-            <Ionicons name="time-outline" size={18} color="#1AD2F3" />
+            <Ionicons name="time-outline" size={18} color="#85CED1" />
           </View>
           <Text style={styles.statNumber}>148 s</Text>
           <Text style={styles.statLabel}>Tomosha vaqti</Text>
@@ -175,7 +175,7 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
           accessibilityRole="button"
         >
           <View style={styles.statIconOrb}>
-            <Ionicons name="cloud-done-outline" size={18} color="#10B981" />
+            <Ionicons name="cloud-done-outline" size={18} color="#34D399" />
           </View>
           <Text style={styles.statNumber}>{totalDownloadGbFormatted}</Text>
           <Text style={styles.statLabel}>Oflayn xotira</Text>
@@ -187,7 +187,7 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
         <View style={styles.storageTopRow}>
           <View style={styles.storageInfoLeft}>
             <View style={styles.storageIconOrb}>
-              <Ionicons name="folder-outline" size={18} color="#1AD2F3" />
+              <Ionicons name="folder-outline" size={18} color="#85CED1" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.storageTitle}>Oflayn yuklanmalar</Text>
@@ -236,10 +236,10 @@ export const ProfileHeroCard = React.memo(function ProfileHeroCard({
 
 const styles = StyleSheet.create({
   heroCard: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     padding: 16,
     gap: 14,
   },
@@ -256,9 +256,9 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     borderWidth: 2,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     padding: 2,
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
   },
   avatarImage: {
     width: '100%',
@@ -272,11 +272,11 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#131922',
+    borderColor: '#6B1F2E',
   },
   heroInfoCol: {
     flex: 1,
@@ -288,12 +288,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   userNameText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 19,
     fontWeight: '800',
   },
   userHandleText: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 12,
     fontWeight: '500',
   },
@@ -303,23 +303,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#0D2430',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     borderRadius: 9999,
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
   rankPillText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 11,
     fontWeight: '700',
   },
   proSubCard: {
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
     padding: 13,
     gap: 12,
   },
@@ -339,9 +339,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#241B0E',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: 'rgba(245, 158, 11, 0.40)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -351,14 +351,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   proTitleText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '800',
   },
   proActiveTag: {
-    backgroundColor: '#0B2620',
+    backgroundColor: 'rgba(52, 211, 153, 0.16)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.40)',
+    borderColor: 'rgba(52, 211, 153, 0.45)',
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -369,34 +369,34 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   proExpiryText: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11,
     marginTop: 2,
   },
   daysLeftPill: {
-    backgroundColor: '#18202C',
+    backgroundColor: '#6B1F2E',
     borderRadius: 9999,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
   },
   daysLeftText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 11,
     fontWeight: '800',
   },
   proCtaBtn: {
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
   },
   proCtaText: {
-    color: '#04131A',
+    color: '#240B11',
     fontSize: 13,
     fontWeight: '800',
   },
@@ -406,10 +406,10 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
@@ -422,28 +422,28 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   statNumber: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '800',
   },
   statLabel: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11,
     fontWeight: '600',
     textAlign: 'center',
   },
   storageCard: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     padding: 14,
     gap: 12,
   },
@@ -463,51 +463,51 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   storageTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '700',
   },
   storageSubtitle: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11.5,
     marginTop: 2,
   },
   manageBtn: {
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 6,
   },
   manageBtnText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 12,
     fontWeight: '700',
   },
   storageBarTrack: {
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#1E2735',
+    backgroundColor: '#541622',
     flexDirection: 'row',
     overflow: 'hidden',
   },
   storageBarPrimary: {
     height: '100%',
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     borderRadius: 4,
   },
   storageBarSecondary: {
     width: '14%',
     height: '100%',
-    backgroundColor: '#334155',
+    backgroundColor: 'rgba(230, 220, 203, 0.35)',
     marginLeft: 3,
     borderRadius: 4,
   },
@@ -525,15 +525,15 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   legendText: {
-    color: '#C5D0DF',
+    color: '#F6EFE4',
     fontSize: 11,
     fontWeight: '600',
   },
   legendTotal: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11,
   },
 });

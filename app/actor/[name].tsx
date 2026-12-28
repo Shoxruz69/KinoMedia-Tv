@@ -71,7 +71,7 @@ export default function ActorFilmographyScreen() {
           accessibilityLabel="Orqaga"
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={20} color="#F6EFE4" />
         </Pressable>
 
         <Text style={styles.topBarTitle} numberOfLines={1}>
@@ -104,7 +104,7 @@ export default function ActorFilmographyScreen() {
 
           {/* Platform Availability Pill */}
           <View style={styles.platformBadgePill}>
-            <Ionicons name="film-outline" size={13} color="#1AD2F3" />
+            <Ionicons name="film-outline" size={13} color="#85CED1" />
             <Text style={styles.platformBadgeText}>
               KinoMedia Tv dagi filmlari ({actorMovies.length})
             </Text>
@@ -120,7 +120,7 @@ export default function ActorFilmographyScreen() {
 
           {actorMovies.length === 0 ? (
             <View style={styles.emptyWrap}>
-              <Ionicons name="film-outline" size={42} color="#8492A6" />
+              <Ionicons name="film-outline" size={42} color="#4A1923" />
               <Text style={styles.emptyTitle}>Hozircha filmlar mavjud emas</Text>
               <Text style={styles.emptyDesc}>
                 {actorInfo.role === 'Rejissyor'
@@ -160,7 +160,7 @@ export default function ActorFilmographyScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   topBar: {
     flexDirection: 'row',
@@ -169,20 +169,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 54,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
   },
   circleBackBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   topBarTitle: {
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -206,14 +206,14 @@ const styles = StyleSheet.create({
     height: 132,
     borderRadius: 66,
     borderWidth: 2,
-    borderColor: 'rgba(26, 210, 243, 0.65)',
+    borderColor: '#85CED1',
     padding: 3,
-    backgroundColor: '#131922',
-    shadowColor: '#1AD2F3',
+    backgroundColor: '#6B1F2E',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 6,
     marginBottom: 12,
   },
   portraitImage: {
@@ -222,14 +222,14 @@ const styles = StyleSheet.create({
     borderRadius: 63,
   },
   actorNameHeading: {
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: 0.3,
     textAlign: 'center',
   },
   actorRoleSub: {
-    color: '#8492A6',
+    color: '#4A1923',
     fontSize: 13,
     fontWeight: '500',
     marginTop: 2,
@@ -239,16 +239,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.38)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 9999,
     marginTop: 12,
   },
   platformBadgeText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 11.5,
     fontWeight: '700',
   },
@@ -266,10 +266,10 @@ const styles = StyleSheet.create({
     width: 4,
     height: 18,
     borderRadius: 2,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   gridSectionTitle: {
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -286,14 +286,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     fontSize: 16,
     fontWeight: '700',
     marginTop: 12,
     marginBottom: 6,
   },
   emptyDesc: {
-    color: '#8492A6',
+    color: '#4A1923',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,

@@ -84,15 +84,15 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: {
-    color: '#ffffff',
+    color: colors.onCanvas,
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.2,
   },
   seeAll: {
-    color: colors.cyan,
+    color: colors.onCanvasSecondary,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   scrollList: {
     paddingLeft: spacing.md,

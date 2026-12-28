@@ -51,7 +51,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="play-circle-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="play-circle-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Ko'rish tarixi va davom ettirish</Text>
@@ -62,7 +62,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#8492A6" />
+            <Ionicons name="chevron-forward" size={16} color="#E6DCCB" />
           </Pressable>
 
           <View style={styles.divider} />
@@ -74,7 +74,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="options-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="options-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Video va audio sifati</Text>
@@ -83,7 +83,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#8492A6" />
+            <Ionicons name="chevron-forward" size={16} color="#E6DCCB" />
           </Pressable>
 
           <View style={styles.divider} />
@@ -95,7 +95,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="language-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="language-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Til va subtitr sozlamalari</Text>
@@ -104,7 +104,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#8492A6" />
+            <Ionicons name="chevron-forward" size={16} color="#E6DCCB" />
           </Pressable>
         </View>
       </View>
@@ -120,7 +120,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="tv-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="tv-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Ulangan qurilmalar</Text>
@@ -129,7 +129,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#8492A6" />
+            <Ionicons name="chevron-forward" size={16} color="#E6DCCB" />
           </Pressable>
 
           <View style={styles.divider} />
@@ -141,14 +141,14 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="notifications-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="notifications-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Bildirishnomalar</Text>
                 <Text style={styles.rowSub}>Premyeralar va tizim xabarlari</Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#8492A6" />
+            <Ionicons name="chevron-forward" size={16} color="#E6DCCB" />
           </Pressable>
         </View>
       </View>
@@ -160,7 +160,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           <View style={styles.menuRow}>
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="trash-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="trash-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>Ilova keshi va vaqtinchalik fayllar</Text>
@@ -197,7 +197,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           >
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="headset-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="headset-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <View style={styles.inlineTitleRow}>
@@ -209,7 +209,7 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
                 <Text style={styles.rowSub}>@kinomedia_support_bot</Text>
               </View>
             </View>
-            <Ionicons name="open-outline" size={16} color="#8492A6" />
+            <Ionicons name="open-outline" size={16} color="#E6DCCB" />
           </Pressable>
 
           <View style={styles.divider} />
@@ -217,11 +217,11 @@ export const ProfileSettingsGroups = React.memo(function ProfileSettingsGroups({
           <View style={styles.menuRow}>
             <View style={styles.rowLeft}>
               <View style={styles.iconOrb}>
-                <Ionicons name="information-circle-outline" size={19} color="#1AD2F3" />
+                <Ionicons name="information-circle-outline" size={19} color="#85CED1" />
               </View>
               <View style={styles.rowTextCol}>
                 <Text style={styles.rowTitle}>KinoMedia Tv ilova versiyasi</Text>
-                <Text style={styles.rowSub}>v4.2.0 (Obsidian Dark Edition)</Text>
+                <Text style={styles.rowSub}>v4.2.0 (Editorial Magazine Edition)</Text>
               </View>
             </View>
             <View style={styles.updatedPill}>
@@ -254,17 +254,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionHeader: {
-    color: '#8492A6',
+    color: '#4A1923',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.8,
     paddingHorizontal: 4,
   },
   groupCard: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     overflow: 'hidden',
   },
   menuRow: {
@@ -285,9 +285,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -301,33 +301,33 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   rowTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '700',
   },
   rowSub: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11.5,
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(230, 220, 203, 0.16)',
     marginHorizontal: 14,
   },
   cacheBtn: {
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 6,
   },
   cacheBtnCleaned: {
-    borderColor: 'rgba(16, 185, 129, 0.40)',
-    backgroundColor: '#0B2620',
+    borderColor: 'rgba(52, 211, 153, 0.45)',
+    backgroundColor: 'rgba(52, 211, 153, 0.16)',
   },
   cacheBtnText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -335,9 +335,9 @@ const styles = StyleSheet.create({
     color: '#34D399',
   },
   onlineBadge: {
-    backgroundColor: '#0B2620',
+    backgroundColor: 'rgba(52, 211, 153, 0.16)',
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.40)',
+    borderColor: 'rgba(52, 211, 153, 0.45)',
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -348,15 +348,15 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   updatedPill: {
-    backgroundColor: '#111822',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     borderRadius: 9999,
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
   updatedPillText: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 10.5,
     fontWeight: '700',
   },
@@ -367,9 +367,9 @@ const styles = StyleSheet.create({
   logoutBtn: {
     height: 50,
     borderRadius: 16,
-    backgroundColor: '#241216',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
+    borderColor: 'rgba(248, 113, 113, 0.45)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   legalText: {
-    color: '#64748B',
+    color: '#4A1923',
     fontSize: 11,
     textAlign: 'center',
   },

@@ -48,7 +48,7 @@ export default function FavoritesScreen() {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.headerIconWrap}>
-              <Ionicons name="heart" size={18} color="#ffffff" />
+              <Ionicons name="heart" size={18} color="#85CED1" />
             </View>
             <View>
               <Text style={styles.headerTitle}>Sevimlilar</Text>
@@ -83,7 +83,7 @@ export default function FavoritesScreen() {
                 <Ionicons
                   name="heart-outline"
                   size={36}
-                  color="#1AD2F3"
+                  color="#85CED1"
                 />
               </View>
               <Text style={styles.emptyTitle}>Hozircha filmlar yo'q</Text>
@@ -99,7 +99,7 @@ export default function FavoritesScreen() {
                 }}
               >
                 <Text style={styles.browseButtonText}>Filmlarni ko'rish</Text>
-                <Ionicons name="arrow-forward" size={14} color="#04131A" />
+                <Ionicons name="arrow-forward" size={14} color="#240B11" />
               </Pressable>
             </View>
           }
@@ -126,7 +126,7 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   header: {
     height: 60,
@@ -134,9 +134,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
     zIndex: 50,
   },
   headerLeft: {
@@ -148,20 +148,20 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: 'rgba(76, 215, 246, 0.15)',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(76, 215, 246, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#dfe2f3',
+    color: '#6B1F2E',
   },
   headerSubtitle: {
     fontSize: 11,
-    color: colors.onSurfaceVariant,
+    color: colors.onCanvasSecondary,
   },
   scrollContent: {
     paddingVertical: spacing.md,
@@ -183,21 +183,21 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     marginBottom: 16,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#dfe2f3',
+    color: '#6B1F2E',
     marginBottom: 8,
   },
   emptySub: {
     fontSize: 13,
-    color: colors.onSurfaceVariant,
+    color: colors.onCanvasSecondary,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 24,
@@ -206,13 +206,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     paddingHorizontal: 20,
     paddingVertical: 11,
     borderRadius: radii.full,
   },
   browseButtonText: {
-    color: '#04131A',
+    color: '#240B11',
     fontSize: 13,
     fontWeight: '800',
   },

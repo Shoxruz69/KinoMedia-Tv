@@ -423,12 +423,12 @@ export default function MovieDetailScreen() {
 
           <LinearGradient
             colors={[
-              'rgba(8, 12, 18, 0.70)',
+              'rgba(36, 11, 17, 0.62)',
               'transparent',
-              'rgba(8, 12, 18, 0.75)',
-              '#080C12',
+              'rgba(107, 31, 46, 0.55)',
+              '#E6DCCB',
             ]}
-            locations={[0, 0.35, 0.75, 1]}
+            locations={[0, 0.35, 0.78, 1]}
             style={StyleSheet.absoluteFill}
           />
 
@@ -441,7 +441,7 @@ export default function MovieDetailScreen() {
               style={styles.backBtn}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+              <Ionicons name="arrow-back" size={20} color="#F6EFE4" />
             </Pressable>
 
             <Text style={styles.topNavTitle} numberOfLines={1}>
@@ -454,7 +454,7 @@ export default function MovieDetailScreen() {
               accessibilityLabel="Ulashish"
               style={styles.shareBtnLarge}
             >
-              <Ionicons name="share-social-outline" size={22} color="#FFFFFF" />
+              <Ionicons name="share-social-outline" size={22} color="#F6EFE4" />
             </Pressable>
           </View>
 
@@ -467,7 +467,7 @@ export default function MovieDetailScreen() {
           >
             <View style={styles.centerPlayOuterRing}>
               <LinearGradient
-                colors={['#00C4E8', '#26DCFA']}
+                colors={['#85CED1', '#A6DFE2']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.centerPlayGradientCircle}
@@ -475,7 +475,7 @@ export default function MovieDetailScreen() {
                 <Ionicons
                   name="play"
                   size={26}
-                  color="#04131A"
+                  color="#240B11"
                   style={{ marginLeft: 3 }}
                 />
               </LinearGradient>
@@ -508,7 +508,7 @@ export default function MovieDetailScreen() {
             <Ionicons
               name={isDownloaded ? 'checkmark-circle' : 'download-outline'}
               size={22}
-              color={isDownloaded ? '#1AD2F3' : '#FFFFFF'}
+              color={isDownloaded ? '#85CED1' : '#F6EFE4'}
             />
           </Pressable>
 
@@ -521,7 +521,7 @@ export default function MovieDetailScreen() {
               pressed && { opacity: 0.9, transform: [{ scale: 0.985 }] },
             ]}
           >
-            <Ionicons name="play" size={18} color="#04131A" />
+            <Ionicons name="play" size={18} color="#240B11" />
             <Text style={styles.watchPrimaryText}>Tomosha qilish</Text>
           </Pressable>
 
@@ -538,7 +538,7 @@ export default function MovieDetailScreen() {
             <Ionicons
               name={isFavorite ? 'heart' : 'heart-outline'}
               size={22}
-              color={isFavorite ? '#FF4D6D' : '#FFFFFF'}
+              color={isFavorite ? '#FF4D6D' : '#F6EFE4'}
             />
           </Pressable>
         </View>
@@ -642,7 +642,7 @@ export default function MovieDetailScreen() {
                   cachePolicy="memory-disk"
                 />
                 <LinearGradient
-                  colors={['transparent', 'rgba(8, 12, 18, 0.85)']}
+                  colors={['transparent', 'rgba(36, 11, 17, 0.88)']}
                   style={StyleSheet.absoluteFill}
                 />
 
@@ -651,7 +651,7 @@ export default function MovieDetailScreen() {
                     <Ionicons
                       name="play"
                       size={16}
-                      color="#050811"
+                      color="#240B11"
                       style={{ marginLeft: 2 }}
                     />
                   </View>
@@ -690,7 +690,7 @@ export default function MovieDetailScreen() {
               accessibilityLabel="Barchasi"
             >
               <Text style={styles.seeAllLinkText}>Barchasi</Text>
-              <Ionicons name="chevron-forward" size={13} color="#1AD2F3" />
+              <Ionicons name="chevron-forward" size={13} color="#4A1923" />
             </Pressable>
           </View>
 
@@ -737,7 +737,7 @@ export default function MovieDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   scrollContent: {
     paddingBottom: 40,
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 310,
     justifyContent: 'space-between',
-    backgroundColor: '#080C12',
+    backgroundColor: '#6B1F2E',
   },
   heroNavRow: {
     flexDirection: 'row',
@@ -760,17 +760,20 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     textAlign: 'center',
     paddingHorizontal: 12,
+    textShadowColor: 'rgba(36, 11, 17, 0.75)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   backBtn: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -778,9 +781,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -796,15 +799,15 @@ const styles = StyleSheet.create({
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: 'rgba(26, 210, 243, 0.20)',
+    backgroundColor: 'rgba(133, 206, 209, 0.24)',
     borderWidth: 1.5,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#1AD2F3',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.65,
-    shadowRadius: 18,
+    shadowColor: '#240B11',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 14,
     elevation: 8,
   },
   centerPlayGradientCircle: {
@@ -823,20 +826,20 @@ const styles = StyleSheet.create({
   movieCenteredTitle: {
     fontSize: 25,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     textAlign: 'center',
     letterSpacing: 0.5,
   },
   movieBilingualSubtitle: {
     fontSize: 13.5,
-    fontWeight: '500',
-    color: '#8492A6',
+    fontWeight: '600',
+    color: '#4A1923',
     marginTop: 4,
     textAlign: 'center',
   },
   movieCenteredMeta: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#4A1923',
     marginTop: 6,
     textAlign: 'center',
   },
@@ -851,33 +854,33 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 16,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sideActionBtnLiked: {
-    borderColor: 'rgba(255, 77, 109, 0.45)',
-    backgroundColor: 'rgba(255, 77, 109, 0.10)',
+    borderColor: '#FF4D6D',
+    backgroundColor: '#541622',
   },
   watchPrimaryBtn: {
     flex: 1,
     height: 52,
     borderRadius: 16,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowColor: '#1AD2F3',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
     elevation: 6,
   },
   watchPrimaryText: {
-    color: '#04131A',
+    color: '#240B11',
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: -0.2,
@@ -888,7 +891,7 @@ const styles = StyleSheet.create({
   sectionSubHeading: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#8492A6',
+    color: '#4A1923',
     paddingHorizontal: 16,
     marginBottom: 8,
     textTransform: 'uppercase',
@@ -899,9 +902,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   genreChip: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -909,7 +912,7 @@ const styles = StyleSheet.create({
   genreChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#E2E8F0',
+    color: '#F6EFE4',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -927,16 +930,16 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 18,
     borderRadius: 2,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   sectionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
   },
   sectionCountText: {
     fontSize: 13,
-    color: '#8492A6',
+    color: '#4A1923',
   },
   synopsisSection: {
     marginTop: 24,
@@ -945,13 +948,13 @@ const styles = StyleSheet.create({
   synopsisBodyText: {
     fontSize: 13,
     lineHeight: 21,
-    color: '#CBD5E1',
+    color: '#4A1923',
     marginTop: 8,
   },
   solidMetaCard: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     borderRadius: 16,
     padding: 14,
     marginTop: 14,
@@ -964,16 +967,16 @@ const styles = StyleSheet.create({
   },
   metaLabel: {
     fontSize: 13,
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
   metaValue: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
   },
   metaDivider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(230, 220, 203, 0.16)',
     marginVertical: 8,
   },
   trailersSection: {
@@ -987,10 +990,10 @@ const styles = StyleSheet.create({
     height: 112,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     position: 'relative',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   trailerCardItemWide: {
     width: 200,
@@ -1011,7 +1014,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1019,9 +1022,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 8,
     left: 8,
-    backgroundColor: 'rgba(8, 12, 18, 0.85)',
+    backgroundColor: 'rgba(84, 22, 34, 0.88)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
@@ -1029,7 +1032,7 @@ const styles = StyleSheet.create({
   trailerBadgeText: {
     fontSize: 10,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
   },
   similarSection: {
     marginTop: 24,
@@ -1041,8 +1044,8 @@ const styles = StyleSheet.create({
   },
   seeAllLinkText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1AD2F3',
+    fontWeight: '700',
+    color: '#4A1923',
   },
   similarGrid: {
     flexDirection: 'row',

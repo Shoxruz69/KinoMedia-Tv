@@ -605,7 +605,7 @@ describe('Smart Hybrid Liquid Glass Platform Support', () => {
   it('clamps blur intensity strictly into GPU-friendly 18-24 range', () => {
     expect(HYBRID_GLASS_MIN_INTENSITY).toBe(18);
     expect(HYBRID_GLASS_MAX_INTENSITY).toBe(24);
-    expect(HYBRID_GLASS_FALLBACK_BG).toBe('rgba(17, 24, 34, 0.88)');
+    expect(HYBRID_GLASS_FALLBACK_BG).toBe('rgba(107, 31, 46, 0.92)');
     expect(HYBRID_GLASS_HEADER_SCROLL_THRESHOLD).toBe(24);
 
     expect(clampHybridGlassIntensity(10)).toBe(18);
@@ -616,8 +616,8 @@ describe('Smart Hybrid Liquid Glass Platform Support', () => {
   });
 
   it('enables native blur only on iOS 15+ (all zones) and Android 12+ (dock & header only, not card badges)', () => {
-    expect(HYBRID_GLASS_BADGE_FALLBACK_BG).toBe('rgba(8, 12, 18, 0.86)');
-    expect(HYBRID_GLASS_BADGE_BORDER_COLOR).toBe('rgba(26, 210, 243, 0.35)');
+    expect(HYBRID_GLASS_BADGE_FALLBACK_BG).toBe('rgba(84, 22, 34, 0.88)');
+    expect(HYBRID_GLASS_BADGE_BORDER_COLOR).toBe('rgba(133, 206, 209, 0.42)');
 
     // iOS 15+
     expect(supportsNativeHybridGlass('ios', '18.1', 'dock')).toBe(true);

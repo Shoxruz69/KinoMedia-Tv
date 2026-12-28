@@ -221,7 +221,7 @@ export default function SearchScreen() {
               isSearchFocused && styles.searchBarContainerFocused,
             ]}
           >
-            <Ionicons name="search" size={18} color="#1AD2F3" style={styles.searchIcon} />
+            <Ionicons name="search" size={18} color="#85CED1" style={styles.searchIcon} />
             <TextInput
               ref={searchInputRef}
               value={query}
@@ -229,7 +229,7 @@ export default function SearchScreen() {
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               placeholder="Film, serial, aktyor yoki rejissyor..."
-              placeholderTextColor="#8492A6"
+              placeholderTextColor="rgba(230, 220, 203, 0.70)"
               style={styles.searchInput}
               returnKeyType="search"
               autoCapitalize="none"
@@ -241,7 +241,7 @@ export default function SearchScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Tozalash"
               >
-                <Ionicons name="close-circle" size={18} color="#8492A6" />
+                <Ionicons name="close-circle" size={18} color="#E6DCCB" />
               </Pressable>
             )}
           </View>
@@ -259,7 +259,7 @@ export default function SearchScreen() {
             <Ionicons
               name="options-outline"
               size={18}
-              color="#1AD2F3"
+              color="#85CED1"
             />
             <Text style={styles.filterButtonText}>Filtr</Text>
             {activeFilterCount > 0 && (
@@ -283,7 +283,7 @@ export default function SearchScreen() {
                 style={styles.activeFilterPill}
               >
                 <Text style={styles.activeFilterPillText}>{filterType}</Text>
-                <Ionicons name="close" size={14} color="#1AD2F3" />
+                <Ionicons name="close" size={14} color="#85CED1" />
               </Pressable>
             )}
             {filterGenre !== 'Barchasi' && (
@@ -292,7 +292,7 @@ export default function SearchScreen() {
                 style={styles.activeFilterPill}
               >
                 <Text style={styles.activeFilterPillText}>{filterGenre}</Text>
-                <Ionicons name="close" size={14} color="#1AD2F3" />
+                <Ionicons name="close" size={14} color="#85CED1" />
               </Pressable>
             )}
             {filterTier !== 'Barchasi' && (
@@ -301,7 +301,7 @@ export default function SearchScreen() {
                 style={styles.activeFilterPill}
               >
                 <Text style={styles.activeFilterPillText}>{filterTier}</Text>
-                <Ionicons name="close" size={14} color="#1AD2F3" />
+                <Ionicons name="close" size={14} color="#85CED1" />
               </Pressable>
             )}
             {filterYear !== 'Barchasi' && (
@@ -310,7 +310,7 @@ export default function SearchScreen() {
                 style={styles.activeFilterPill}
               >
                 <Text style={styles.activeFilterPillText}>{filterYear}</Text>
-                <Ionicons name="close" size={14} color="#1AD2F3" />
+                <Ionicons name="close" size={14} color="#85CED1" />
               </Pressable>
             )}
             <Pressable
@@ -334,7 +334,7 @@ export default function SearchScreen() {
 
             {searchResults.length === 0 ? (
               <View style={styles.emptyState}>
-                <Ionicons name="search-outline" size={48} color="#8492A6" />
+                <Ionicons name="search-outline" size={48} color="#4A1923" />
                 <Text style={styles.emptyTitle}>Hech narsa topilmadi</Text>
                 <Text style={styles.emptySubtitle}>
                   Boshqa so'z bilan qidirib ko'ring yoki filtrlarni tozalang.
@@ -633,7 +633,7 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   header: {
     width: '100%',
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   scrollContent: {
     paddingBottom: 30,
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   screenHeading: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     paddingHorizontal: 16,
     marginTop: 8,
     marginBottom: 12,
@@ -667,23 +667,23 @@ const styles = StyleSheet.create({
   searchBarContainer: {
     flex: 1,
     height: 48,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
   },
   searchBarContainerFocused: {
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
   },
   searchIcon: {
     marginRight: 8,
   },
   searchInput: {
     flex: 1,
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 14,
     height: '100%',
   },
@@ -692,9 +692,9 @@ const styles = StyleSheet.create({
   },
   filterButton: {
     height: 48,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.40)',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
     borderRadius: 16,
     paddingHorizontal: 14,
     flexDirection: 'row',
@@ -702,16 +702,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   filterButtonActive: {
-    borderColor: '#1AD2F3',
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
+    borderColor: '#85CED1',
+    backgroundColor: '#541622',
   },
   filterButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   filterBadge: {
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     borderRadius: 10,
     width: 18,
     height: 18,
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
   filterBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#080C12',
+    color: '#240B11',
   },
 
   // Active filters row
@@ -735,9 +735,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.45)',
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -745,19 +745,19 @@ const styles = StyleSheet.create({
   activeFilterPillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   resetAllPill: {
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   resetAllPillText: {
     fontSize: 12,
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
 
   // Top 10 Weekly Section
@@ -780,17 +780,17 @@ const styles = StyleSheet.create({
     width: 3.5,
     height: 18,
     borderRadius: 2,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
   },
   top10Heading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
   },
   top10Badge: {
-    backgroundColor: 'rgba(26, 210, 243, 0.12)',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
   top10BadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   top10List: {
     gap: 10,
@@ -806,9 +806,9 @@ const styles = StyleSheet.create({
   rankingCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
     borderRadius: 16,
     padding: 10,
     gap: 12,
@@ -821,14 +821,14 @@ const styles = StyleSheet.create({
   rankText: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#64748B',
+    color: '#E6DCCB',
   },
   rankTextGold: {
     color: '#FFB95F',
     fontSize: 20,
   },
   rankTextCyan: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontSize: 19,
   },
   rankingPosterWrap: {
@@ -836,7 +836,7 @@ const styles = StyleSheet.create({
     height: 88,
     borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
   },
   rankingPosterImage: {
     width: '100%',
@@ -849,11 +849,11 @@ const styles = StyleSheet.create({
   rankingTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
   },
   rankingSubtitle: {
     fontSize: 12,
-    color: '#8492A6',
+    color: '#E6DCCB',
     marginTop: 2,
   },
   rankingMetaRow: {
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
   ratingPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 185, 95, 0.12)',
+    backgroundColor: 'rgba(255, 185, 95, 0.16)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6,
@@ -883,11 +883,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   tierBadgeBepul: {
-    backgroundColor: 'rgba(26, 210, 243, 0.15)',
-    borderColor: '#1AD2F3',
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
+    borderColor: '#85CED1',
   },
   tierBadgeObuna: {
-    backgroundColor: 'rgba(245, 176, 65, 0.15)',
+    backgroundColor: 'rgba(245, 176, 65, 0.16)',
     borderColor: '#F5B041',
   },
   tierText: {
@@ -895,14 +895,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   tierTextBepul: {
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
   tierTextObuna: {
     color: '#F5B041',
   },
   rankingYearGenre: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#E6DCCB',
   },
   rankingFavBtn: {
     width: 36,
@@ -923,7 +923,7 @@ const styles = StyleSheet.create({
   resultsCountText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#CBD5E1',
+    color: '#4A1923',
   },
   resultsGrid: {
     flexDirection: 'row',
@@ -939,19 +939,19 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#8492A6',
+    color: '#4A1923',
     textAlign: 'center',
     maxWidth: 260,
   },
   emptyResetBtn: {
     marginTop: 12,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 14,
@@ -959,21 +959,21 @@ const styles = StyleSheet.create({
   emptyResetBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1AD2F3',
+    color: '#85CED1',
   },
 
-  // Obsidian Dark Filter Sheet Modal
+  // Editorial Burgundy Filter Sheet Modal
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.70)',
+    backgroundColor: 'rgba(36, 11, 17, 0.72)',
     justifyContent: 'flex-end',
   },
   filterSheet: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     paddingHorizontal: 18,
     paddingTop: 12,
     maxHeight: '82%',
@@ -982,7 +982,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.20)',
+    backgroundColor: 'rgba(230, 220, 203, 0.32)',
     alignSelf: 'center',
     marginBottom: 12,
   },
@@ -992,18 +992,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(230, 220, 203, 0.16)',
   },
   sheetTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#F6EFE4',
   },
   sheetCloseBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
   filterGroupLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#8492A6',
+    color: '#E6DCCB',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 12,
@@ -1025,24 +1025,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(230, 220, 203, 0.18)',
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   filterChipSelected: {
-    backgroundColor: 'rgba(26, 210, 243, 0.15)',
-    borderColor: '#1AD2F3',
+    backgroundColor: 'rgba(133, 206, 209, 0.18)',
+    borderColor: '#85CED1',
   },
   filterChipText: {
     fontSize: 13,
-    color: '#CBD5E1',
+    color: '#E6DCCB',
     fontWeight: '500',
   },
   filterChipTextSelected: {
-    color: '#1AD2F3',
+    color: '#85CED1',
     fontWeight: '700',
   },
   sheetFooterRow: {
@@ -1051,34 +1051,34 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: 'rgba(230, 220, 203, 0.16)',
   },
   sheetResetBtn: {
     flex: 1,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#080C12',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(230, 220, 203, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sheetResetBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
   sheetApplyBtn: {
     flex: 1,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sheetApplyBtnText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#04131A',
+    color: '#240B11',
   },
 });

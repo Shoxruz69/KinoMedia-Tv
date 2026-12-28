@@ -247,15 +247,15 @@ const TrailerSlide = React.memo(function TrailerSlide({
         <View style={styles.centerPlayOverlay} pointerEvents="none">
           <View style={styles.pauseBrandBadge}>
             <Svg width={30} height={30} viewBox="0 0 100 100">
-              {/* Amber-Gold Right Highlight Edge */}
+              {/* Deep Burgundy Right Highlight Edge */}
               <Path
                 d="M 32 18 L 84 48 C 89 51 89 57 84 60 L 32 90 C 27 93 22 89.5 22 84 L 22 24 C 22 18.5 27 15 32 18 Z"
-                fill="#F59E0B"
+                fill="#6B1F2E"
               />
-              {/* Sky-Blue Rounded Play Triangle */}
+              {/* Aqua Splash Rounded Play Triangle */}
               <Path
                 d="M 27 19 L 77 48 C 82 51 82 57 77 60 L 27 89 C 22.5 91.6 17 88.2 17 83 L 17 25 C 17 19.8 22.5 16.4 27 19 Z"
-                fill="#29B6F6"
+                fill="#85CED1"
               />
             </Svg>
           </View>
@@ -329,7 +329,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
               accessibilityRole="button"
               accessibilityLabel="To‘liq filmni ko‘rish"
             >
-              <Ionicons name="play" size={18} color="#04131A" />
+              <Ionicons name="play" size={18} color="#240B11" />
               <Text style={styles.ctaWatchText}>To‘liq filmni ko‘rish</Text>
             </Pressable>
           </View>
@@ -435,7 +435,7 @@ const TrailerSlide = React.memo(function TrailerSlide({
       {/* Bottom Progress Scrubber Rail */}
       <View style={[styles.scrubberRail, { bottom: bottomOffset - 8 }]} pointerEvents="none">
         <LinearGradient
-          colors={[colors.cyan, '#38BDF8']}
+          colors={[colors.aqua, '#A6DFE2']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.scrubberFill, { width: '88%' }]}
@@ -721,8 +721,8 @@ export default function TrailersScreen() {
         />
 
         <View style={styles.headerInnerRow} pointerEvents="box-none">
-          {/* Clean KinoMedia Tv Brand (Left) */}
-          <KinoMediaLogo size={30} />
+          {/* Clean KinoMedia Tv Brand (Light over video) */}
+          <KinoMediaLogo size={30} variant="light" />
 
           {/* Top-Right Circular Mute / Unmute Speaker Button (HD 60FPS badge deleted!) */}
           <Pressable
@@ -838,9 +838,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    backgroundColor: '#161D27',
-    shadowColor: '#000000',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
+    backgroundColor: '#6B1F2E',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -859,10 +859,10 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(26, 210, 243, 0.35)',
-    backgroundColor: '#18202C',
+    borderColor: 'rgba(133, 206, 209, 0.42)',
+    backgroundColor: '#6B1F2E',
     overflow: 'hidden',
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
   floatingToastText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F6EFE4',
   },
 
   /* 4. Center Play/Pause Tap Feedback Overlay (Custom KinoMedia Tv Play Triangle) */
@@ -884,12 +884,12 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(8, 12, 18, 0.82)',
+    backgroundColor: 'rgba(84, 22, 34, 0.88)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: 'rgba(133, 206, 209, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.6,
     shadowRadius: 20,
@@ -914,8 +914,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: '#161D27',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
+    backgroundColor: '#6B1F2E',
   },
   liveCyanDot: {
     width: 7,
@@ -926,7 +926,7 @@ const styles = StyleSheet.create({
   premyeraText: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#F6EFE4',
     letterSpacing: 0.8,
   },
   equalizerRow: {
@@ -953,18 +953,18 @@ const styles = StyleSheet.create({
     zIndex: 30,
   },
 
-  /* 5. Left: Clean Solid Obsidian Dark Movie Info Card */
+  /* 5. Left: Editorial Deep Burgundy Movie Info Card */
   infoCardWrap: {
     flex: 1,
     minWidth: 0,
   },
   obsidianInfoCard: {
-    backgroundColor: 'rgba(19, 25, 34, 0.95)',
+    backgroundColor: 'rgba(107, 31, 46, 0.94)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     borderRadius: 20,
     padding: 14,
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.55,
     shadowRadius: 36,
@@ -981,13 +981,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: '800',
-    color: '#ffffff',
+    color: '#F6EFE4',
     letterSpacing: -0.3,
   },
   infoMovieYear: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#8492A6',
+    color: '#E6DCCB',
   },
   ratingBadge: {
     flexDirection: 'row',
@@ -996,9 +996,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 2.5,
     borderRadius: 8,
-    backgroundColor: '#0D131C',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
   },
   ratingBadgeText: {
     fontSize: 11,
@@ -1008,13 +1008,13 @@ const styles = StyleSheet.create({
   infoGenresText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#8492A6',
+    color: '#E6DCCB',
     marginBottom: 6,
   },
   infoSynopsisText: {
     fontSize: 12,
     lineHeight: 16.5,
-    color: '#CBD5E1',
+    color: '#F6EFE4',
     marginBottom: 10,
   },
   verifiedChannelBadge: {
@@ -1024,16 +1024,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4.5,
     borderRadius: 10,
-    backgroundColor: '#0D131C',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(133, 206, 209, 0.25)',
     alignSelf: 'flex-start',
     marginBottom: 10,
   },
   channelBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#F6EFE4',
   },
   ctaWatchButton: {
     flexDirection: 'row',
@@ -1043,7 +1043,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cyan,
     height: 44,
     borderRadius: 12,
-    shadowColor: colors.cyan,
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 18,
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
   ctaWatchText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#04131A',
+    color: '#240B11',
     letterSpacing: -0.2,
   },
   ctaButtonPressed: {
@@ -1076,17 +1076,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: '#161D27',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
+    backgroundColor: '#6B1F2E',
     overflow: 'hidden',
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
   },
   sphericalDropletBtnActive: {
-    backgroundColor: 'rgba(26, 210, 243, 0.16)',
-    borderColor: 'rgba(26, 210, 243, 0.40)',
+    backgroundColor: '#541622',
+    borderColor: '#85CED1',
   },
   dropletPressed: {
     transform: [{ scale: 0.92 }],
@@ -1095,8 +1095,8 @@ const styles = StyleSheet.create({
   dropletLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#ffffff',
-    textShadowColor: 'rgba(0, 0, 0, 0.9)',
+    color: '#F6EFE4',
+    textShadowColor: 'rgba(36, 11, 17, 0.9)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },
@@ -1106,8 +1106,8 @@ const styles = StyleSheet.create({
   dropletSubtext: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#8492A6',
-    textShadowColor: 'rgba(0, 0, 0, 0.9)',
+    color: '#E6DCCB',
+    textShadowColor: 'rgba(36, 11, 17, 0.9)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
   },
@@ -1127,10 +1127,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
-    backgroundColor: '#161D27',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
+    backgroundColor: '#6B1F2E',
     overflow: 'hidden',
-    shadowColor: '#000000',
+    shadowColor: '#240B11',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
@@ -1139,9 +1139,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#111622',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderColor: 'rgba(246, 239, 228, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1150,7 +1150,7 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(246, 239, 228, 0.20)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#85CED1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1166,7 +1166,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#0a0e1a',
+    backgroundColor: '#240B11',
   },
 
   /* Bottom Progress Scrubber Rail */

@@ -57,7 +57,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
               accessibilityRole="button"
               accessibilityLabel="Yopish"
             >
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+              <Ionicons name="arrow-back" size={20} color="#F6EFE4" />
             </Pressable>
 
             <View style={styles.genreModalTitleCol}>
@@ -81,7 +81,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
           >
             {genreMovies.length === 0 ? (
               <View style={styles.genreModalEmpty}>
-                <Ionicons name="film-outline" size={44} color="#8492A6" />
+                <Ionicons name="film-outline" size={44} color="#4A1923" />
                 <Text style={styles.genreModalEmptyTitle}>
                   Ushbu janrda filmlar topilmadi
                 </Text>
@@ -138,7 +138,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
                 accessibilityRole="button"
                 accessibilityLabel="Yopish"
               >
-                <Ionicons name="close" size={20} color="#FFFFFF" />
+                <Ionicons name="close" size={20} color="#F6EFE4" />
               </Pressable>
             </View>
             {[1, 2].map(seasonNum => {
@@ -157,7 +157,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
                     <Text
                       style={[
                         styles.seasonOptionTitle,
-                        isSelected && { color: '#1AD2F3' },
+                        isSelected && { color: '#85CED1' },
                       ]}
                     >
                       {`${seasonNum}-Fasl`}
@@ -169,7 +169,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
                     </Text>
                   </View>
                   {isSelected && (
-                    <Ionicons name="checkmark-circle" size={22} color="#1AD2F3" />
+                    <Ionicons name="checkmark-circle" size={22} color="#85CED1" />
                   )}
                 </Pressable>
               );
@@ -186,15 +186,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   genreModalContainer: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   genreModalHeader: {
     flexDirection: 'row',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
   },
   genreModalTitleCol: {
     alignItems: 'center',
@@ -212,11 +212,11 @@ const styles = StyleSheet.create({
   genreModalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
   },
   genreModalSubtitle: {
     fontSize: 12,
-    color: '#8492A6',
+    color: '#4A1923',
     marginTop: 2,
   },
   genreModalScroll: {
@@ -237,19 +237,19 @@ const styles = StyleSheet.create({
   genreModalEmptyTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#8492A6',
+    color: '#4A1923',
   },
   seasonsModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(4, 7, 11, 0.80)',
+    backgroundColor: 'rgba(36, 11, 17, 0.72)',
     justifyContent: 'flex-end',
   },
   seasonsModalSheet: {
-    backgroundColor: '#111822',
+    backgroundColor: '#6B1F2E',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.32)',
     paddingHorizontal: 18,
     paddingTop: 16,
     gap: 10,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   seasonsSheetTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 18,
     fontWeight: '800',
   },
@@ -269,24 +269,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#131922',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(230, 220, 203, 0.16)',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
   seasonOptionRowActive: {
-    borderColor: '#1AD2F3',
-    backgroundColor: '#10202C',
+    borderColor: '#85CED1',
+    backgroundColor: '#541622',
   },
   seasonOptionTitle: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '700',
   },
   seasonOptionSub: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 12,
     marginTop: 2,
   },

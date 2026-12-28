@@ -33,7 +33,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <SafeAreaProvider>
             <View style={styles.container}>
-              <StatusBar style="light" />
+              <StatusBar style="dark" />
               <OfflineBanner />
               <Stack
                 screenOptions={{

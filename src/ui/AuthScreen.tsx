@@ -127,9 +127,9 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Subtle top ambient cyan glow */}
+      {/* Subtle top editorial glow */}
       <LinearGradient
-        colors={['rgba(26, 210, 243, 0.08)', 'rgba(8, 12, 18, 0.50)', '#080C12']}
+        colors={['rgba(133, 206, 209, 0.14)', 'rgba(230, 220, 203, 0.65)', '#E6DCCB']}
         locations={[0, 0.35, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -168,7 +168,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
                 <Ionicons
                   name="person-outline"
                   size={19}
-                  color={focusedField === 'name' ? '#1AD2F3' : '#8492A6'}
+                  color={focusedField === 'name' ? '#85CED1' : '#E6DCCB'}
                 />
                 <TextInput
                   value={name}
@@ -179,7 +179,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Ismingizni kiriting"
-                  placeholderTextColor="#5C6B7F"
+                  placeholderTextColor="rgba(230, 220, 203, 0.55)"
                   style={styles.input}
                   autoCapitalize="words"
                 />
@@ -206,7 +206,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
                   onFocus={() => setFocusedField('phone')}
                   onBlur={() => setFocusedField(null)}
                   placeholder="90 123 45 67"
-                  placeholderTextColor="#5C6B7F"
+                  placeholderTextColor="rgba(230, 220, 203, 0.55)"
                   keyboardType="phone-pad"
                   style={styles.input}
                   maxLength={12}
@@ -227,7 +227,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
               accessibilityLabel="Davom etish"
             >
               <Text style={styles.primaryBtnText}>Davom etish</Text>
-              <Ionicons name="arrow-forward" size={18} color="#04131A" />
+              <Ionicons name="arrow-forward" size={18} color="#240B11" />
             </Pressable>
 
             {/* Divider */}
@@ -265,7 +265,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   keyboardView: {
     flex: 1,
@@ -281,20 +281,20 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   card: {
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderRadius: 24,
     padding: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(107, 31, 46, 0.28)',
   },
   title: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 22,
     fontWeight: '800',
     marginBottom: 6,
   },
   subtitle: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 13,
     lineHeight: 18,
     marginBottom: 22,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    color: '#CBD5E1',
+    color: '#E6DCCB',
     fontSize: 12,
     fontWeight: '600',
     marginBottom: 8,
@@ -311,30 +311,30 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0D131C',
+    backgroundColor: '#541622',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.09)',
+    borderColor: 'rgba(230, 220, 203, 0.20)',
     paddingHorizontal: 14,
     height: 52,
   },
   inputWrapFocused: {
-    borderColor: '#1AD2F3',
+    borderColor: '#85CED1',
   },
   prefix: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '700',
   },
   prefixDivider: {
     width: 1,
     height: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(230, 220, 203, 0.24)',
     marginHorizontal: 12,
   },
   input: {
     flex: 1,
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '500',
     marginLeft: 10,
@@ -349,13 +349,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#1AD2F3',
+    backgroundColor: '#85CED1',
     height: 52,
     borderRadius: 14,
     marginTop: 4,
   },
   primaryBtnText: {
-    color: '#04131A',
+    color: '#240B11',
     fontSize: 15,
     fontWeight: '800',
   },
@@ -367,10 +367,10 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(230, 220, 203, 0.20)',
   },
   dividerText: {
-    color: '#8492A6',
+    color: '#E6DCCB',
     fontSize: 11,
     fontWeight: '700',
     marginHorizontal: 12,
@@ -381,14 +381,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#131F2B',
+    backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(42, 171, 238, 0.45)',
+    borderColor: 'rgba(133, 206, 209, 0.45)',
     height: 52,
     borderRadius: 14,
   },
   telegramBtnText: {
-    color: '#FFFFFF',
+    color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '700',
   },

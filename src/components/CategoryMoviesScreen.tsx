@@ -59,7 +59,7 @@ export function CategoryMoviesScreen({
           accessibilityLabel="Orqaga"
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={20} color="#F6EFE4" />
         </Pressable>
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -89,7 +89,7 @@ export function CategoryMoviesScreen({
         }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="film-outline" size={48} color="#8492A6" />
+            <Ionicons name="film-outline" size={48} color="#4A1923" />
             <Text style={styles.emptyTitle}>Filmlar topilmadi</Text>
             <Text style={styles.emptySubtitle}>
               Ushbu bo‘limda hozircha filmlar mavjud emas. Tez orada yangi premyerlar qo‘shiladi.
@@ -113,7 +113,7 @@ export function CategoryMoviesScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080C12',
+    backgroundColor: '#E6DCCB',
   },
   header: {
     flexDirection: 'row',
@@ -122,15 +122,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#131922',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(133, 206, 209, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -140,14 +140,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: -0.2,
     textAlign: 'center',
   },
   headerSub: {
-    color: '#1AD2F3',
+    color: '#4A1923',
     fontSize: 11,
     fontWeight: '600',
     marginTop: 2,
@@ -162,13 +162,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#6B1F2E',
     marginTop: 16,
     marginBottom: 6,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#8492A6',
+    color: '#4A1923',
     textAlign: 'center',
     lineHeight: 20,
   },
