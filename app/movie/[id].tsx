@@ -10,6 +10,7 @@ import {
   Alert,
   Modal,
   BackHandler,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -18,7 +19,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import {
+  ImpactFeedbackStyle,
+  NotificationFeedbackType,
+  safeHapticImpact,
+  safeHapticNotification,
+  safeHapticSelection,
+} from '../../src/utils/haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { apiClient } from '../../src/api/client';
@@ -233,7 +240,7 @@ export default function MovieDetailScreen() {
 
   // Android Hardware BackHandler: close open Genre or Seasons modal before navigating back
   useEffect(() => {
-    if (!selectedGenreModal && !seasonsModalVisible) return;
+    if (Platform.OS === 'web' || (!selectedGenreModal && !seasonsModalVisible)) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (seasonsModalVisible) {
         setSeasonsModalVisible(false);
@@ -350,9 +357,7 @@ export default function MovieDetailScreen() {
     }
 
     if (!canNavigate(`watch:${targetMovieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
+    safeHapticSelection();
 
     const epNum = (episode as any)?.number || (episode as any)?.episodeNumber;
     router.push({
@@ -366,9 +371,7 @@ export default function MovieDetailScreen() {
 
   const handleToggleFav = () => {
     const targetId = movie?.id || movieId;
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeHapticImpact(ImpactFeedbackStyle.Light);
     toggleFavorite(targetId);
   };
 
@@ -394,9 +397,7 @@ export default function MovieDetailScreen() {
       return;
     }
 
-    try {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    safeHapticNotification(NotificationFeedbackType.Success);
 
     addDownload({
       id: `dl-${targetId}`,
@@ -405,10 +406,10 @@ export default function MovieDetailScreen() {
       posterBg: movie?.posterBg || catalogMovie?.posterBg || '',
       localUri:
         movie?.downloadUrl ||
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'https://www.w3schools.com/html/mov_bbb.mp4',
       remoteUrl:
         movie?.downloadUrl ||
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'https://www.w3schools.com/html/mov_bbb.mp4',
       sizeBytes: 157286400,
       formattedSize: '150 MB',
       downloadedAt: Date.now(),
@@ -433,9 +434,7 @@ export default function MovieDetailScreen() {
 
   const handleOpenActor = (actor: CastMember) => {
     if (!canNavigate(`actor:${actor.name}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
+    safeHapticSelection();
     router.push({
       pathname: '/actor/[name]',
       params: {
@@ -448,9 +447,7 @@ export default function MovieDetailScreen() {
 
   const handleOpenDirector = () => {
     if (!canNavigate(`actor:${director}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {}
+    safeHapticSelection();
     router.push({
       pathname: '/actor/[name]',
       params: {
@@ -655,9 +652,7 @@ export default function MovieDetailScreen() {
               <Pressable
                 key={genre}
                 onPress={() => {
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
+                  safeHapticSelection();
                   setSelectedGenreModal(genre);
                 }}
                 style={styles.genreChip}
@@ -678,7 +673,7 @@ export default function MovieDetailScreen() {
               <Text style={styles.sectionTitle}>Fasllar va Qismlar</Text>
               <Pressable
                 onPress={() => {
-                  Promise.resolve(Haptics.selectionAsync()).catch(() => {});
+                  safeHapticSelection();
                   setSeasonsModalVisible(true);
                 }}
                 style={styles.activeSeasonPill}
@@ -975,9 +970,7 @@ export default function MovieDetailScreen() {
               onPress={() => {
                 const targetId = movie?.id || movieId;
                 if (!canNavigate('category:similar')) return;
-                try {
-                  void Haptics.selectionAsync();
-                } catch {}
+                safeHapticSelection();
                 router.push({
                   pathname: '/category/[key]',
                   params: {
@@ -1012,9 +1005,7 @@ export default function MovieDetailScreen() {
                 style={{ marginRight: 0 }}
                 onPress={() => {
                   if (!canNavigate(`movie:${item.id}`)) return;
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
+                  safeHapticSelection();
                   router.push({
                     pathname: '/movie/[id]',
                     params: { id: item.id },

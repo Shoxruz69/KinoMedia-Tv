@@ -6,11 +6,16 @@ import {
   Pressable,
   ViewStyle,
   Animated,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import {
+  ImpactFeedbackStyle,
+  safeHapticImpact,
+  safeHapticSelection,
+} from '../utils/haptics';
 import { Genre } from '../types';
 import { useAppStore } from '../store';
 import { localArt } from '../../assets/art';
@@ -66,26 +71,26 @@ export const MovieCard = React.memo(function MovieCard({
 
   const handlePress = () => {
     if (!canNavigate(`movie_card:${movie.id}`, 500)) return;
-    Promise.resolve(Haptics.selectionAsync()).catch(() => {});
+    safeHapticSelection();
     onPress(movie);
   };
 
   const handleFavorite = (e: any) => {
     e?.stopPropagation?.();
-    Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
+    safeHapticImpact(ImpactFeedbackStyle.Medium);
 
     Animated.sequence([
       Animated.spring(scaleAnim, {
         toValue: 1.25,
         friction: 3,
         tension: 140,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
         friction: 5,
         tension: 100,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start();
 
@@ -134,60 +139,80 @@ export const MovieCard = React.memo(function MovieCard({
   };
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={`${movie.title}, reyting ${movie.rating || 8.8}`}
-      style={({ pressed }) => [
-        styles.outerCard,
-        { width, height },
-        pressed && styles.pressed,
-        style,
-      ]}
-    >
-      {/* 1. Full-Bleed Poster Image (Memory-Disk Cached for Instant 3-Col Scroll) */}
-      <Image
-        source={getPosterSource()}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        cachePolicy="memory-disk"
-        recyclingKey={movie.id}
-        priority="high"
-        transition={120}
-        onError={() => setImageError(true)}
-      />
-
-      {/* 2. Strong Bottom Dark Gradient Scrim for Legibility */}
-      <LinearGradient
-        colors={[
-          'transparent',
-          'rgba(8, 12, 18, 0.40)',
-          'rgba(8, 12, 18, 0.78)',
-          'rgba(8, 12, 18, 0.96)',
-        ]}
-        locations={[0, 0.32, 0.68, 1]}
-        style={styles.bottomGradientScrim}
-        pointerEvents="none"
-      />
-
-      {/* 3. Top-Left: High-Contrast OBUNA / BEPUL Badge */}
-      <View
-        style={[
-          styles.accessBadge,
-          isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
-        ]}
+    <View style={[styles.outerCard, { width, height }, style]}>
+      <Pressable
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={`${movie.title}, reyting ${movie.rating || 8.8}`}
+        style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}
       >
-        <Text
+        {/* 1. Full-Bleed Poster Image (Memory-Disk Cached for Instant 3-Col Scroll) */}
+        <Image
+          source={getPosterSource()}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={movie.id}
+          priority="high"
+          transition={120}
+          onError={() => setImageError(true)}
+        />
+
+        {/* 2. Strong Bottom Dark Gradient Scrim for Legibility */}
+        <LinearGradient
+          colors={[
+            'transparent',
+            'rgba(8, 12, 18, 0.40)',
+            'rgba(8, 12, 18, 0.78)',
+            'rgba(8, 12, 18, 0.96)',
+          ]}
+          locations={[0, 0.32, 0.68, 1]}
+          style={styles.bottomGradientScrim}
+          pointerEvents="none"
+        />
+
+        {/* 3. Top-Left: High-Contrast OBUNA / BEPUL Badge */}
+        <View
           style={[
-            styles.accessBadgeText,
-            isFree ? styles.accessTextFree : styles.accessTextSub,
+            styles.accessBadge,
+            isFree ? styles.accessBadgeFree : styles.accessBadgeSub,
           ]}
         >
-          {isFree ? 'BEPUL' : 'OBUNA'}
-        </Text>
-      </View>
+          <Text
+            style={[
+              styles.accessBadgeText,
+              isFree ? styles.accessTextFree : styles.accessTextSub,
+            ]}
+          >
+            {isFree ? 'BEPUL' : 'OBUNA'}
+          </Text>
+        </View>
 
-      {/* 4. Top-Right: Favorite Heart Button (Adds to / Removes from Sevimlilar) */}
+        {/* 5. Bottom INSIDE Card: Movie Title + Rating Badge (ZERO text outside!) */}
+        <View style={styles.bottomInfoWrap} pointerEvents="none">
+          <Text style={styles.movieTitle} numberOfLines={2}>
+            {movie.title}
+          </Text>
+          <View style={styles.ratingBadge}>
+            <Ionicons name="star" size={10} color="#F5B041" />
+            <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
+          </View>
+        </View>
+
+        {/* Optional Progress Bar (for Continue Watching Rail) */}
+        {typeof progressPercent === 'number' && progressPercent > 0 && (
+          <View style={styles.progressBarTrack}>
+            <View
+              style={[
+                styles.progressBarFill,
+                { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
+              ]}
+            />
+          </View>
+        )}
+      </Pressable>
+
+      {/* 4. Top-Right: Favorite Heart Button (Sibling to avoid nested <button> on Web) */}
       <Pressable
         onPress={handleFavorite}
         style={styles.heartButton}
@@ -205,30 +230,7 @@ export const MovieCard = React.memo(function MovieCard({
           />
         </Animated.View>
       </Pressable>
-
-      {/* 5. Bottom INSIDE Card: Movie Title + Rating Badge (ZERO text outside!) */}
-      <View style={styles.bottomInfoWrap} pointerEvents="none">
-        <Text style={styles.movieTitle} numberOfLines={2}>
-          {movie.title}
-        </Text>
-        <View style={styles.ratingBadge}>
-          <Ionicons name="star" size={10} color="#F5B041" />
-          <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
-        </View>
-      </View>
-
-      {/* Optional Progress Bar (for Continue Watching Rail) */}
-      {typeof progressPercent === 'number' && progressPercent > 0 && (
-        <View style={styles.progressBarTrack}>
-          <View
-            style={[
-              styles.progressBarFill,
-              { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
-            ]}
-          />
-        </View>
-      )}
-    </Pressable>
+    </View>
   );
 });
 
@@ -246,6 +248,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
+  },
+  cardPressable: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
   },
   pressed: {
     opacity: 0.90,

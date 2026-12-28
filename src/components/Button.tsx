@@ -8,7 +8,7 @@ import {
   TextStyle,
   View,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { ImpactFeedbackStyle, safeHapticImpact } from '../utils/haptics';
 import { colors, radii, spacing, typography, layout } from '../theme/tokens';
 
 export interface ButtonProps {
@@ -38,11 +38,7 @@ export function Button({
 }: ButtonProps) {
   const handlePress = () => {
     if (disabled || loading) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {
-      // Haptics fallback
-    }
+    safeHapticImpact(ImpactFeedbackStyle.Light);
     onPress();
   };
 

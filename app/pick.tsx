@@ -106,7 +106,7 @@ export default function PickScreen() {
         excludeIds: [],
       };
 
-      const res = await client.post('/picker/pick', payload);
+      const res = await client.post('/pick', payload);
       const parsed = PickResponseSchema.parse(res);
 
       setBestMovie(parsed.best);

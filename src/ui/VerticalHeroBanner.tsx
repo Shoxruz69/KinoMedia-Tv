@@ -8,9 +8,10 @@ import {
   Easing,
   useWindowDimensions,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../utils/haptics';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../utils/safeNavigation';
 
@@ -126,11 +127,7 @@ export function VerticalHeroBanner({
   const triggerSelect = useCallback(
     (movieId: string) => {
       if (!canNavigate(`movie:${movieId}`)) return;
-      try {
-        void Haptics.selectionAsync();
-      } catch {
-        // ignore
-      }
+      safeHapticSelection();
       if (onSelectMovie) onSelectMovie(movieId);
       else if (onSlidePress) onSlidePress(movieId);
     },
@@ -153,7 +150,7 @@ export function VerticalHeroBanner({
         toValue: -targetIdx * SNAP_INTERVAL,
         duration: 340,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start(({ finished }) => {
         if (finished) {
           let settled = targetIdx;

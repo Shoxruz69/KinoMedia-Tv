@@ -68,7 +68,7 @@ const TRAILER_FEED: TrailerItem[] = [
     logline: 'Rim imperiyasi qulash arafasida. Yangi qahramon afsonaviy Kolizey qumlarida sharaf va ozodlik uchun kurashga kirishadi.',
     dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'trailer-gladiator2',
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
     likes: '42.8k',
     comments: '1.4k',
   },
@@ -83,7 +83,7 @@ const TRAILER_FEED: TrailerItem[] = [
     logline: 'Pol Atreydes va Fremenlar imperiyaga qarshi misli ko‘rilmagan muqaddas qasos jangini boshlaydilar.',
     dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'poster-dune2',
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
     likes: '58.2k',
     comments: '2.1k',
   },
@@ -98,7 +98,7 @@ const TRAILER_FEED: TrailerItem[] = [
     logline: 'Yashirin sirlar jamiyatning so‘nggi qoldiqlarini ham butunlay yo‘q qilib yuborishi mumkin bo‘lgan dahshatli haqiqat.',
     dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'poster-bladerunner2049',
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+    videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
     likes: '34.6k',
     comments: '980',
   },
@@ -113,7 +113,7 @@ const TRAILER_FEED: TrailerItem[] = [
     logline: 'Insoniyat kelajagi uchun yulduzlararo sayohatga chiqqan tadqiqotchilar jamoasining buyuk qahramonlik missiyasi.',
     dubbing: 'KinoMedia Tv • Rasmiy O‘zbekcha',
     artKey: 'genre-scifi',
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
     likes: '71.5k',
     comments: '3.4k',
   },
@@ -179,7 +179,11 @@ const TrailerVideoLayer = React.memo(function TrailerVideoLayer({
     p.loop = true;
     p.muted = isMuted;
     if (isActive && !isPaused) {
-      p.play();
+      try {
+        p.play();
+      } catch {
+        // ignore web autoplay restriction
+      }
     }
   });
 
@@ -191,9 +195,17 @@ const TrailerVideoLayer = React.memo(function TrailerVideoLayer({
   useEffect(() => {
     if (!player) return;
     if (isActive && !isPaused) {
-      player.play();
+      try {
+        player.play();
+      } catch {
+        // ignore web autoplay restriction
+      }
     } else {
-      player.pause();
+      try {
+        player.pause();
+      } catch {
+        // ignore pause error
+      }
       if (!isActive) {
         try {
           player.currentTime = 0;
@@ -534,7 +546,7 @@ export default function TrailersScreen() {
 
   // Android Hardware BackHandler: close Fikrlar comments sheet cleanly before navigating back
   useEffect(() => {
-    if (!activeCommentsTrailer) return;
+    if (Platform.OS === 'web' || !activeCommentsTrailer) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       setActiveCommentsTrailer(null);
       return true;
@@ -546,24 +558,25 @@ export default function TrailersScreen() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastIcon, setToastIcon] = useState<keyof typeof Ionicons.glyphMap>('bookmark');
   const toastAnim = useRef(new Animated.Value(0)).current;
-  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((message: string, icon: keyof typeof Ionicons.glyphMap) => {
     setToastMessage(message);
     setToastIcon(icon);
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
 
+    const useNative = Platform.OS !== 'web';
     Animated.timing(toastAnim, {
       toValue: 1,
       duration: 250,
-      useNativeDriver: true,
+      useNativeDriver: useNative,
     }).start();
 
     toastTimeoutRef.current = setTimeout(() => {
       Animated.timing(toastAnim, {
         toValue: 0,
         duration: 250,
-        useNativeDriver: true,
+        useNativeDriver: useNative,
       }).start(() => setToastMessage(null));
     }, 2200);
   }, [toastAnim]);
@@ -577,7 +590,7 @@ export default function TrailersScreen() {
         toValue: 1,
         duration: 6000,
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       })
     );
     loop.start();
@@ -589,7 +602,7 @@ export default function TrailersScreen() {
     outputRange: ['0deg', '360deg'],
   });
 
-  // Pulsing dot & audio visualizer equalizer bars (100% Native Driver)
+  // Pulsing dot & audio visualizer equalizer bars (100% Native Driver on mobile)
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const bar1Anim = useRef(new Animated.Value(0.55)).current;
   const bar2Anim = useRef(new Animated.Value(1)).current;
@@ -597,10 +610,11 @@ export default function TrailersScreen() {
 
   useEffect(() => {
     if (!isScreenFocused) return;
+    const useNative = Platform.OS !== 'web';
     const pulseLoop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 0.35, duration: 800, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 0.35, duration: 800, useNativeDriver: useNative }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: useNative }),
       ])
     );
     pulseLoop.start();
@@ -608,14 +622,14 @@ export default function TrailersScreen() {
     const barLoop = Animated.loop(
       Animated.sequence([
         Animated.parallel([
-          Animated.timing(bar1Anim, { toValue: 1, duration: 350, useNativeDriver: true }),
-          Animated.timing(bar2Anim, { toValue: 0.42, duration: 350, useNativeDriver: true }),
-          Animated.timing(bar3Anim, { toValue: 0.85, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar1Anim, { toValue: 1, duration: 350, useNativeDriver: useNative }),
+          Animated.timing(bar2Anim, { toValue: 0.42, duration: 350, useNativeDriver: useNative }),
+          Animated.timing(bar3Anim, { toValue: 0.85, duration: 350, useNativeDriver: useNative }),
         ]),
         Animated.parallel([
-          Animated.timing(bar1Anim, { toValue: 0.42, duration: 350, useNativeDriver: true }),
-          Animated.timing(bar2Anim, { toValue: 1, duration: 350, useNativeDriver: true }),
-          Animated.timing(bar3Anim, { toValue: 0.55, duration: 350, useNativeDriver: true }),
+          Animated.timing(bar1Anim, { toValue: 0.42, duration: 350, useNativeDriver: useNative }),
+          Animated.timing(bar2Anim, { toValue: 1, duration: 350, useNativeDriver: useNative }),
+          Animated.timing(bar3Anim, { toValue: 0.55, duration: 350, useNativeDriver: useNative }),
         ]),
       ])
     );

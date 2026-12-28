@@ -11,7 +11,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../../src/utils/haptics';
 
 import { MovieCard } from '../../src/components/MovieCard';
 import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
@@ -50,11 +50,7 @@ export default function ActorFilmographyScreen() {
 
   const handleMoviePress = (movie: any) => {
     if (!canNavigate(`movie:${movie.id}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    safeHapticSelection();
     router.push({
       pathname: '/movie/[id]',
       params: { id: movie.id },

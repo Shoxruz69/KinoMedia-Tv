@@ -11,7 +11,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../../src/utils/haptics';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
@@ -25,9 +25,11 @@ import { ErrorState } from '../../src/components/ErrorState';
 import { apiClient } from '../../src/api/client';
 import { HomeResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
+import { getCatalogMovie } from '../../src/data/kadrCatalog';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../../src/utils/safeNavigation';
+import { formatRemainingTime } from '../../src/utils/userStats';
 
 // Static trending movies list matching Reference Image 2 specifications
 const TRENDING_MOVIES = [
@@ -88,42 +90,24 @@ const TRENDING_MOVIES = [
   },
 ];
 
-const CONTINUE_WATCHING_ITEMS = [
-  {
-    id: 'kadr-dune2',
-    title: 'Dune: Part Two',
-    progress: 0.68,
-    remaining: '1:12:36 qoldi',
-    image: localArt['poster-dune2'],
-  },
-  {
-    id: 'kadr-bladerunner2049',
-    title: 'Blade Runner 2049',
-    progress: 0.45,
-    remaining: '24:10 qoldi',
-    image: localArt['poster-bladerunner2049'],
-  },
-  {
-    id: 'kadr-interstellar',
-    title: 'Interstellar',
-    progress: 0.82,
-    remaining: '45:00 qoldi',
-    image: localArt['wallpaper-interstellar'],
-  },
-  {
-    id: 'kadr-gladiator2',
-    title: 'Gladiator II',
-    progress: 0.30,
-    remaining: '1:54:12 qoldi',
-    image: localArt['poster-gladiator2'],
-  },
-];
+function resolveContinueArtwork(movieId: string, posterBg?: string) {
+  if (posterBg && posterBg.startsWith('http')) {
+    return { uri: posterBg };
+  }
+  if (movieId === 'kadr-gladiator2') return localArt['poster-gladiator2'];
+  if (movieId === 'kadr-bladerunner2049') return localArt['poster-bladerunner2049'];
+  if (movieId === 'kadr-dune2') return localArt['poster-dune2'];
+  if (movieId === 'kadr-interstellar') return localArt['wallpaper-interstellar'];
+  if (movieId === 'kadr-oppenheimer') return localArt['wallpaper-oppenheimer'];
+  return localArt['genre-scifi'];
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
   const activeProfile = useAppStore(s => s.activeProfile);
+  const watchProgress = useAppStore(s => s.watchProgress);
 
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({
     queryKey: ['home', activeProfile?.maxAge],
@@ -133,13 +117,37 @@ export default function HomeScreen() {
     },
   });
 
+  const continueWatchingItems = React.useMemo(() => {
+    return Object.entries(watchProgress)
+      .filter(([, entry]) => entry && entry.positionSeconds > 0 && !entry.isCompleted)
+      .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+      .map(([movieId, entry]) => {
+        const catalogMovie = getCatalogMovie(movieId);
+        const effectiveDuration =
+          entry.durationSeconds > 0
+            ? entry.durationSeconds
+            : (catalogMovie?.runtime || 0) * 60;
+        const progress =
+          effectiveDuration > 0
+            ? Math.min(1, Math.max(0.02, entry.positionSeconds / effectiveDuration))
+            : 0.05;
+        return {
+          id: movieId,
+          title: catalogMovie?.title || movieId,
+          progress,
+          remaining: formatRemainingTime(
+            entry.positionSeconds,
+            effectiveDuration,
+            entry.isCompleted
+          ),
+          image: resolveContinueArtwork(movieId, catalogMovie?.posterBg),
+        };
+      });
+  }, [watchProgress]);
+
   const handleMoviePress = (movieId: string) => {
     if (!canNavigate(`movie:${movieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    safeHapticSelection();
     router.push({
       pathname: '/movie/[id]',
       params: { id: movieId },
@@ -148,11 +156,7 @@ export default function HomeScreen() {
 
   const handleOpenCategory = (sectionKey: string, sectionTitle: string) => {
     if (!canNavigate(`category:${sectionKey}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // fallback
-    }
+    safeHapticSelection();
     router.push({
       pathname: '/category/[key]',
       params: { key: sectionKey, title: sectionTitle },
@@ -187,94 +191,96 @@ export default function HomeScreen() {
           {/* 1. Diagonal IMAX Kadr Hero Banner (14px Margins, 26px Radius, 3s Auto-Advance, Soft White Beam) */}
           <DiagonalHeroBanner onSlidePress={handleMoviePress} />
 
-          {/* 2. Section: Davom ettirish (Continue Watching Landscape Cards) */}
-          <View style={styles.sectionWrap}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}>
-                <Ionicons name="time-outline" size={18} color="#ffffff" />
-                <Text style={styles.sectionTitle}>Davom ettirish</Text>
-              </View>
-              <Pressable
-                onPress={() => handleOpenCategory('continue-watching', 'Davom ettirish')}
-                style={styles.seeAllLink}
-                accessibilityRole="button"
-                accessibilityLabel="Davom ettirish barchasi"
-              >
-                <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
-              </Pressable>
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.continueWatchingRail}
-            >
-              {CONTINUE_WATCHING_ITEMS.map(item => (
+          {/* 2. Section: Davom ettirish (Shown only after user starts watching) */}
+          {continueWatchingItems.length > 0 && (
+            <View style={styles.sectionWrap}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleRow}>
+                  <Ionicons name="time-outline" size={18} color="#ffffff" />
+                  <Text style={styles.sectionTitle}>Davom ettirish</Text>
+                </View>
                 <Pressable
-                  key={item.id}
-                  onPress={() => handleMoviePress(item.id)}
-                  style={styles.cwLandscapeCard}
+                  onPress={() => handleOpenCategory('continue-watching', 'Davom ettirish')}
+                  style={styles.seeAllLink}
                   accessibilityRole="button"
-                  accessibilityLabel={`${item.title} davom ettirish`}
+                  accessibilityLabel="Davom ettirish barchasi"
                 >
-                  <GlassSurface
-                    variant="card"
-                    radius={radii.card}
-                    blur={false}
-                    style={styles.cwGlassWrapper}
-                    contentStyle={styles.cwGlassInner}
+                  <Text style={styles.seeAllText}>Barchasi</Text>
+                  <Ionicons name="chevron-forward" size={14} color="#19D3F3" />
+                </Pressable>
+              </View>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.continueWatchingRail}
+              >
+                {continueWatchingItems.map(item => (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => handleMoviePress(item.id)}
+                    style={styles.cwLandscapeCard}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.title} davom ettirish`}
                   >
-                    <Image
-                      source={item.image}
-                      style={StyleSheet.absoluteFill}
-                      contentFit="cover"
-                    />
-                    <LinearGradient
-                      colors={[
-                        'transparent',
-                        'rgba(6, 10, 18, 0.35)',
-                        'rgba(6, 10, 18, 0.92)',
-                      ]}
-                      locations={[0, 0.45, 1]}
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    {/* Centered Play Orb */}
-                    <View style={styles.playOrbCenter}>
-                      <Ionicons
-                        name="play"
-                        size={14}
-                        color="#1AD2F3"
-                        style={{ marginLeft: 2 }}
+                    <GlassSurface
+                      variant="card"
+                      radius={radii.card}
+                      blur={false}
+                      style={styles.cwGlassWrapper}
+                      contentStyle={styles.cwGlassInner}
+                    >
+                      <Image
+                        source={item.image}
+                        style={StyleSheet.absoluteFill}
+                        contentFit="cover"
                       />
-                    </View>
+                      <LinearGradient
+                        colors={[
+                          'transparent',
+                          'rgba(6, 10, 18, 0.35)',
+                          'rgba(6, 10, 18, 0.92)',
+                        ]}
+                        locations={[0, 0.45, 1]}
+                        style={StyleSheet.absoluteFill}
+                      />
 
-                    {/* Bottom Metadata & Progress */}
-                    <View style={styles.cwBottomContainer}>
-                      <Text style={styles.cwLandscapeTitle} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-
-                      {/* Glowing Cyan Progress Bar */}
-                      <View style={styles.cwProgressBarTrack}>
-                        <View
-                          style={[
-                            styles.cwProgressBarFill,
-                            { width: `${Math.round(item.progress * 100)}%` },
-                          ]}
+                      {/* Centered Play Orb */}
+                      <View style={styles.playOrbCenter}>
+                        <Ionicons
+                          name="play"
+                          size={14}
+                          color="#1AD2F3"
+                          style={{ marginLeft: 2 }}
                         />
                       </View>
 
-                      <View style={styles.cwTimeRow}>
-                        <Text style={styles.cwTimeText}>{item.remaining}</Text>
+                      {/* Bottom Metadata & Progress */}
+                      <View style={styles.cwBottomContainer}>
+                        <Text style={styles.cwLandscapeTitle} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+
+                        {/* Glowing Cyan Progress Bar */}
+                        <View style={styles.cwProgressBarTrack}>
+                          <View
+                            style={[
+                              styles.cwProgressBarFill,
+                              { width: `${Math.round(item.progress * 100)}%` },
+                            ]}
+                          />
+                        </View>
+
+                        <View style={styles.cwTimeRow}>
+                          <Text style={styles.cwTimeText}>{item.remaining}</Text>
+                        </View>
                       </View>
-                    </View>
-                  </GlassSurface>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
+                    </GlassSurface>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          )}
 
           {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}
           <View style={styles.sectionWrap}>

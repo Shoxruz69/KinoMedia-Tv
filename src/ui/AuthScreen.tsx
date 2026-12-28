@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import { ImpactFeedbackStyle, safeHapticImpact } from '../utils/haptics';
 import { useRouter } from 'expo-router';
 import { KinoMediaLogo } from '../components/KinoMediaLogo';
 import { useAppStore } from '../store';
@@ -43,11 +43,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
   };
 
   const handleContinue = () => {
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {
-      // ignore
-    }
+    safeHapticImpact(ImpactFeedbackStyle.Light);
 
     const trimmedName = name.trim();
     const rawDigits = phone.replace(/\D/g, '');
@@ -95,11 +91,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
   };
 
   const handleTelegramLogin = () => {
-    try {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {
-      // ignore
-    }
+    safeHapticImpact(ImpactFeedbackStyle.Medium);
 
     setError('');
     const tgName = name.trim() || 'Shoxruz';

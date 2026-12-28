@@ -133,7 +133,7 @@ export default function MovieNightScreen() {
     }
     setIsSearching(true);
     try {
-      const res: any = await client.get(`/movies/search?q=${encodeURIComponent(q)}`);
+      const res: any = await client.get(`/search?q=${encodeURIComponent(q)}`);
       setSearchResults(res.results || []);
     } catch {
       setSearchResults([]);

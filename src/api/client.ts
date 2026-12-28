@@ -2,6 +2,8 @@ import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import { z } from 'zod';
 
+const DEFAULT_API_PORT = 4001;
+
 export function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL;
   const hostUri = Constants?.expoConfig?.hostUri;
@@ -15,10 +17,10 @@ export function getApiBaseUrl(): string {
   }
 
   if (devMachineIp) {
-    return `http://${devMachineIp}:4000/api/v1`;
+    return `http://${devMachineIp}:${DEFAULT_API_PORT}/api/v1`;
   }
 
-  return 'http://localhost:4000/api/v1';
+  return `http://localhost:${DEFAULT_API_PORT}/api/v1`;
 }
 
 export function getWsBaseUrl(): string {
@@ -34,10 +36,10 @@ export function getWsBaseUrl(): string {
   }
 
   if (devMachineIp) {
-    return `ws://${devMachineIp}:4000`;
+    return `ws://${devMachineIp}:${DEFAULT_API_PORT}`;
   }
 
-  return 'ws://localhost:4000';
+  return `ws://localhost:${DEFAULT_API_PORT}`;
 }
 
 const ACCESS_TOKEN_KEY = 'kadr_access_token';
@@ -157,7 +159,11 @@ export async function apiClient<T>(
 
     try {
       const headers = new Headers(customHeaders);
-      if (!headers.has('Content-Type') && !(fetchOpts.body instanceof FormData)) {
+      if (
+        !headers.has('Content-Type') &&
+        fetchOpts.body !== undefined &&
+        !(fetchOpts.body instanceof FormData)
+      ) {
         headers.set('Content-Type', 'application/json');
       }
 
@@ -200,7 +206,10 @@ export async function apiClient<T>(
             );
           }
 
-          const rawData = await retryRes.json();
+          const retryContentType = retryRes.headers.get('content-type') || '';
+          const rawData = retryContentType.includes('application/json')
+            ? await retryRes.json()
+            : await retryRes.text();
           if (schema) {
             return schema.parse(rawData);
           }
@@ -219,7 +228,10 @@ export async function apiClient<T>(
         );
       }
 
-      const rawData = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const rawData = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
       if (schema) {
         return schema.parse(rawData);
       }

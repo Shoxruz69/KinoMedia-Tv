@@ -8,10 +8,11 @@ import {
   Easing,
   useWindowDimensions,
   StyleSheet,
+  Platform,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../utils/haptics';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../utils/safeNavigation';
 import {
@@ -183,19 +184,20 @@ export function DiagonalHeroBanner({
         runId: prev.runId + 1,
       }));
 
+      const useNative = Platform.OS !== 'web';
       // Decoupled Title Cross-Fade outside the diagonal mask
       Animated.parallel([
         Animated.timing(titleOpacity, {
           toValue: 0,
           duration: 210,
           easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
         Animated.timing(titleTranslateY, {
           toValue: 6,
           duration: 210,
           easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
+          useNativeDriver: useNative,
         }),
       ]).start(({ finished }) => {
         if (!finished) return;
@@ -205,13 +207,13 @@ export function DiagonalHeroBanner({
             toValue: 1,
             duration: 330,
             easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
+            useNativeDriver: useNative,
           }),
           Animated.timing(titleTranslateY, {
             toValue: 0,
             duration: 330,
             easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
+            useNativeDriver: useNative,
           }),
         ]).start();
       });
@@ -228,7 +230,7 @@ export function DiagonalHeroBanner({
       toValue: 1,
       duration: DIAGONAL_WIPE_DURATION_MS,
       easing: WIPE_EASING,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     }).start(({ finished }) => {
       if (!finished) {
         isAnimatingRef.current = false;
@@ -287,11 +289,7 @@ export function DiagonalHeroBanner({
     if (!activeSlide) return;
     const movieId = activeSlide.movieId || activeSlide.id;
     if (!canNavigate(`movie:${movieId}`)) return;
-    try {
-      void Haptics.selectionAsync();
-    } catch {
-      // ignore
-    }
+    safeHapticSelection();
     if (onSelectMovie) onSelectMovie(movieId);
     else if (onSlidePress) onSlidePress(movieId);
   }, [slides, onSelectMovie, onSlidePress]);

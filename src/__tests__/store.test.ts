@@ -17,6 +17,15 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 import { useAppStore } from '../store';
+import {
+  formatOfflineStorage,
+  formatRemainingTime,
+  formatWatchDuration,
+  getSubscriptionSummary,
+  getTotalDownloadBytes,
+  getTotalWatchedSeconds,
+  getViewerRank,
+} from '../utils/userStats';
 
 describe('Zustand AppStore', () => {
   beforeEach(() => {
@@ -127,6 +136,62 @@ describe('Zustand AppStore', () => {
 
     expect(useAppStore.getState().settings.dataSaver).toBe(true);
     expect(useAppStore.getState().settings.defaultSubtitleLang).toBe('ru');
+  });
+
+  test('clears downloads and watch history cleanly', () => {
+    const { addDownload, clearDownloads, saveLocalProgress, clearWatchHistory } =
+      useAppStore.getState();
+
+    addDownload({
+      id: 'd2',
+      movieId: 'm2',
+      movieTitle: 'Interstellar',
+      posterBg: '',
+      localUri: 'file:///d2.mp4',
+      remoteUrl: 'https://stream.mp4',
+      sizeBytes: 157286400,
+      formattedSize: '150 MB',
+      downloadedAt: Date.now(),
+      progress: 100,
+      status: 'completed',
+    });
+    saveLocalProgress('m2', 120, 600);
+
+    expect(getTotalDownloadBytes(useAppStore.getState().downloads)).toBe(157286400);
+    expect(formatOfflineStorage(getTotalDownloadBytes(useAppStore.getState().downloads))).toBe('150 MB');
+    expect(getTotalWatchedSeconds(useAppStore.getState().watchProgress)).toBe(120);
+    expect(formatWatchDuration(120)).toBe('2 daq');
+    expect(formatWatchDuration(0)).toBe('0 daq');
+    expect(formatWatchDuration(45)).toBe('45 son');
+    expect(formatWatchDuration(3600)).toBe('1 soat');
+    expect(formatWatchDuration(5400)).toBe('1s 30d');
+    expect(formatRemainingTime(120, 600)).toBe('8:00 qoldi');
+
+    clearDownloads();
+    clearWatchHistory();
+
+    expect(useAppStore.getState().downloads).toEqual([]);
+    expect(useAppStore.getState().watchProgress).toEqual({});
+    expect(formatOfflineStorage(getTotalDownloadBytes(useAppStore.getState().downloads))).toBe('0 GB');
+    expect(formatWatchDuration(getTotalWatchedSeconds(useAppStore.getState().watchProgress))).toBe('0 daq');
+  });
+
+  test('updates active profile name/avatar and computes real rank & subscription', () => {
+    const { updateActiveProfile } = useAppStore.getState();
+
+    updateActiveProfile({ name: 'Kamron', avatar: 'avatar:rocket' });
+    expect(useAppStore.getState().activeProfile?.name).toBe('Kamron');
+    expect(useAppStore.getState().activeProfile?.avatar).toBe('avatar:rocket');
+
+    expect(getViewerRank(0).title).toBe('Yangi tomoshabin');
+    expect(getViewerRank(600).title).toBe('Kinoman I');
+    expect(getViewerRank(7200).title).toBe('Kinoman II');
+    expect(getViewerRank(36000).title).toBe('Kinoman III');
+    expect(getViewerRank(80000).title).toBe('VIP Kinoman IV');
+
+    expect(getSubscriptionSummary(null).isPremium).toBe(false);
+    expect(getSubscriptionSummary({ id: 'u1', isPremium: false }).title).toBe('Bepul tarif');
+    expect(getSubscriptionSummary({ id: 'u1', isPremium: true }).isPremium).toBe(true);
   });
 
   test('logout clears user and profiles', async () => {

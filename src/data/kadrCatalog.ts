@@ -633,7 +633,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     genres: ['Tarixiy', 'Jangari', 'Drama'],
     description:
       'Rim sarkardasi Maksimus xiyonat qurboniga aylanib, qulga va gladiatorga aylanadi. U imperatordan qasos olish uchun Kolizey maydoniga chiqadi.',
-    posterBg: 'https://image.tmdb.org/t/p/w1280/ehGpN04zAplI9qaYSTMPguJC5x.jpg',
+    posterBg: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
     backdropBg:
       'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&auto=format&fit=crop&q=80',
     accentColor: '#1AD2F3',
@@ -710,7 +710,7 @@ export const KADR_CATALOG: CatalogMovie[] = [
     genres: ['Animatsiya', 'Fantaziya', 'Oilaviy'],
     description:
       'Chihiro sehrli ruhlar olamiga tushib qoladi va ota-onasini qutqarish uchun jasorat koʻrsatadi.',
-    posterBg: 'https://image.tmdb.org/t/p/w1280/393mhUQRIikJVkdp872KTIavvu9.jpg',
+    posterBg: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1280&auto=format&fit=crop&q=80',
     backdropBg: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1280',
     accentColor: '#1AD2F3',
     cast: [

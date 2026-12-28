@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet, View, ViewStyle, TextStyle } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../utils/haptics';
 import { colors, radii, spacing, typography, layout } from '../theme/tokens';
 
 export interface ChipProps {
@@ -24,11 +24,7 @@ export function Chip({
 }: ChipProps) {
   const handlePress = () => {
     if (!onPress) return;
-    try {
-      Haptics.selectionAsync();
-    } catch {
-      // Haptics fallback
-    }
+    safeHapticSelection();
     onPress();
   };
 

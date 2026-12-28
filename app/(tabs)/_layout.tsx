@@ -8,7 +8,7 @@ import {
 import { Tabs, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import { safeHapticSelection } from '../../src/utils/haptics';
 
 interface TabConfig {
   name: string;
@@ -81,11 +81,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
           const isFocused = idx === activeIndex;
 
           const onPress = () => {
-            try {
-              void Haptics.selectionAsync();
-            } catch {
-              // fallback
-            }
+            safeHapticSelection();
 
             let defaultPrevented = false;
             if (navigation && typeof navigation.emit === 'function') {

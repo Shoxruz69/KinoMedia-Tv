@@ -108,8 +108,12 @@ export default function PartyRoomScreen() {
   const memberAvatar = activeProfile?.name?.charAt(0) || 'U';
   const memberId = user?.id || `user_${Math.random().toString(36).substring(2, 8)}`;
 
-  // Default video player
-  const streamUrl = movie?.streamUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  // Default video player (use MP4 fallback on Web where Chrome lacks native HLS)
+  const rawStreamUrl = movie?.streamUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  const streamUrl =
+    Platform.OS === 'web' && rawStreamUrl.endsWith('.m3u8')
+      ? movie?.downloadUrl || 'https://www.w3schools.com/html/mov_bbb.mp4'
+      : rawStreamUrl;
   const player = useVideoPlayer(streamUrl, p => {
     p.loop = false;
   });
@@ -121,9 +125,12 @@ export default function PartyRoomScreen() {
       .get(`/party/${code}`)
       .then((res: any) => {
         if (res.party?.movieId) {
-          client.get(`/movies/${res.party.movieId}`).then((m: any) => {
-            setMovie(MovieSchema.parse(m));
-          });
+          client
+            .get(`/movies/${res.party.movieId}`)
+            .then((m: any) => {
+              setMovie(MovieSchema.parse(m?.movie ?? m));
+            })
+            .catch(() => {});
         }
         if (res.party?.hostId === memberId) {
           setIsHost(true);
@@ -262,12 +269,12 @@ export default function PartyRoomScreen() {
       Animated.timing(animY, {
         toValue: -200,
         duration: 1800,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.timing(animOpacity, {
         toValue: 0,
         duration: 1800,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start(() => {
       setReactions(prev => prev.filter(r => r.id !== id));
