@@ -16,10 +16,11 @@ export interface AccordionTopTenProps {
 }
 
 /**
- * "TOP-10 hafta" Section featuring the 60 FPS UI-thread Accordion showcase
+ * "TOP-10 hafta" Section featuring the compact 60 FPS UI-thread Accordion showcase
  * - Section Header: bold #FFFFFF title + Electric Cyan "Barchasi >" action
- * - Renders up to 5 movies side-by-side (6px gap, height 250, borderRadius 22, ~60% active card)
- * - Smart Hybrid Liquid Glass pill only on active card; zero autoplay; vertical scroll safe
+ * - Renders up to 5 movies side-by-side (height 184, 6px gap, borderRadius 18, ~58% active card)
+ * - Crisp 1-5 rank badge on every card (readable both collapsed and expanded)
+ * - Zero JS re-renders during drag/tap; fast 190ms cubic ease-out; zero autoplay; vertical scroll safe
  */
 export const AccordionTopTen = React.memo(function AccordionTopTen({
   title = 'TOP-10 hafta',
@@ -53,6 +54,7 @@ export const AccordionTopTen = React.memo(function AccordionTopTen({
       <AccordionHeroBanner
         movies={movies}
         onSelectMovie={onSelectMovie}
+        showRankBadges
       />
     </View>
   );

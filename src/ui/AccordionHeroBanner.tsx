@@ -50,9 +50,12 @@ export interface AccordionHeroMovie {
 export interface AccordionHeroBannerProps {
   movies?: AccordionHeroMovie[];
   onSelectMovie: (movieId: string) => void;
+  /** Show crisp 1-5 rank badges on every card (used by TOP-10 hafta). */
+  showRankBadges?: boolean;
 }
 
 const HORIZONTAL_PADDING = 14;
+const RANK_BADGE_SIZE = 22;
 const SNAP_EASING = Easing.out(Easing.cubic);
 
 export const DEFAULT_ACCORDION_HERO_MOVIES: AccordionHeroMovie[] = [
@@ -132,21 +135,21 @@ interface AccordionCardItemProps {
   index: number;
   activeWidth: number;
   narrowWidth: number;
-  isActiveSettled: boolean;
+  showRankBadges: boolean;
   position: SharedValue<number>;
 }
 
 /**
- * Single Accordion card running width, border highlight, and title/pill opacity
- * strictly on the Reanimated UI thread at 60 FPS.
- * Smart Hybrid Liquid Glass is enabled ONLY on the active card's small genre/duration pill.
+ * Single Accordion card running width, border highlight, rank badge offset, and title/pill opacity
+ * strictly on the Reanimated UI thread at 60 FPS (zero React re-renders during drag/snap/tap).
+ * Uses a fixed-width centered cover image inside the clipped card so textures never rescale mid-swipe.
  */
 const AccordionCardItem = React.memo(function AccordionCardItem({
   movie,
   index,
   activeWidth,
   narrowWidth,
-  isActiveSettled,
+  showRankBadges,
   position,
 }: AccordionCardItemProps) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -161,6 +164,12 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
       movie.genres && movie.genres.length > 0 ? movie.genres[0] : 'Kino';
     return `${primaryGenre} • ${formatFanDuration(movie.runtime)}`;
   }, [movie.genres, movie.runtime]);
+
+  const collapsedRankLeft = Math.min(
+    10,
+    Math.max(2, (narrowWidth - RANK_BADGE_SIZE) / 2)
+  );
+  const imageWidth = Math.ceil(activeWidth) + 2;
 
   const animatedCardStyle = useAnimatedStyle(() => {
     const dist = Math.abs(index - position.value);
@@ -183,15 +192,25 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
     };
   }, [index]);
 
+  const animatedRankStyle = useAnimatedStyle(() => {
+    const dist = Math.abs(index - position.value);
+    const t = Math.max(0, 1 - dist);
+    const isFront = dist < 0.35;
+    return {
+      left: collapsedRankLeft + (10 - collapsedRankLeft) * t,
+      borderColor: isFront ? '#1AD2F3' : 'rgba(26, 210, 243, 0.50)',
+    };
+  }, [index, collapsedRankLeft]);
+
   return (
     <Animated.View
       pointerEvents="none"
       style={[styles.card, animatedCardStyle]}
     >
-      {/* Full-Bleed Centered Cover Poster */}
+      {/* Full-Bleed Fixed-Width Centered Poster (zero texture rescaling during width animation) */}
       <Image
         source={imageSource}
-        style={StyleSheet.absoluteFill}
+        style={{ width: imageWidth, height: ACCORDION_BANNER_HEIGHT }}
         contentFit="cover"
         contentPosition="center"
         cachePolicy="memory-disk"
@@ -201,12 +220,19 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
 
       {/* Smooth Dark Bottom Gradient for Crisp Readability */}
       <LinearGradient
-        colors={['transparent', 'rgba(8, 12, 18, 0.32)', 'rgba(8, 12, 18, 0.90)']}
-        locations={[0, 0.5, 1]}
+        colors={['rgba(8, 12, 18, 0.14)', 'rgba(8, 12, 18, 0.32)', 'rgba(8, 12, 18, 0.92)']}
+        locations={[0, 0.48, 1]}
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Active-Only Bottom-Left Title + Smart Hybrid Liquid Glass Genre/Duration Pill */}
+      {/* Crisp Rank Number Pill (1-5) — readable both on narrow strips and expanded active card */}
+      {showRankBadges && (
+        <Animated.View style={[styles.rankBadge, animatedRankStyle]}>
+          <Text style={styles.rankBadgeText}>{index + 1}</Text>
+        </Animated.View>
+      )}
+
+      {/* Active-Only Bottom-Left Title + Genre/Duration Pill (solid translucent obsidian on Android) */}
       <Animated.View
         style={[
           styles.cardFooter,
@@ -219,11 +245,12 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
         </Text>
 
         <HybridGlassSurface
+          zone="badge"
           intensity={18}
           borderRadius={999}
           borderColor="rgba(26, 210, 243, 0.35)"
           tintColor="rgba(8, 12, 18, 0.58)"
-          forceFallback={!isActiveSettled}
+          fallbackColor="rgba(8, 12, 18, 0.86)"
           style={styles.metaPill}
           contentStyle={styles.metaPillContent}
         >
@@ -238,15 +265,17 @@ const AccordionCardItem = React.memo(function AccordionCardItem({
 
 /**
  * 60 FPS Reusable "Accordion" Hero Banner Carousel
- * - Up to 5 movies side by side (6px gap), height 250, borderRadius 22, solid #080C12 background
- * - Active card ~60% width; remaining narrow strips share leftover width equally
- * - UI-thread Reanimated width & opacity interpolation (clamped 0..n-1, no looping, no bounce)
+ * - Up to 5 movies side by side (6px gap), height 184, borderRadius 18, solid #080C12 background
+ * - Active card ~58% width; remaining narrow strips share leftover width equally
+ * - Pure UI-thread Reanimated width, rank & opacity interpolation (zero JS re-renders on drag/tap)
+ * - Fast 190ms cubic ease-out snap (clamped 0..n-1, no looping, no bounce)
  * - Dragging 40% of banner width moves 1 card; tap narrow strip to expand; tap active card to open /movie/[id]
  * - Vertical scroll safe (activeOffsetX [-12, 12], failOffsetY [-10, 10]), no autoplay
  */
 export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
   movies,
   onSelectMovie,
+  showRankBadges = false,
 }: AccordionHeroBannerProps) {
   const { width: screenWidth } = useWindowDimensions();
   const fallbackBannerWidth = Math.max(
@@ -254,7 +283,6 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
     Math.round(screenWidth - HORIZONTAL_PADDING * 2)
   );
   const [measuredWidth, setMeasuredWidth] = useState(fallbackBannerWidth);
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const items = useMemo(() => {
     const source = movies !== undefined ? movies : DEFAULT_ACCORDION_HERO_MOVIES;
@@ -297,18 +325,16 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
   useEffect(() => {
     if (count <= 0) return;
     const maxIdx = Math.max(0, count - 1);
-    if (activeIndex > maxIdx) {
-      setActiveIndex(maxIdx);
-      position.value = maxIdx;
-      startPos.value = maxIdx;
-      didSnap.value = true;
-    } else if (count === 1) {
-      setActiveIndex(0);
+    if (count === 1) {
       position.value = 0;
       startPos.value = 0;
       didSnap.value = true;
+    } else if (position.value > maxIdx) {
+      position.value = maxIdx;
+      startPos.value = maxIdx;
+      didSnap.value = true;
     }
-  }, [count, activeIndex, position, startPos, didSnap]);
+  }, [count, position, startPos, didSnap]);
 
   const handleOpenMovieByIndex = useCallback(
     (idx: number) => {
@@ -363,7 +389,6 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
         duration: ACCORDION_SNAP_DURATION_MS,
         easing: SNAP_EASING,
       });
-      scheduleOnRN(setActiveIndex, target);
     },
     onFinalize: () => {
       'worklet';
@@ -375,7 +400,6 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
           duration: ACCORDION_SNAP_DURATION_MS,
           easing: SNAP_EASING,
         });
-        scheduleOnRN(setActiveIndex, target);
       }
     },
   });
@@ -414,7 +438,6 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
           duration: ACCORDION_SNAP_DURATION_MS,
           easing: SNAP_EASING,
         });
-        scheduleOnRN(setActiveIndex, tappedIdx);
       }
     },
   });
@@ -444,7 +467,7 @@ export const AccordionHeroBanner = React.memo(function AccordionHeroBanner({
               index={index}
               activeWidth={dims.activeWidth}
               narrowWidth={dims.narrowWidth}
-              isActiveSettled={index === activeIndex}
+              showRankBadges={showRankBadges}
               position={position}
             />
           ))}
@@ -460,8 +483,8 @@ const styles = StyleSheet.create({
   outerWrap: {
     width: '100%',
     paddingHorizontal: HORIZONTAL_PADDING,
-    paddingTop: 4,
-    paddingBottom: 8,
+    paddingTop: 2,
+    paddingBottom: 4,
     backgroundColor: '#080C12',
   },
   rowContainer: {
@@ -479,33 +502,54 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#131922',
     position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rankBadge: {
+    position: 'absolute',
+    top: 8,
+    width: RANK_BADGE_SIZE,
+    height: RANK_BADGE_SIZE,
+    borderRadius: RANK_BADGE_SIZE / 2,
+    backgroundColor: 'rgba(8, 12, 18, 0.88)',
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 6,
+  },
+  rankBadgeText: {
+    color: '#1AD2F3',
+    fontSize: 11.5,
+    fontWeight: '900',
+    includeFontPadding: false,
+    textAlign: 'center',
   },
   cardFooter: {
     position: 'absolute',
     left: 0,
     bottom: 0,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
+    paddingHorizontal: 11,
+    paddingBottom: 11,
     alignItems: 'flex-start',
   },
   cardTitle: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
-    lineHeight: 20,
+    lineHeight: 19,
     letterSpacing: 0.1,
   },
   metaPill: {
-    marginTop: 7,
+    marginTop: 5,
     alignSelf: 'flex-start',
   },
   metaPillContent: {
-    paddingHorizontal: 10,
-    paddingVertical: 3.5,
+    paddingHorizontal: 8.5,
+    paddingVertical: 3,
   },
   metaPillText: {
     color: '#E2E8F0',
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '700',
   },
 });

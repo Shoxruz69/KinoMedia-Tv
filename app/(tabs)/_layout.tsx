@@ -78,6 +78,7 @@ function FloatingPillTabBar({ state, navigation }: any) {
     >
       <View style={styles.floatingDockShadow}>
         <HybridGlassSurface
+          zone="dock"
           intensity={22}
           borderRadius={9999}
           borderColor="rgba(255, 255, 255, 0.12)"

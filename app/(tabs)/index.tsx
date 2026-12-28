@@ -166,13 +166,20 @@ export default function HomeScreen() {
     [router]
   );
 
-  const handleOpenCategory = (sectionKey: string, sectionTitle: string) => {
-    if (!canNavigate(`category:${sectionKey}`)) return;
-    router.push({
-      pathname: '/category/[key]',
-      params: { key: sectionKey, title: sectionTitle },
-    });
-  };
+  const handleOpenCategory = React.useCallback(
+    (sectionKey: string, sectionTitle: string) => {
+      if (!canNavigate(`category:${sectionKey}`)) return;
+      router.push({
+        pathname: '/category/[key]',
+        params: { key: sectionKey, title: sectionTitle },
+      });
+    },
+    [router]
+  );
+
+  const handleOpenTopTen = React.useCallback(() => {
+    handleOpenCategory('top-10', 'TOP-10 hafta');
+  }, [handleOpenCategory]);
 
   return (
     <View style={styles.container}>
@@ -188,6 +195,7 @@ export default function HomeScreen() {
           style={[StyleSheet.absoluteFill, { opacity: headerGlassOpacity }]}
         >
           <HybridGlassSurface
+            zone="header"
             intensity={22}
             borderRadius={0}
             borderWidth={0}
@@ -315,12 +323,12 @@ export default function HomeScreen() {
             </ScrollView>
           </View>
 
-          {/* 2b. Section: TOP-10 hafta (Interactive 60 FPS Accordion Showcase) */}
+          {/* 2b. Section: TOP-10 hafta (Compact 60 FPS Accordion Showcase with Rank Badges) */}
           <AccordionTopTen
             title="TOP-10 hafta"
             movies={topTenAccordionMovies}
             onSelectMovie={handleMoviePress}
-            onSeeAllPress={() => handleOpenCategory('top-10', 'TOP-10 hafta')}
+            onSeeAllPress={handleOpenTopTen}
           />
 
           {/* 3. Section: Hozir trendda (Trending Unified Glass Rail) */}

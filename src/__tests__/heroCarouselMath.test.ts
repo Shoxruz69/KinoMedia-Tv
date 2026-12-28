@@ -62,6 +62,8 @@ import {
   HYBRID_GLASS_MIN_INTENSITY,
   HYBRID_GLASS_MAX_INTENSITY,
   HYBRID_GLASS_FALLBACK_BG,
+  HYBRID_GLASS_BADGE_FALLBACK_BG,
+  HYBRID_GLASS_BADGE_BORDER_COLOR,
   HYBRID_GLASS_HEADER_SCROLL_THRESHOLD,
   clampHybridGlassIntensity,
   supportsNativeHybridGlass,
@@ -526,7 +528,7 @@ describe('Fan (Playing-Cards) Hero Banner Math', () => {
     expect(FAN_ROTATION_DEG_PER_CARD).toBe(17);
     expect(FAN_DRAG_WIDTH_RATIO).toBe(0.75);
     expect(FAN_SNAP_THRESHOLD_CARDS).toBe(0.15);
-    expect(FAN_SNAP_DURATION_MS).toBe(280);
+    expect(FAN_SNAP_DURATION_MS).toBe(190);
   });
 
   it('wraps signed distance into [-n/2, n/2] cleanly for infinite looping and small lists', () => {
@@ -613,34 +615,42 @@ describe('Smart Hybrid Liquid Glass Platform Support', () => {
     expect(clampHybridGlassIntensity(Number.NaN)).toBe(20);
   });
 
-  it('enables native blur only on iOS 15+ and Android 12+ (SDK 31+), falling back elsewhere', () => {
-    // iOS 15+
-    expect(supportsNativeHybridGlass('ios', '18.1')).toBe(true);
-    expect(supportsNativeHybridGlass('ios', '15.0')).toBe(true);
-    expect(supportsNativeHybridGlass('ios', '14.8')).toBe(false);
+  it('enables native blur only on iOS 15+ (all zones) and Android 12+ (dock & header only, not card badges)', () => {
+    expect(HYBRID_GLASS_BADGE_FALLBACK_BG).toBe('rgba(8, 12, 18, 0.86)');
+    expect(HYBRID_GLASS_BADGE_BORDER_COLOR).toBe('rgba(26, 210, 243, 0.35)');
 
-    // Android 12+ (API 31+) vs older Android
-    expect(supportsNativeHybridGlass('android', 35)).toBe(true);
-    expect(supportsNativeHybridGlass('android', 31)).toBe(true);
-    expect(supportsNativeHybridGlass('android', 30)).toBe(false);
-    expect(supportsNativeHybridGlass('android', 28)).toBe(false);
-    expect(supportsNativeHybridGlass('android', undefined)).toBe(false);
+    // iOS 15+
+    expect(supportsNativeHybridGlass('ios', '18.1', 'dock')).toBe(true);
+    expect(supportsNativeHybridGlass('ios', '18.1', 'header')).toBe(true);
+    expect(supportsNativeHybridGlass('ios', '18.1', 'badge')).toBe(true);
+    expect(supportsNativeHybridGlass('ios', '15.0', 'dock')).toBe(true);
+    expect(supportsNativeHybridGlass('ios', '14.8', 'dock')).toBe(false);
+
+    // Android 12+ (API 31+): native blur strictly for dock & header; badges use solid obsidian pill
+    expect(supportsNativeHybridGlass('android', 35, 'dock')).toBe(true);
+    expect(supportsNativeHybridGlass('android', 35, 'header')).toBe(true);
+    expect(supportsNativeHybridGlass('android', 35, 'badge')).toBe(false);
+    expect(supportsNativeHybridGlass('android', 31, 'dock')).toBe(true);
+    expect(supportsNativeHybridGlass('android', 31, 'badge')).toBe(false);
+    expect(supportsNativeHybridGlass('android', 30, 'dock')).toBe(false);
+    expect(supportsNativeHybridGlass('android', 28, 'header')).toBe(false);
+    expect(supportsNativeHybridGlass('android', undefined, 'dock')).toBe(false);
 
     // Web / unknown
-    expect(supportsNativeHybridGlass('web', '1.0')).toBe(false);
+    expect(supportsNativeHybridGlass('web', '1.0', 'dock')).toBe(false);
   });
 });
 
 describe('Accordion Hero Banner Math & Small Viewport Layout', () => {
-  it('enforces exact Accordion specification constants', () => {
-    expect(ACCORDION_BANNER_HEIGHT).toBe(250);
+  it('enforces exact compact Accordion specification constants', () => {
+    expect(ACCORDION_BANNER_HEIGHT).toBe(184);
     expect(ACCORDION_CARD_GAP).toBe(6);
-    expect(ACCORDION_CARD_RADIUS).toBe(22);
+    expect(ACCORDION_CARD_RADIUS).toBe(18);
     expect(ACCORDION_MAX_ITEMS).toBe(5);
-    expect(ACCORDION_ACTIVE_RATIO).toBe(0.6);
+    expect(ACCORDION_ACTIVE_RATIO).toBe(0.58);
     expect(ACCORDION_DRAG_WIDTH_RATIO).toBe(0.4);
     expect(ACCORDION_SNAP_THRESHOLD_CARDS).toBe(0.15);
-    expect(ACCORDION_SNAP_DURATION_MS).toBe(280);
+    expect(ACCORDION_SNAP_DURATION_MS).toBe(190);
   });
 
   it('maintains exact total width invariant across all float positions on small phones (320px)', () => {
@@ -651,7 +661,7 @@ describe('Accordion Hero Banner Math & Small Viewport Layout', () => {
       expect(dims.activeWidth).toBeGreaterThan(0);
       expect(dims.narrowWidth).toBeGreaterThan(0);
       if (count > 1) {
-        expect(dims.activeWidth).toBeCloseTo(dims.usableWidth * 0.6);
+        expect(dims.activeWidth).toBeCloseTo(dims.usableWidth * 0.58);
       }
 
       // At ANY fractional position between 0 and count - 1, sum of card widths + gaps === bannerW

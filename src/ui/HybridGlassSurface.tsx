@@ -8,9 +8,12 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import {
+  HybridGlassZone,
   HYBRID_GLASS_DEFAULT_INTENSITY,
   HYBRID_GLASS_FALLBACK_BG,
   HYBRID_GLASS_BORDER_COLOR,
+  HYBRID_GLASS_BADGE_FALLBACK_BG,
+  HYBRID_GLASS_BADGE_BORDER_COLOR,
   clampHybridGlassIntensity,
   supportsNativeHybridGlass,
 } from './hybridGlassSupport';
@@ -18,12 +21,17 @@ import {
 export {
   HYBRID_GLASS_FALLBACK_BG,
   HYBRID_GLASS_BORDER_COLOR,
+  HYBRID_GLASS_BADGE_FALLBACK_BG,
+  HYBRID_GLASS_BADGE_BORDER_COLOR,
   clampHybridGlassIntensity,
   supportsNativeHybridGlass,
 };
+export type { HybridGlassZone };
 
 export interface HybridGlassSurfaceProps {
   children?: React.ReactNode;
+  /** Which of the 3 approved Smart Hybrid zones this surface belongs to. */
+  zone?: HybridGlassZone;
   /** Subtle GPU-friendly blur intensity (clamped to 18-24). */
   intensity?: number;
   borderRadius?: number;
@@ -34,8 +42,7 @@ export interface HybridGlassSurfaceProps {
   /** Fallback surface color when native blur is disabled or unsupported. */
   fallbackColor?: string;
   /**
-   * Forces the solid translucent obsidian fallback (e.g., for dense repeated badges
-   * on Android where spawning 20+ simultaneous native BlurViews would drop frames).
+   * Forces the solid translucent obsidian fallback regardless of OS.
    */
   forceFallback?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -43,41 +50,51 @@ export interface HybridGlassSurfaceProps {
   pointerEvents?: 'box-none' | 'none' | 'box-only' | 'auto';
 }
 
-const CAN_USE_NATIVE_BLUR =
-  Boolean(BlurView) && supportsNativeHybridGlass(Platform.OS, Platform.Version);
+const HAS_BLUR_VIEW = Boolean(BlurView);
 
 /**
  * Smart Hybrid Liquid Glass Surface (strictly for the 3 approved zones):
- * 1. Floating 5-Tab Pill Dock
- * 2. Compact Banner & Poster Pill Badges
- * 3. Sticky / Scrolled Top Header
+ * 1. Floating 5-Tab Pill Dock (zone="dock")
+ * 2. Compact Banner & Poster Pill Badges (zone="badge")
+ * 3. Sticky / Scrolled Top Header (zone="header")
  *
  * Uses subtle GPU-friendly native BlurView (intensity 18-24, tint="dark") on iOS 15+
- * and Android 12+ (`blurMethod="dimezisBlurViewSdk31Plus"`), and falls back cleanly
- * to a crisp translucent obsidian surface (`rgba(17, 24, 34, 0.88)` + hairline border)
- * on older/low-end devices or when blur is unavailable.
+ * and Android 12+ (dock & header only, via `blurMethod="dimezisBlurViewSdk31Plus"`).
+ * On Android small badges and older/low-end devices, falls back cleanly to a solid
+ * translucent obsidian surface with zero GPU blur stutter.
  */
 export const HybridGlassSurface = React.memo(function HybridGlassSurface({
   children,
+  zone = 'dock',
   intensity = HYBRID_GLASS_DEFAULT_INTENSITY,
   borderRadius = 999,
-  borderColor = HYBRID_GLASS_BORDER_COLOR,
+  borderColor,
   borderWidth = 1,
   tintColor = 'rgba(17, 24, 34, 0.62)',
-  fallbackColor = HYBRID_GLASS_FALLBACK_BG,
+  fallbackColor,
   forceFallback = false,
   style,
   contentStyle,
   pointerEvents,
 }: HybridGlassSurfaceProps) {
   const safeIntensity = clampHybridGlassIntensity(intensity);
-  const useNativeBlur = CAN_USE_NATIVE_BLUR && !forceFallback;
+  const useNativeBlur =
+    HAS_BLUR_VIEW &&
+    !forceFallback &&
+    supportsNativeHybridGlass(Platform.OS, Platform.Version, zone);
+
+  const resolvedBorderColor =
+    borderColor ??
+    (zone === 'badge' ? HYBRID_GLASS_BADGE_BORDER_COLOR : HYBRID_GLASS_BORDER_COLOR);
+  const resolvedFallbackColor =
+    fallbackColor ??
+    (zone === 'badge' ? HYBRID_GLASS_BADGE_FALLBACK_BG : HYBRID_GLASS_FALLBACK_BG);
 
   const containerVisualStyle: ViewStyle = {
     borderRadius,
     borderWidth,
-    borderColor,
-    backgroundColor: useNativeBlur ? tintColor : fallbackColor,
+    borderColor: resolvedBorderColor,
+    backgroundColor: useNativeBlur ? tintColor : resolvedFallbackColor,
     overflow: 'hidden',
   };
 

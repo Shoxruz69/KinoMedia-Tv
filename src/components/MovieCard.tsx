@@ -6,7 +6,6 @@ import {
   Pressable,
   ViewStyle,
   Animated,
-  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -171,12 +170,12 @@ export const MovieCard = React.memo(function MovieCard({
 
       {/* 3. Top-Left: Zone 2 Compact Hybrid Glass OBUNA / BEPUL Pill Badge */}
       <HybridGlassSurface
+        zone="badge"
         intensity={18}
         borderRadius={999}
         borderColor={isFree ? 'rgba(26, 210, 243, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
         tintColor="rgba(8, 12, 18, 0.62)"
-        fallbackColor="rgba(8, 12, 18, 0.85)"
-        forceFallback={Platform.OS === 'android'}
+        fallbackColor="rgba(8, 12, 18, 0.86)"
         style={styles.accessBadge}
         contentStyle={styles.accessBadgeInner}
         pointerEvents="none"
@@ -216,12 +215,12 @@ export const MovieCard = React.memo(function MovieCard({
           {movie.title}
         </Text>
         <HybridGlassSurface
+          zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(255, 255, 255, 0.14)"
+          borderColor="rgba(26, 210, 243, 0.35)"
           tintColor="rgba(8, 12, 18, 0.62)"
-          fallbackColor="rgba(8, 12, 18, 0.85)"
-          forceFallback={Platform.OS === 'android'}
+          fallbackColor="rgba(8, 12, 18, 0.86)"
           style={styles.ratingBadge}
           contentStyle={styles.ratingBadgeInner}
         >

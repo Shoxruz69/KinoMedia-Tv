@@ -234,13 +234,15 @@ const FanCardItem = React.memo(function FanCardItem({
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Zone 2: Top-Right Compact Hybrid Glass Rating / 4K Badge */}
+      {/* Zone 2: Top-Right Compact Hybrid Glass Rating / 4K Badge (solid obsidian pill on Android for 60 FPS) */}
       <View style={styles.topBadgesRow}>
         <HybridGlassSurface
+          zone="badge"
           intensity={18}
           borderRadius={999}
-          borderColor="rgba(255, 255, 255, 0.16)"
+          borderColor="rgba(26, 210, 243, 0.35)"
           tintColor="rgba(8, 12, 18, 0.56)"
+          fallbackColor="rgba(8, 12, 18, 0.86)"
           contentStyle={styles.topBadgeContent}
         >
           <Ionicons name="star" size={10} color="#F5B041" />
@@ -258,10 +260,12 @@ const FanCardItem = React.memo(function FanCardItem({
           {movie.title}
         </Text>
         <HybridGlassSurface
+          zone="badge"
           intensity={18}
           borderRadius={999}
           borderColor="rgba(26, 210, 243, 0.35)"
           tintColor="rgba(8, 12, 18, 0.58)"
+          fallbackColor="rgba(8, 12, 18, 0.86)"
           style={styles.hybridMetaPill}
           contentStyle={styles.hybridMetaPillContent}
         >
