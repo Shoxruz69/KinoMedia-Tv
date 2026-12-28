@@ -8,6 +8,7 @@ import {
   Modal,
   ScrollView,
   BackHandler,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -87,7 +88,7 @@ export default function SearchScreen() {
 
   // Android Hardware BackHandler: close Filter sheet cleanly before navigating back
   useEffect(() => {
-    if (!filterModalVisible) return;
+    if (Platform.OS === 'web' || !filterModalVisible) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       setFilterModalVisible(false);
       return true;
@@ -390,78 +391,79 @@ export default function SearchScreen() {
                 const isFav = favorites.includes(movie.id);
 
                 return (
-                  <Pressable
-                    key={movie.id}
-                    onPress={() => handleMoviePress(movie)}
-                    style={styles.rankingCard}
-                    accessibilityRole="button"
-                    accessibilityLabel={`#${rankNumber} ${movie.title}`}
-                  >
-                    {/* Rank Number */}
-                    <View style={styles.rankCol}>
-                      <Text
-                        style={[
-                          styles.rankText,
-                          isRankOne && styles.rankTextGold,
-                          !isRankOne && isTopThree && styles.rankTextCyan,
-                        ]}
-                      >
-                        #{rankNumber}
-                      </Text>
-                    </View>
-
-                    {/* Poster Thumbnail */}
-                    <View style={styles.rankingPosterWrap}>
-                      <Image
-                        source={{ uri: movie.posterBg }}
-                        style={styles.rankingPosterImage}
-                        contentFit="cover"
-                        transition={200}
-                      />
-                    </View>
-
-                    {/* Movie Information */}
-                    <View style={styles.rankingInfoCol}>
-                      <Text style={styles.rankingTitle} numberOfLines={1}>
-                        {movie.title}
-                      </Text>
-                      <Text style={styles.rankingSubtitle} numberOfLines={1}>
-                        {movie.bilingualSubtitle}
-                      </Text>
-
-                      <View style={styles.rankingMetaRow}>
-                        {/* Rating Pill */}
-                        <View style={styles.ratingPill}>
-                          <Ionicons name="star" size={11} color="#FFB95F" />
-                          <Text style={styles.ratingText}>
-                            {' '}{movie.rating.toFixed(1)}
-                          </Text>
-                        </View>
-
-                        {/* Tier Badge */}
-                        <View
+                  <View key={movie.id} style={styles.rankingCard}>
+                    <Pressable
+                      onPress={() => handleMoviePress(movie)}
+                      style={styles.rankingCardMain}
+                      accessibilityRole="button"
+                      accessibilityLabel={`#${rankNumber} ${movie.title}`}
+                    >
+                      {/* Rank Number */}
+                      <View style={styles.rankCol}>
+                        <Text
                           style={[
-                            styles.tierBadge,
-                            movie.tier === 'OBUNA' ? styles.tierBadgeObuna : styles.tierBadgeBepul,
+                            styles.rankText,
+                            isRankOne && styles.rankTextGold,
+                            !isRankOne && isTopThree && styles.rankTextCyan,
                           ]}
                         >
-                          <Text
-                            style={[
-                              styles.tierText,
-                              movie.tier === 'OBUNA' ? styles.tierTextObuna : styles.tierTextBepul,
-                            ]}
-                          >
-                            {movie.tier}
-                          </Text>
-                        </View>
-
-                        <Text style={styles.rankingYearGenre}>
-                          {movie.year} • {movie.genres[0]}
+                          #{rankNumber}
                         </Text>
                       </View>
-                    </View>
 
-                    {/* Favorite Heart Button */}
+                      {/* Poster Thumbnail */}
+                      <View style={styles.rankingPosterWrap}>
+                        <Image
+                          source={{ uri: movie.posterBg }}
+                          style={styles.rankingPosterImage}
+                          contentFit="cover"
+                          transition={200}
+                        />
+                      </View>
+
+                      {/* Movie Information */}
+                      <View style={styles.rankingInfoCol}>
+                        <Text style={styles.rankingTitle} numberOfLines={1}>
+                          {movie.title}
+                        </Text>
+                        <Text style={styles.rankingSubtitle} numberOfLines={1}>
+                          {movie.bilingualSubtitle}
+                        </Text>
+
+                        <View style={styles.rankingMetaRow}>
+                          {/* Rating Pill */}
+                          <View style={styles.ratingPill}>
+                            <Ionicons name="star" size={11} color="#FFB95F" />
+                            <Text style={styles.ratingText}>
+                              {' '}{movie.rating.toFixed(1)}
+                            </Text>
+                          </View>
+
+                          {/* Tier Badge */}
+                          <View
+                            style={[
+                              styles.tierBadge,
+                              movie.tier === 'OBUNA' ? styles.tierBadgeObuna : styles.tierBadgeBepul,
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.tierText,
+                                movie.tier === 'OBUNA' ? styles.tierTextObuna : styles.tierTextBepul,
+                              ]}
+                            >
+                              {movie.tier}
+                            </Text>
+                          </View>
+
+                          <Text style={styles.rankingYearGenre}>
+                            {movie.year} • {movie.genres[0]}
+                          </Text>
+                        </View>
+                      </View>
+                    </Pressable>
+
+                    {/* Favorite Heart Button (Sibling to avoid nested <button> on Web) */}
                     <Pressable
                       onPress={e => handleToggleFav(e, movie.id)}
                       style={styles.rankingFavBtn}
@@ -471,10 +473,10 @@ export default function SearchScreen() {
                       <Ionicons
                         name={isFav ? 'heart' : 'heart-outline'}
                         size={20}
-                        color={isFav ? '#FF4D6D' : 'rgba(255, 255, 255, 0.45)'}
+                        color={isFav ? '#FF4D6D' : 'rgba(246, 239, 228, 0.55)'}
                       />
                     </Pressable>
-                  </Pressable>
+                  </View>
                 );
               })}
             </View>
@@ -811,6 +813,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(107, 31, 46, 0.28)',
     borderRadius: 16,
     padding: 10,
+    gap: 12,
+  },
+  rankingCardMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
   },
   rankCol: {

@@ -19,6 +19,11 @@ export interface DownloadItem {
   status: 'downloading' | 'paused' | 'completed' | 'failed';
 }
 
+export type VideoQualitySetting = '4K HDR' | '1080p' | '720p' | 'Avtomatik';
+export type AudioFormatSetting = 'Dolby Atmos' | '5.1 Surround' | 'Stereo';
+export type FrameRateSetting = '60 fps' | '24 fps';
+export type SubtitleSizeSetting = 'Kichik' | "O'rta" | 'Katta';
+
 export interface AppSettings {
   language: SupportedLanguage;
   dataSaver: boolean;
@@ -27,6 +32,10 @@ export interface AppSettings {
   defaultSubtitleLang: 'uz' | 'ru' | 'en' | 'off';
   notificationsEnabled: boolean;
   watchlistReminders: boolean;
+  videoQuality?: VideoQualitySetting;
+  audioFormat?: AudioFormatSetting;
+  frameRate?: FrameRateSetting;
+  subtitleSize?: SubtitleSizeSetting;
 }
 
 interface AppState {
@@ -55,13 +64,18 @@ interface AppState {
   setUser: (user: User | null) => void;
   setProfiles: (profiles: Profile[]) => void;
   setActiveProfile: (profile: Profile | null) => void;
+  updateActiveProfile: (
+    patch: Partial<Pick<Profile, 'name' | 'avatar' | 'isKids' | 'maxAge'>>
+  ) => void;
   setSelectedWallpaper: (key: string) => void;
   toggleWatchlist: (movieId: string) => void;
   toggleFavorite: (movieId: string) => void;
   addDownload: (item: DownloadItem) => void;
   updateDownloadProgress: (id: string, progress: number, status?: DownloadItem['status']) => void;
   removeDownload: (id: string) => void;
+  clearDownloads: () => void;
   saveLocalProgress: (movieId: string, positionSeconds: number, durationSeconds: number, isCompleted?: boolean) => void;
+  clearWatchHistory: () => void;
   updateSettings: (newSettings: Partial<AppSettings>) => void;
   logout: () => Promise<void>;
 }
@@ -84,6 +98,10 @@ export const useAppStore = create<AppState>()(
         defaultSubtitleLang: 'uz',
         notificationsEnabled: true,
         watchlistReminders: true,
+        videoQuality: '1080p',
+        audioFormat: 'Dolby Atmos',
+        frameRate: '60 fps',
+        subtitleSize: "O'rta",
       },
       selectedWallpaper: 'wallpaper-interstellar',
 
@@ -107,6 +125,29 @@ export const useAppStore = create<AppState>()(
         });
       },
       setActiveProfile: activeProfile => set({ activeProfile }),
+
+      updateActiveProfile: patch => {
+        const current = get().activeProfile;
+        const user = get().user;
+        const updated: Profile = current
+          ? { ...current, ...patch }
+          : {
+              id: 'local-profile',
+              userId: user?.id || 'guest',
+              name: patch.name?.trim() || 'Foydalanuvchi',
+              avatar: patch.avatar || 'avatar:cinema',
+              isKids: patch.isKids ?? false,
+              maxAge: patch.maxAge ?? 18,
+            };
+        const existingProfiles = get().profiles;
+        const hasExisting = existingProfiles.some(p => p.id === updated.id);
+        set({
+          activeProfile: updated,
+          profiles: hasExisting
+            ? existingProfiles.map(p => (p.id === updated.id ? updated : p))
+            : [...existingProfiles, updated],
+        });
+      },
 
       toggleWatchlist: movieId => {
         const current = get().watchlist;
@@ -151,6 +192,10 @@ export const useAppStore = create<AppState>()(
         set({ downloads: get().downloads.filter(d => d.id !== id) });
       },
 
+      clearDownloads: () => {
+        set({ downloads: [] });
+      },
+
       saveLocalProgress: (movieId, positionSeconds, durationSeconds, isCompleted = false) => {
         const current = get().watchProgress;
         set({
@@ -164,6 +209,10 @@ export const useAppStore = create<AppState>()(
             },
           },
         });
+      },
+
+      clearWatchHistory: () => {
+        set({ watchProgress: {} });
       },
 
       updateSettings: newSettings => {

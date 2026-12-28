@@ -22,7 +22,8 @@ function getLanIp() {
 const lanIp = getLanIp();
 const expoUrl = `exp://${lanIp}:8081`;
 const metroHttpUrl = `http://${lanIp}:8081`;
-const apiHttpUrl = `http://${lanIp}:4000/api/v1`;
+const apiPort = process.env.PORT || 4001;
+const apiHttpUrl = `http://${lanIp}:${apiPort}/api/v1`;
 
 console.log('\n======================================================');
 console.log('       🎬 KADR MOBILE — EXPO GO ULASH KODI');

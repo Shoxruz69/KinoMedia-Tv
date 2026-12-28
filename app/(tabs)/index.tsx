@@ -7,6 +7,7 @@ import {
   Animated,
   Pressable,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -25,11 +26,12 @@ import { Row } from '../../src/components/Row';
 import { RowSkeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
 import { fetchHomeFeed, apiMovieToCatalogMovie, mergeMoviesById } from '../../src/api/catalog';
-import { getMoviesByCategory, getTop10WeeklyMovies } from '../../src/data/kadrCatalog';
+import { getCatalogMovie, getMoviesByCategory, getTop10WeeklyMovies } from '../../src/data/kadrCatalog';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../../src/utils/safeNavigation';
+import { formatRemainingTime as formatLocalRemainingTime } from '../../src/utils/userStats';
 
 const CONTINUE_WATCHING_FALLBACK = [
   {
@@ -78,6 +80,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
 
   const activeProfile = useAppStore(s => s.activeProfile);
+  const watchProgress = useAppStore(s => s.watchProgress);
   const scrollY = useRef(new Animated.Value(0)).current;
   const headerBarHeight = insets.top + 56;
 
@@ -94,7 +97,7 @@ export default function HomeScreen() {
     () =>
       Animated.event(
         [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-        { useNativeDriver: true }
+        { useNativeDriver: Platform.OS !== 'web' }
       ),
     [scrollY]
   );
@@ -139,6 +142,38 @@ export default function HomeScreen() {
   }, [trendingMovies]);
 
   const continueWatchingItems = React.useMemo(() => {
+    const localItems = Object.entries(watchProgress)
+      .filter(([, entry]) => entry && entry.positionSeconds > 0 && !entry.isCompleted)
+      .sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0))
+      .map(([movieId, entry]) => {
+        const catalogMovie = getCatalogMovie(movieId);
+        const effectiveDuration =
+          entry.durationSeconds > 0
+            ? entry.durationSeconds
+            : (catalogMovie?.runtime || 0) * 60;
+        const progress =
+          effectiveDuration > 0
+            ? Math.min(0.95, Math.max(0.05, entry.positionSeconds / effectiveDuration))
+            : 0.1;
+        return {
+          id: movieId,
+          title: catalogMovie?.title || movieId,
+          progress,
+          remaining: formatLocalRemainingTime(
+            entry.positionSeconds,
+            effectiveDuration,
+            entry.isCompleted
+          ),
+          image: catalogMovie?.posterBg?.startsWith('http')
+            ? { uri: catalogMovie.posterBg }
+            : localArt['wallpaper-dune'],
+        };
+      });
+
+    if (localItems.length > 0) {
+      return localItems;
+    }
+
     if (data?.continueWatching && data.continueWatching.length > 0) {
       return data.continueWatching.map(item => ({
         id: item.movie.id,
@@ -154,7 +189,7 @@ export default function HomeScreen() {
       }));
     }
     return CONTINUE_WATCHING_FALLBACK;
-  }, [data?.continueWatching]);
+  }, [data?.continueWatching, watchProgress]);
 
   const handleMoviePress = React.useCallback(
     (movieId: string) => {

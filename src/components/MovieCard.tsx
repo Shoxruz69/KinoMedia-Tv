@@ -6,6 +6,7 @@ import {
   Pressable,
   ViewStyle,
   Animated,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -77,13 +78,13 @@ export const MovieCard = React.memo(function MovieCard({
         toValue: 1.25,
         friction: 3,
         tension: 140,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
         friction: 5,
         tension: 100,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }),
     ]).start();
 
@@ -132,65 +133,94 @@ export const MovieCard = React.memo(function MovieCard({
   };
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={`${movie.title}, reyting ${movie.rating || 8.8}`}
-      style={({ pressed }) => [
-        styles.outerCard,
-        { width, height },
-        pressed && styles.pressed,
-        style,
-      ]}
-    >
-      {/* 1. Full-Bleed Poster Image (Memory-Disk Cached for Instant 3-Col Scroll) */}
-      <Image
-        source={getPosterSource()}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        cachePolicy="memory-disk"
-        recyclingKey={movie.id}
-        priority="high"
-        transition={120}
-        onError={() => setImageError(true)}
-      />
-
-      {/* 2. Editorial Deep Burgundy Bottom Gradient Scrim for Legibility */}
-      <LinearGradient
-        colors={[
-          'transparent',
-          'rgba(84, 22, 34, 0.42)',
-          'rgba(54, 15, 24, 0.82)',
-          'rgba(36, 11, 17, 0.96)',
-        ]}
-        locations={[0, 0.32, 0.68, 1]}
-        style={styles.bottomGradientScrim}
-        pointerEvents="none"
-      />
-
-      {/* 3. Top-Left: Zone 2 Compact Hybrid Glass OBUNA / BEPUL Pill Badge */}
-      <HybridGlassSurface
-        zone="badge"
-        intensity={18}
-        borderRadius={999}
-        borderColor={isFree ? 'rgba(133, 206, 209, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
-        tintColor="rgba(107, 31, 46, 0.72)"
-        fallbackColor="rgba(84, 22, 34, 0.88)"
-        style={styles.accessBadge}
-        contentStyle={styles.accessBadgeInner}
-        pointerEvents="none"
+    <View style={[styles.outerCard, { width, height }, style]}>
+      <Pressable
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={`${movie.title}, reyting ${movie.rating || 8.8}`}
+        style={({ pressed }) => [styles.cardPressable, pressed && styles.pressed]}
       >
-        <Text
-          style={[
-            styles.accessBadgeText,
-            isFree ? styles.accessTextFree : styles.accessTextSub,
-          ]}
-        >
-          {isFree ? 'BEPUL' : 'OBUNA'}
-        </Text>
-      </HybridGlassSurface>
+        {/* 1. Full-Bleed Poster Image (Memory-Disk Cached for Instant 3-Col Scroll) */}
+        <Image
+          source={getPosterSource()}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={movie.id}
+          priority="high"
+          transition={120}
+          onError={() => setImageError(true)}
+        />
 
-      {/* 4. Top-Right: Favorite Heart Button (Adds to / Removes from Sevimlilar) */}
+        {/* 2. Editorial Deep Burgundy Bottom Gradient Scrim for Legibility */}
+        <LinearGradient
+          colors={[
+            'transparent',
+            'rgba(84, 22, 34, 0.42)',
+            'rgba(54, 15, 24, 0.82)',
+            'rgba(36, 11, 17, 0.96)',
+          ]}
+          locations={[0, 0.32, 0.68, 1]}
+          style={styles.bottomGradientScrim}
+          pointerEvents="none"
+        />
+
+        {/* 3. Top-Left: Zone 2 Compact Hybrid Glass OBUNA / BEPUL Pill Badge */}
+        <HybridGlassSurface
+          zone="badge"
+          intensity={18}
+          borderRadius={999}
+          borderColor={isFree ? 'rgba(133, 206, 209, 0.55)' : 'rgba(245, 176, 65, 0.55)'}
+          tintColor="rgba(107, 31, 46, 0.72)"
+          fallbackColor="rgba(84, 22, 34, 0.88)"
+          style={styles.accessBadge}
+          contentStyle={styles.accessBadgeInner}
+          pointerEvents="none"
+        >
+          <Text
+            style={[
+              styles.accessBadgeText,
+              isFree ? styles.accessTextFree : styles.accessTextSub,
+            ]}
+          >
+            {isFree ? 'BEPUL' : 'OBUNA'}
+          </Text>
+        </HybridGlassSurface>
+
+        {/* 5. Bottom INSIDE Card: Movie Title + Zone 2 Compact Hybrid Glass Rating Pill */}
+        <View style={styles.bottomInfoWrap} pointerEvents="none">
+          <Text style={styles.movieTitle} numberOfLines={2}>
+            {movie.title}
+          </Text>
+          <HybridGlassSurface
+            zone="badge"
+            intensity={18}
+            borderRadius={999}
+            borderColor="rgba(133, 206, 209, 0.42)"
+            tintColor="rgba(107, 31, 46, 0.72)"
+            fallbackColor="rgba(84, 22, 34, 0.88)"
+            style={styles.ratingBadge}
+            contentStyle={styles.ratingBadgeInner}
+          >
+            <Ionicons name="star" size={10} color="#F5B041" />
+            <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
+          </HybridGlassSurface>
+        </View>
+
+        {/* Optional Progress Bar (for Continue Watching Rail) */}
+        {typeof progressPercent === 'number' && progressPercent > 0 && (
+          <View style={styles.progressBarTrack}>
+            <View
+              style={[
+                styles.progressBarFill,
+                { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
+              ]}
+            />
+          </View>
+        )}
+      </Pressable>
+
+      {/* 4. Top-Right: Favorite Heart Button (Sibling to avoid nested <button> on Web) */}
       <Pressable
         onPress={handleFavorite}
         style={styles.heartButton}
@@ -208,39 +238,7 @@ export const MovieCard = React.memo(function MovieCard({
           />
         </Animated.View>
       </Pressable>
-
-      {/* 5. Bottom INSIDE Card: Movie Title + Zone 2 Compact Hybrid Glass Rating Pill */}
-      <View style={styles.bottomInfoWrap} pointerEvents="none">
-        <Text style={styles.movieTitle} numberOfLines={2}>
-          {movie.title}
-        </Text>
-        <HybridGlassSurface
-          zone="badge"
-          intensity={18}
-          borderRadius={999}
-          borderColor="rgba(133, 206, 209, 0.42)"
-          tintColor="rgba(107, 31, 46, 0.72)"
-          fallbackColor="rgba(84, 22, 34, 0.88)"
-          style={styles.ratingBadge}
-          contentStyle={styles.ratingBadgeInner}
-        >
-          <Ionicons name="star" size={10} color="#F5B041" />
-          <Text style={styles.ratingText}>{(movie.rating || 8.8).toFixed(1)}</Text>
-        </HybridGlassSurface>
-      </View>
-
-      {/* Optional Progress Bar (for Continue Watching Rail) */}
-      {typeof progressPercent === 'number' && progressPercent > 0 && (
-        <View style={styles.progressBarTrack}>
-          <View
-            style={[
-              styles.progressBarFill,
-              { width: `${Math.min(Math.round(progressPercent * 100), 100)}%` },
-            ]}
-          />
-        </View>
-      )}
-    </Pressable>
+    </View>
   );
 });
 
@@ -258,6 +256,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 4,
+  },
+  cardPressable: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
   },
   pressed: {
     opacity: 0.90,

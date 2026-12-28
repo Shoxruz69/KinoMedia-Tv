@@ -92,8 +92,14 @@ export default function WatchScreen() {
     enabled: !!id,
   });
 
-  // Calculate stream source
-  const streamUrl = movie?.streamUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  // Calculate stream source (use native MP4 fallback on Web where Chrome lacks native HLS)
+  const rawStreamUrl = movie?.streamUrl || 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  const webFallbackMp4 =
+    movie?.downloadUrl || 'https://www.w3schools.com/html/mov_bbb.mp4';
+  const streamUrl =
+    Platform.OS === 'web' && rawStreamUrl.endsWith('.m3u8')
+      ? webFallbackMp4
+      : rawStreamUrl;
 
   // Initialize expo-video player
   const player = useVideoPlayer(streamUrl, p => {
@@ -105,11 +111,16 @@ export default function WatchScreen() {
         p.currentTime = parsedT;
       }
     }
-    p.play();
+    try {
+      p.play();
+    } catch {
+      // Autoplay may be blocked on web until user interaction
+    }
   });
 
-  // Keep screen awake while player is mounted & monitor orientation
+  // Keep screen awake while player is mounted & monitor orientation (native only)
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     activateKeepAwakeAsync().catch(() => { });
     const sub = ScreenOrientation.addOrientationChangeListener(evt => {
       const isLand =
@@ -137,7 +148,7 @@ export default function WatchScreen() {
 
   // Android Hardware BackHandler: close player settings sheet first
   useEffect(() => {
-    if (!settingsModalVisible) return;
+    if (Platform.OS === 'web' || !settingsModalVisible) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       setSettingsModalVisible(false);
       return true;
@@ -187,23 +198,28 @@ export default function WatchScreen() {
     return () => clearInterval(interval);
   }, [player, sleepTimerMinutes]);
 
-  // Local progress save (every 5 seconds — reads player clock directly without re-rendering WatchScreen)
+  // Local progress save (every 5 seconds + on unmount — reads player clock directly without re-rendering WatchScreen)
   useEffect(() => {
     if (!id || !player) return;
-    const saveTimer = setInterval(() => {
+    const persistProgress = () => {
       try {
         const cur = player.currentTime || 0;
-        const dur = player.duration || 0;
-        if (cur > 0 && dur > 0) {
+        const dur = player.duration || (movie?.runtime ? movie.runtime * 60 : 0);
+        if (cur > 0) {
           saveLocalProgress(id, cur, dur);
         }
       } catch {
         // ignore player detach
       }
-    }, 5000);
+    };
 
-    return () => clearInterval(saveTimer);
-  }, [id, player, saveLocalProgress]);
+    const saveTimer = setInterval(persistProgress, 5000);
+
+    return () => {
+      clearInterval(saveTimer);
+      persistProgress();
+    };
+  }, [id, player, movie?.runtime, saveLocalProgress]);
 
   // Backend progress sync (every 30 seconds — matches PUT /me/progress/:movieId contract)
   useEffect(() => {
@@ -240,7 +256,7 @@ export default function WatchScreen() {
       Animated.timing(controlsOpacity, {
         toValue: 0,
         duration: 300,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start(() => setControlsVisible(false));
     }, 3500);
   }, [controlsOpacity, player]);
@@ -250,7 +266,7 @@ export default function WatchScreen() {
       Animated.timing(controlsOpacity, {
         toValue: 0,
         duration: 250,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start(() => setControlsVisible(false));
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     } else {
@@ -258,7 +274,7 @@ export default function WatchScreen() {
       Animated.timing(controlsOpacity, {
         toValue: 1,
         duration: 250,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start(() => resetHideTimer());
     }
   }, [controlsVisible, controlsOpacity, resetHideTimer]);
@@ -376,9 +392,15 @@ export default function WatchScreen() {
 
   const handleBack = async () => {
     if (isLandscape) {
-      try {
-        await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-      } catch { }
+      if (Platform.OS !== 'web') {
+        try {
+          await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+        } catch { }
+      } else if (typeof document !== 'undefined' && document.fullscreenElement) {
+        try {
+          await document.exitFullscreen?.();
+        } catch { }
+      }
       setIsLandscape(false);
     }
     if (router.canGoBack()) {

@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeights.semibold,
   },
   unselectedText: {
-    color: colors.textMuted,
+    color: colors.onCard,
   },
   selectedText: {
     color: colors.textDark,

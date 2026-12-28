@@ -28,7 +28,14 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use(cors());
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Profile-Id'],
+  })
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
@@ -92,14 +99,26 @@ function getLanIp(): string {
   return 'localhost';
 }
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 4001;
 
 if (process.env.NODE_ENV !== 'test') {
-  server.listen(Number(PORT), '0.0.0.0', () => {
+  const handleListenError = (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `❌ Port ${PORT} allaqachon boshqa dastur tomonidan band qilingan! Oldingi serverni yoping yoki PORT=4001 bilan ishga tushiring.`
+      );
+      process.exit(1);
+    }
+    throw err;
+  };
+  server.on('error', handleListenError);
+  wss.on('error', handleListenError);
+
+  server.listen(Number(PORT), () => {
     const lanIp = getLanIp();
-    console.log(`🎬 KinoMedia Tv Server running on http://0.0.0.0:${PORT} (LAN: http://${lanIp}:${PORT})`);
+    console.log(`🎬 KinoMedia Tv Server running on http://localhost:${PORT} (LAN: http://${lanIp}:${PORT})`);
     console.log(`🛡️ Admin Studio URL: http://localhost:${PORT}/admin`);
-    console.log(`⚡ WebSocket listening on ws://0.0.0.0:${PORT} (LAN: ws://${lanIp}:${PORT})`);
+    console.log(`⚡ WebSocket listening on ws://localhost:${PORT} (LAN: ws://${lanIp}:${PORT})`);
     console.log(`📱 Expo Go URL: exp://${lanIp}:8081`);
     console.log(`📱 QR kodni ko'rish uchun: npm run qr`);
   });

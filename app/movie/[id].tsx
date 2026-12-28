@@ -8,6 +8,7 @@ import {
   Share,
   Alert,
   BackHandler,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -132,7 +133,7 @@ export default function MovieDetailScreen() {
 
   // Android Hardware BackHandler: close open Genre or Seasons modal before navigating back
   useEffect(() => {
-    if (!selectedGenreModal && !seasonsModalVisible) return;
+    if (Platform.OS === 'web' || (!selectedGenreModal && !seasonsModalVisible)) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (seasonsModalVisible) {
         setSeasonsModalVisible(false);
@@ -293,10 +294,10 @@ export default function MovieDetailScreen() {
       posterBg: movie?.posterBg || catalogMovie?.posterBg || '',
       localUri:
         movie?.downloadUrl ||
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'https://www.w3schools.com/html/mov_bbb.mp4',
       remoteUrl:
         movie?.downloadUrl ||
-        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'https://www.w3schools.com/html/mov_bbb.mp4',
       sizeBytes: 157286400,
       formattedSize: '150 MB',
       downloadedAt: Date.now(),
