@@ -29,8 +29,14 @@ import { SupportedLanguage } from '../../src/i18n';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { localArt } from '../../assets/art';
 import { getCatalogMovie } from '../../src/data/kadrCatalog';
-import { radii } from '../../src/theme/tokens';
 import { canNavigate } from '../../src/utils/safeNavigation';
+import {
+  ImpactFeedbackStyle,
+  NotificationFeedbackType,
+  safeHapticImpact,
+  safeHapticNotification,
+  safeHapticSelection,
+} from '../../src/utils/haptics';
 import {
   formatOfflineStorage,
   formatRemainingTime,
@@ -81,12 +87,12 @@ interface AvatarPreset {
 
 const AVATAR_PRESETS: AvatarPreset[] = [
   { id: 'avatar:cinema', label: 'Kino', icon: 'film', colors: ['#85CED1', '#3B8E93'] },
-  { id: 'avatar:star', label: 'Yulduz', icon: 'sparkles', colors: ['#FFB95F', '#D97706'] },
-  { id: 'avatar:rocket', label: 'Kosmos', icon: 'rocket', colors: ['#6366F1', '#312E81'] },
-  { id: 'avatar:flame', label: 'Olov', icon: 'flame', colors: ['#FB7185', '#BE123C'] },
+  { id: 'avatar:star', label: 'Yulduz', icon: 'sparkles', colors: ['#F5B041', '#B45309'] },
+  { id: 'avatar:rocket', label: 'Kosmos', icon: 'rocket', colors: ['#6B1F2E', '#3D1019'] },
+  { id: 'avatar:flame', label: 'Olov', icon: 'flame', colors: ['#FB7185', '#9F1239'] },
   { id: 'avatar:planet', label: 'Sayyora', icon: 'planet', colors: ['#2DD4BF', '#0F766E'] },
-  { id: 'avatar:crown', label: 'VIP', icon: 'ribbon', colors: ['#FBBF24', '#92400E'] },
-  { id: 'avatar:heart', label: 'Sevimli', icon: 'heart', colors: ['#F43F5E', '#881337'] },
+  { id: 'avatar:crown', label: 'VIP', icon: 'ribbon', colors: ['#F5B041', '#92400E'] },
+  { id: 'avatar:heart', label: 'Sevimli', icon: 'heart', colors: ['#E11D48', '#881337'] },
   { id: 'avatar:game', label: 'Geymer', icon: 'game-controller', colors: ['#85CED1', '#541622'] },
 ];
 
@@ -125,7 +131,6 @@ export default function ProfileScreen() {
 
   const user = useAppStore(s => s.user);
   const activeProfile = useAppStore(s => s.activeProfile);
-  const profiles = useAppStore(s => s.profiles);
   const favorites = useAppStore(s => s.favorites);
   const watchlist = useAppStore(s => s.watchlist);
   const downloads = useAppStore(s => s.downloads);
@@ -153,15 +158,16 @@ export default function ProfileScreen() {
     return () => sub.remove();
   }, [activeSheet]);
 
-  // Derived real settings (persisted in Zustand)
-  const videoQuality: VideoQualitySetting = settings.videoQuality || (settings.dataSaver ? '720p' : '1080p');
+  // Persisted settings
+  const videoQuality: VideoQualitySetting =
+    settings.videoQuality || (settings.dataSaver ? '720p' : '1080p');
   const audioFormat: AudioFormatSetting = settings.audioFormat || 'Dolby Atmos';
   const frameRate: FrameRateSetting = settings.frameRate || '60 fps';
   const subtitleSize: SubtitleSizeSetting = settings.subtitleSize || "O'rta";
   const currentLang = settings.language || 'uz';
   const currentSubLang = settings.defaultSubtitleLang || 'uz';
 
-  // Derived real profile identity
+  // Real identity
   const isLoggedIn = Boolean(user);
   const displayName =
     activeProfile?.name?.trim() ||
@@ -170,7 +176,7 @@ export default function ProfileScreen() {
 
   const accountSubtitle = isLoggedIn
     ? user?.phone || (user?.telegramUsername ? `@${user.telegramUsername}` : 'KinoMedia hisobi')
-    : "Hisobga kirib ma'lumotlarni sinxronlang";
+    : 'Mehmon rejimi • Hisobga kirilmagan';
 
   const avatarUri =
     activeProfile?.avatar && activeProfile.avatar.startsWith('http')
@@ -178,12 +184,11 @@ export default function ProfileScreen() {
       : null;
   const activePreset = getAvatarPreset(activeProfile?.avatar);
 
-  // Derived real user metrics
+  // Real user stats
   const favoritesCount = useMemo(
     () => new Set([...favorites, ...watchlist]).size,
     [favorites, watchlist]
   );
-
   const totalWatchedSeconds = useMemo(
     () => getTotalWatchedSeconds(watchProgress),
     [watchProgress]
@@ -271,6 +276,7 @@ export default function ProfileScreen() {
 
   // Handlers
   const openEditProfile = () => {
+    safeHapticSelection();
     setEditName(activeProfile?.name || (isLoggedIn ? displayName : ''));
     setEditAvatar(activeProfile?.avatar || 'avatar:cinema');
     setActiveSheet('edit');
@@ -278,6 +284,7 @@ export default function ProfileScreen() {
 
   const handleSaveProfile = () => {
     const cleanedName = editName.trim() || (isLoggedIn ? 'Foydalanuvchi' : 'Mehmon');
+    safeHapticNotification(NotificationFeedbackType.Success);
     updateActiveProfile({
       name: cleanedName,
       avatar: editAvatar,
@@ -287,6 +294,7 @@ export default function ProfileScreen() {
 
   const handleOpenRoute = (routeKey: string, pathname: string) => {
     if (!canNavigate(routeKey, 500)) return;
+    safeHapticSelection();
     router.push(pathname as any);
   };
 
@@ -301,1339 +309,1191 @@ export default function ProfileScreen() {
   };
 
   const handleRemoveDownload = (id: string) => {
+    safeHapticImpact(ImpactFeedbackStyle.Medium);
     removeDownload(id);
   };
 
   const handleClearAllDownloads = () => {
+    safeHapticNotification(NotificationFeedbackType.Warning);
     clearDownloads();
   };
 
   const handleClearHistory = () => {
+    safeHapticNotification(NotificationFeedbackType.Warning);
     clearWatchHistory();
   };
 
   const handlePerformLogout = async () => {
+    safeHapticNotification(NotificationFeedbackType.Warning);
     setActiveSheet(null);
     await logout();
     router.replace('/(auth)/welcome');
   };
 
   return (
-    <View style={styles.container}>
-        {/* 1. Compact Header with Profile Switcher */}
-        <View style={[styles.header, { paddingTop: insets.top }]}>
-          <View style={styles.headerInner}>
-            <KinoMediaLogo size={34} />
-            <Pressable
-              onPress={() => handleOpenRoute('route:profiles', '/(auth)/profiles')}
-              style={styles.headerSwitchBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Profillarni almashtirish"
-            >
-              <Ionicons name="people-outline" size={16} color="#85CED1" />
-              <Text style={styles.headerSwitchText}>
-                {activeProfile?.isKids ? 'Bolalar' : 'Profillar'}
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      {/* 1. Minimal Centered Editorial Header */}
+      <View style={styles.header}>
+        <KinoMediaLogo size={32} />
+      </View>
+
+      {/* 2. Scrollable Content */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + 114 },
+        ]}
+      >
+        {/* A. Open Editorial Profile Identity Block */}
+        <View style={styles.identityBlock}>
+          <Pressable
+            onPress={openEditProfile}
+            style={styles.avatarWrap}
+            accessibilityRole="button"
+            accessibilityLabel="Avatarni tahrirlash"
+          >
+            {avatarUri ? (
+              <Image
+                source={{ uri: avatarUri }}
+                style={styles.avatarImage}
+                contentFit="cover"
+              />
+            ) : (
+              <LinearGradient
+                colors={activePreset.colors}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.avatarPresetOrb}
+              >
+                <Ionicons name={activePreset.icon} size={30} color="#F6EFE4" />
+              </LinearGradient>
+            )}
+            <View style={styles.avatarEditBadge}>
+              <Ionicons name="pencil" size={11} color="#240B11" />
+            </View>
+          </Pressable>
+
+          <View style={styles.identityInfo}>
+            <View style={styles.nameRow}>
+              <Text style={styles.displayName} numberOfLines={1}>
+                {displayName}
               </Text>
-              {profiles.length > 1 && (
-                <View style={styles.headerCountBadge}>
-                  <Text style={styles.headerCountText}>{profiles.length}</Text>
-                </View>
+              {subscription.isPremium && (
+                <Ionicons name="checkmark-circle" size={18} color="#6B1F2E" />
               )}
+            </View>
+            <Text style={styles.accountSub} numberOfLines={1}>
+              {accountSubtitle}
+            </Text>
+            <View style={styles.rankChip}>
+              <Ionicons name="ribbon-outline" size={12} color="#6B1F2E" />
+              <Text style={styles.rankChipText}>{viewerRank.title}</Text>
+            </View>
+          </View>
+
+          <Pressable
+            onPress={openEditProfile}
+            style={({ pressed }) => [styles.editPillBtn, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Profilni tahrirlash"
+          >
+            <Ionicons name="create-outline" size={15} color="#6B1F2E" />
+            <Text style={styles.editPillText}>Tahrir</Text>
+          </Pressable>
+        </View>
+
+        {/* Optional Guest Sign-in Prompt */}
+        {!isLoggedIn && (
+          <View style={styles.guestBanner}>
+            <View style={styles.guestBannerLeft}>
+              <View style={styles.guestIconWrap}>
+                <Ionicons name="person-add-outline" size={17} color="#F6EFE4" />
+              </View>
+              <View style={styles.flexOne}>
+                <Text style={styles.guestBannerTitle}>Hisobingizga kiring</Text>
+                <Text style={styles.guestBannerSub}>
+                  Sevimlilar va tomosha tarixini saqlab qoling
+                </Text>
+              </View>
+            </View>
+            <Pressable
+              onPress={() => handleOpenRoute('route:welcome', '/(auth)/welcome')}
+              style={({ pressed }) => [styles.guestSignBtn, pressed && styles.pressed]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.guestSignBtnText}>Kirish</Text>
             </Pressable>
+          </View>
+        )}
+
+        {/* B. Unified Burgundy 3-Column Activity Dock */}
+        <View style={styles.statsDock}>
+          <Pressable
+            onPress={() => {
+              safeHapticSelection();
+              setActiveSheet('history');
+            }}
+            style={({ pressed }) => [styles.statSegment, pressed && styles.pressedLight]}
+            accessibilityRole="button"
+            accessibilityLabel={`Tomosha vaqti: ${watchDurationFormatted}`}
+          >
+            <Ionicons name="time-outline" size={18} color="#85CED1" />
+            <Text style={styles.statValue}>{watchDurationFormatted}</Text>
+            <Text style={styles.statLabel}>Tomosha</Text>
+          </Pressable>
+
+          <View style={styles.statVerticalDivider} />
+
+          <Pressable
+            onPress={() => handleOpenRoute('tab:favorites', '/(tabs)/favorites')}
+            style={({ pressed }) => [styles.statSegment, pressed && styles.pressedLight]}
+            accessibilityRole="button"
+            accessibilityLabel={`Sevimlilar: ${favoritesCount} ta`}
+          >
+            <Ionicons name="heart" size={18} color="#FF7597" />
+            <Text style={styles.statValue}>{`${favoritesCount} ta`}</Text>
+            <Text style={styles.statLabel}>Sevimlilar</Text>
+          </Pressable>
+
+          <View style={styles.statVerticalDivider} />
+
+          <Pressable
+            onPress={() => {
+              safeHapticSelection();
+              setActiveSheet('downloads');
+            }}
+            style={({ pressed }) => [styles.statSegment, pressed && styles.pressedLight]}
+            accessibilityRole="button"
+            accessibilityLabel={`Oflayn xotira: ${totalDownloadFormatted}`}
+          >
+            <Ionicons name="cloud-done-outline" size={18} color="#F5B041" />
+            <Text style={styles.statValue}>{totalDownloadFormatted}</Text>
+            <Text style={styles.statLabel}>Oflayn</Text>
+          </Pressable>
+        </View>
+
+        {/* C. Sleek PRO Membership Pass */}
+        <View style={styles.proPassCard}>
+          <View style={styles.proPassLeft}>
+            <View
+              style={[
+                styles.proPassIconOrb,
+                subscription.isPremium && styles.proPassIconOrbGold,
+              ]}
+            >
+              <Ionicons
+                name={subscription.isPremium ? 'star' : 'sparkles'}
+                size={18}
+                color={subscription.isPremium ? '#F5B041' : '#85CED1'}
+              />
+            </View>
+            <View style={styles.flexOne}>
+              <View style={styles.proPassTitleRow}>
+                <Text style={styles.proPassTitle}>{subscription.title}</Text>
+                <View
+                  style={[
+                    styles.proStatusPill,
+                    subscription.isPremium ? styles.proStatusGold : styles.proStatusMuted,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.proStatusText,
+                      subscription.isPremium
+                        ? styles.proStatusTextGold
+                        : styles.proStatusTextMuted,
+                    ]}
+                  >
+                    {subscription.daysLeftLabel || subscription.badgeText}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.proPassSub} numberOfLines={2}>
+                {subscription.subtitle}
+              </Text>
+            </View>
+          </View>
+
+          <Pressable
+            onPress={() => handleOpenRoute('route:plans', '/plans')}
+            style={({ pressed }) => [styles.proPassCta, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={
+              subscription.isPremium ? "PRO'ni boshqarish" : "PRO'ga o'tish"
+            }
+          >
+            <Text style={styles.proPassCtaText}>
+              {subscription.isPremium ? 'Boshqarish' : "PRO'ga o'tish"}
+            </Text>
+            <Ionicons name="arrow-forward" size={14} color="#240B11" />
+          </Pressable>
+        </View>
+
+        {/* Conditional Offline Downloads Bar (visible only when user has downloads) */}
+        {downloadList.length > 0 && (
+          <View style={styles.ivoryCard}>
+            <View style={styles.storageHeaderRow}>
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="folder-outline" size={17} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Oflayn yuklanmalar</Text>
+                  <Text style={styles.ivoryRowSub} numberOfLines={1}>
+                    {`${downloadList.length} ta film • ${totalDownloadFormatted}`}
+                  </Text>
+                </View>
+              </View>
+              <Pressable
+                onPress={() => {
+                  safeHapticSelection();
+                  setActiveSheet('downloads');
+                }}
+                style={styles.manageChip}
+                accessibilityRole="button"
+              >
+                <Text style={styles.manageChipText}>Boshqarish</Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.storageTrack}>
+              <View style={[styles.storageFill, { width: `${storagePercent}%` }]} />
+            </View>
+          </View>
+        )}
+
+        {/* D. Group 1: TOMOSHA VA SOZLAMALAR (Clean Warm Ivory Card) */}
+        <View style={styles.sectionBlock}>
+          <Text style={styles.sectionLabel}>TOMOSHA VA SOZLAMALAR</Text>
+          <View style={styles.ivoryGroupCard}>
+            {/* Watch History */}
+            <Pressable
+              onPress={() => {
+                safeHapticSelection();
+                setActiveSheet('history');
+              }}
+              style={({ pressed }) => [styles.ivoryMenuRow, pressed && styles.ivoryRowPressed]}
+              accessibilityRole="button"
+            >
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="play-circle-outline" size={18} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Ko'rish tarixi</Text>
+                  <Text style={styles.ivoryRowSub} numberOfLines={1}>
+                    {watchHistory.length > 0
+                      ? `Oxirgi: ${watchHistory[0]?.title}`
+                      : 'Hali tomosha qilinmagan'}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+            </Pressable>
+
+            <View style={styles.ivoryDivider} />
+
+            {/* Video & Audio Quality */}
+            <Pressable
+              onPress={() => {
+                safeHapticSelection();
+                setActiveSheet('quality');
+              }}
+              style={({ pressed }) => [styles.ivoryMenuRow, pressed && styles.ivoryRowPressed]}
+              accessibilityRole="button"
+            >
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="options-outline" size={18} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Video va audio sifati</Text>
+                  <Text style={styles.ivoryRowSub} numberOfLines={1}>
+                    {`${videoQuality} • ${audioFormat} • ${frameRate}`}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+            </Pressable>
+
+            <View style={styles.ivoryDivider} />
+
+            {/* Language & Subtitles */}
+            <Pressable
+              onPress={() => {
+                safeHapticSelection();
+                setActiveSheet('language');
+              }}
+              style={({ pressed }) => [styles.ivoryMenuRow, pressed && styles.ivoryRowPressed]}
+              accessibilityRole="button"
+            >
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="language-outline" size={18} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Til va subtitrlar</Text>
+                  <Text style={styles.ivoryRowSub} numberOfLines={1}>
+                    {`${LANG_LABELS[currentLang]} • Subtitr: ${SUB_LABELS[currentSubLang]} (${subtitleSize})`}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+            </Pressable>
+
+            <View style={styles.ivoryDivider} />
+
+            {/* Autoplay Next */}
+            <View style={styles.ivoryMenuRow}>
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="play-skip-forward-outline" size={17} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Keyingi qismni avto-ijro</Text>
+                  <Text style={styles.ivoryRowSub}>
+                    Qism tugagach keyingisini boshlash
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                value={settings.autoplayNext}
+                onValueChange={val => {
+                  safeHapticSelection();
+                  updateSettings({ autoplayNext: val });
+                }}
+                trackColor={{ false: 'rgba(107, 31, 46, 0.22)', true: '#6B1F2E' }}
+                thumbColor={settings.autoplayNext ? '#85CED1' : '#F6EFE4'}
+              />
+            </View>
+
+            <View style={styles.ivoryDivider} />
+
+            {/* Notifications */}
+            <View style={styles.ivoryMenuRow}>
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="notifications-outline" size={18} color="#85CED1" />
+                </View>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Bildirishnomalar</Text>
+                  <Text style={styles.ivoryRowSub}>Premyeralar va yangiliklar</Text>
+                </View>
+              </View>
+              <Switch
+                value={settings.notificationsEnabled}
+                onValueChange={val => {
+                  safeHapticSelection();
+                  updateSettings({ notificationsEnabled: val });
+                }}
+                trackColor={{ false: 'rgba(107, 31, 46, 0.22)', true: '#6B1F2E' }}
+                thumbColor={settings.notificationsEnabled ? '#85CED1' : '#F6EFE4'}
+              />
+            </View>
           </View>
         </View>
 
-        {/* 2. Scrollable Body */}
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: insets.bottom + 112 },
-          ]}
-        >
-          {/* A. Hero Profile Card */}
-          <View style={[styles.editorialCard, styles.heroGlassCard, styles.heroCardContent]}>
-            <View style={styles.heroProfileRow}>
-              {/* Avatar */}
-              <Pressable
-                onPress={openEditProfile}
-                style={styles.avatarWrap}
-                accessibilityRole="button"
-                accessibilityLabel="Avatarni o'zgartirish"
-              >
-                {avatarUri ? (
-                  <Image
-                    source={{ uri: avatarUri }}
-                    style={styles.avatarImage}
-                    contentFit="cover"
-                  />
-                ) : (
-                  <LinearGradient
-                    colors={activePreset.colors}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.avatarPresetOrb}
-                  >
-                    <Ionicons name={activePreset.icon} size={28} color="#F6EFE4" />
-                  </LinearGradient>
-                )}
-                <View style={styles.avatarEditBadge}>
-                  <Ionicons name="pencil" size={11} color="#240B11" />
-                </View>
-              </Pressable>
-
-              {/* Identity Info */}
-              <View style={styles.heroInfoCol}>
-                <View style={styles.userNameRow}>
-                  <Text style={styles.userNameText} numberOfLines={1}>
-                    {displayName}
-                  </Text>
-                  {subscription.isPremium && (
-                    <Ionicons name="checkmark-circle" size={17} color="#85CED1" />
-                  )}
-                </View>
-                <Text style={styles.userHandleText} numberOfLines={1}>
-                  {accountSubtitle}
-                </Text>
-                <View style={styles.rankRow}>
-                  <View style={styles.rankPill}>
-                    <Ionicons name="ribbon-outline" size={12} color="#85CED1" />
-                    <Text style={styles.rankPillText}>{viewerRank.title}</Text>
-                  </View>
-                  {activeProfile?.isKids && (
-                    <View style={styles.kidsPill}>
-                      <Text style={styles.kidsPillText}>{`${activeProfile.maxAge}+`}</Text>
-                    </View>
-                  )}
-                </View>
-              </View>
-
-              {/* Edit Button */}
-              <Pressable
-                onPress={openEditProfile}
-                style={styles.editIconBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Profilni tahrirlash"
-              >
-                <Ionicons name="create-outline" size={18} color="#F6EFE4" />
-              </Pressable>
-            </View>
-
-            {/* Guest Login Prompt (only when not logged in) */}
-            {!isLoggedIn && (
-              <Pressable
-                onPress={() => handleOpenRoute('route:welcome', '/(auth)/welcome')}
-                style={styles.guestLoginRow}
-                accessibilityRole="button"
-                accessibilityLabel="Hisobga kirish"
-              >
-                <View style={styles.guestLoginLeft}>
-                  <Ionicons name="log-in-outline" size={18} color="#85CED1" />
-                  <Text style={styles.guestLoginText}>
-                    Hisobga kirish yoki ro'yxatdan o'tish
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="#85CED1" />
-              </Pressable>
-            )}
-
-            {/* Subscription Sub-Card (Real User State) */}
-            <View
-              style={[
-                styles.proSubCard,
-                subscription.isPremium && styles.proSubCardActive,
-              ]}
-            >
-              <View style={styles.proSubCardTopRow}>
-                <View style={styles.proInfoLeft}>
-                  <View
-                    style={[
-                      styles.proStarOrb,
-                      subscription.isPremium && styles.proStarOrbActive,
-                    ]}
-                  >
-                    <Ionicons
-                      name={subscription.isPremium ? 'star' : 'sparkles-outline'}
-                      size={16}
-                      color={subscription.isPremium ? '#FFB95F' : '#85CED1'}
-                    />
-                  </View>
-                  <View style={styles.proTextCol}>
-                    <View style={styles.proBadgeRow}>
-                      <Text style={styles.proTitleText}>{subscription.title}</Text>
-                      <View
-                        style={[
-                          styles.proTag,
-                          subscription.isPremium ? styles.proTagActive : styles.proTagFree,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.proTagText,
-                            subscription.isPremium
-                              ? styles.proTagTextActive
-                              : styles.proTagTextFree,
-                          ]}
-                        >
-                          {subscription.badgeText}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text style={styles.proExpiryText} numberOfLines={2}>
-                      {subscription.subtitle}
-                    </Text>
-                  </View>
-                </View>
-
-                {subscription.daysLeftLabel && (
-                  <View style={styles.daysLeftPill}>
-                    <Text style={styles.daysLeftText}>{subscription.daysLeftLabel}</Text>
-                  </View>
-                )}
-              </View>
-
-              {/* High-Contrast Aqua CTA -> Real /plans Route */}
-              <Pressable
-                onPress={() => handleOpenRoute('route:plans', '/plans')}
-                style={({ pressed }) => [
-                  styles.proCtaBtn,
-                  pressed && styles.pressedScale,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  subscription.isPremium
-                    ? "PRO'ni boshqarish"
-                    : "KinoMedia PRO'ga o'tish"
-                }
-              >
-                <Ionicons name="card-outline" size={16} color="#240B11" />
-                <Text style={styles.proCtaText}>
-                  {subscription.isPremium
-                    ? "PRO tarifini boshqarish / uzaytirish"
-                    : "KinoMedia PRO'ga o'tish"}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-
-          {/* B. 3 Real Activity Stat Cards */}
-          <View style={styles.statsTripletRow}>
-            {/* 1. Watch time */}
+        {/* E. Group 2: ILOVA VA YORDAM */}
+        <View style={styles.sectionBlock}>
+          <Text style={styles.sectionLabel}>ILOVA VA YORDAM</Text>
+          <View style={styles.ivoryGroupCard}>
+            {/* Connected Devices */}
             <Pressable
               onPress={() => {
-                setActiveSheet('history');
+                safeHapticSelection();
+                setActiveSheet('devices');
               }}
-              style={styles.statColCardTouch}
+              style={({ pressed }) => [styles.ivoryMenuRow, pressed && styles.ivoryRowPressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Tomosha vaqti: ${watchDurationFormatted}`}
             >
-              <View style={[styles.editorialCardSmall, styles.statColCard, styles.statColInner]}>
-                <View style={styles.statIconOrb}>
-                  <Ionicons name="time-outline" size={18} color="#85CED1" />
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name={currentDevice.icon} size={18} color="#85CED1" />
                 </View>
-                <Text style={styles.statNumberText}>{watchDurationFormatted}</Text>
-                <Text style={styles.statLabelText}>Tomosha vaqti</Text>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>Ulangan qurilmalar</Text>
+                  <Text style={styles.ivoryRowSub} numberOfLines={1}>
+                    {`Faol seans: ${currentDevice.name}`}
+                  </Text>
+                </View>
               </View>
+              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
             </Pressable>
 
-            {/* 2. Favorites */}
-            <Pressable
-              onPress={() => handleOpenRoute('tab:favorites', '/(tabs)/favorites')}
-              style={styles.statColCardTouch}
-              accessibilityRole="button"
-              accessibilityLabel={`Sevimlilar: ${favoritesCount} ta`}
-            >
-              <View style={[styles.editorialCardSmall, styles.statColCard, styles.statColInner]}>
-                <View style={styles.statIconOrb}>
-                  <Ionicons name="heart" size={18} color="#FF4D6D" />
-                </View>
-                <Text style={styles.statNumberText}>{`${favoritesCount} ta`}</Text>
-                <Text style={styles.statLabelText}>Sevimlilar</Text>
-              </View>
-            </Pressable>
+            <View style={styles.ivoryDivider} />
 
-            {/* 3. Offline storage */}
+            {/* Support */}
             <Pressable
               onPress={() => {
-                setActiveSheet('downloads');
+                safeHapticSelection();
+                void handleSupportOpen();
               }}
-              style={styles.statColCardTouch}
+              style={({ pressed }) => [styles.ivoryMenuRow, pressed && styles.ivoryRowPressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Oflayn xotira: ${totalDownloadFormatted}`}
             >
-              <View style={[styles.editorialCardSmall, styles.statColCard, styles.statColInner]}>
-                <View style={styles.statIconOrb}>
-                  <Ionicons name="cloud-done-outline" size={18} color="#F6EFE4" />
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="headset-outline" size={18} color="#85CED1" />
                 </View>
-                <Text style={styles.statNumberText}>{totalDownloadFormatted}</Text>
-                <Text style={styles.statLabelText}>Oflayn xotira</Text>
+                <View style={styles.flexOne}>
+                  <View style={styles.inlineRow}>
+                    <Text style={styles.ivoryRowTitle}>24/7 Qo'llab-quvvatlash</Text>
+                    <View style={styles.onlineChip}>
+                      <Text style={styles.onlineChipText}>ONLINE</Text>
+                    </View>
+                  </View>
+                  <Text style={styles.ivoryRowSub}>Telegram: @kinomedia_support_bot</Text>
+                </View>
               </View>
+              <Ionicons name="open-outline" size={16} color="rgba(107, 31, 46, 0.55)" />
             </Pressable>
-          </View>
 
-          {/* C. Quick Feature Actions (Menga kino tanla & Birga tomosha) */}
-          <View style={styles.sectionBlock}>
-            <Text style={styles.sectionHeaderTitle}>TEZKOR IMKONIYATLAR</Text>
-            <View style={styles.quickGridRow}>
-              <Pressable
-                onPress={() => handleOpenRoute('route:pick', '/pick')}
-                style={({ pressed }) => [
-                  styles.quickCardTouch,
-                  pressed && styles.pressedScale,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Menga kino tanla"
-              >
-                <View style={[styles.editorialCardSmall, styles.quickCard, styles.quickCardInner]}>
-                  <View style={[styles.quickIconOrb, styles.quickIconCyan]}>
-                    <Ionicons name="sparkles" size={19} color="#85CED1" />
-                  </View>
-                  <Text style={styles.quickCardTitle}>Menga kino tanla</Text>
-                  <Text style={styles.quickCardSub}>
-                    Kayfiyatga mos aqlli tavsiya
-                  </Text>
+            <View style={styles.ivoryDivider} />
+
+            {/* Version */}
+            <View style={styles.ivoryMenuRow}>
+              <View style={styles.rowLeft}>
+                <View style={styles.ivoryIconBadge}>
+                  <Ionicons name="information-circle-outline" size={18} color="#85CED1" />
                 </View>
-              </Pressable>
-
-              <Pressable
-                onPress={() => handleOpenRoute('route:party', '/(tabs)/party')}
-                style={({ pressed }) => [
-                  styles.quickCardTouch,
-                  pressed && styles.pressedScale,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel="Birga tomosha"
-              >
-                <View style={[styles.editorialCardSmall, styles.quickCard, styles.quickCardInner]}>
-                  <View style={[styles.quickIconOrb, styles.quickIconGold]}>
-                    <Ionicons name="people" size={19} color="#FFB95F" />
-                  </View>
-                  <Text style={styles.quickCardTitle}>Birga tomosha</Text>
-                  <Text style={styles.quickCardSub}>
-                    Watch Party va Kino kechasi
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          </View>
-
-          {/* D. Compact Offline Storage Bar (shown ONLY when downloads exist — zero duplication!) */}
-          {downloadList.length > 0 && (
-            <View style={[styles.editorialCard, styles.storageGlassCard, styles.storageCardContent]}>
-              <View style={styles.storageTopRow}>
-                <View style={styles.storageInfoLeft}>
-                  <View style={styles.storageIconOrb}>
-                    <Ionicons name="folder-outline" size={18} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.storageTitleText}>Oflayn yuklanmalar</Text>
-                    <Text style={styles.storageSubtitleText} numberOfLines={1}>
-                      {`${downloadList.length} ta film • ${downloadList.map(d => d.title.split(':')[0]).join(', ')}`}
-                    </Text>
-                  </View>
-                </View>
-
-                <Pressable
-                  onPress={() => {
-                    setActiveSheet('downloads');
-                  }}
-                  style={styles.manageBtnTouch}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.manageBtnText}>Boshqarish</Text>
-                </Pressable>
-              </View>
-
-              <View style={styles.storageBarWrap}>
-                <View style={styles.storageBarTrack}>
-                  <LinearGradient
-                    colors={['#85CED1', '#A6DFE2']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={[styles.storageBarSegment, { width: `${storagePercent}%` }]}
-                  />
-                </View>
-                <View style={styles.storageLegendRow}>
-                  <Text style={styles.storageLegendLabel}>
-                    KinoMedia filmlari ({totalDownloadFormatted})
-                  </Text>
-                  <Text style={styles.storageLegendTotal}>
-                    4 GB oflayn limit
-                  </Text>
+                <View style={styles.flexOne}>
+                  <Text style={styles.ivoryRowTitle}>KinoMedia Tv versiyasi</Text>
+                  <Text style={styles.ivoryRowSub}>v4.2.0 • Editorial Edition</Text>
                 </View>
               </View>
+              <View style={styles.versionBadge}>
+                <Text style={styles.versionBadgeText}>Yangilangan</Text>
+              </View>
             </View>
+          </View>
+        </View>
+
+        {/* F. Clean Footer Action */}
+        <View style={styles.footerBlock}>
+          {isLoggedIn ? (
+            <Pressable
+              onPress={() => {
+                safeHapticSelection();
+                setActiveSheet('logout');
+              }}
+              style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="log-out-outline" size={18} color="#9F1239" />
+              <Text style={styles.logoutButtonText}>Hisobdan xavfsiz chiqish</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => handleOpenRoute('route:welcome-footer', '/(auth)/welcome')}
+              style={({ pressed }) => [styles.loginFooterButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="log-in-outline" size={18} color="#F6EFE4" />
+              <Text style={styles.loginFooterButtonText}>
+                Hisobga kirish / Ro'yxatdan o'tish
+              </Text>
+            </Pressable>
           )}
+          <Text style={styles.legalText}>
+            KinoMedia Tv • Toshkent, O'zbekiston
+          </Text>
+        </View>
+      </ScrollView>
 
-          {/* E. Group 1: Kino Tajribasi (Persisted Settings) */}
-          <View style={styles.sectionBlock}>
-            <Text style={styles.sectionHeaderTitle}>KINO TAJRIBASI</Text>
-            <View style={[styles.editorialCard, styles.groupGlassCard, styles.groupCardInner]}>
-              {/* Row 1: Watch History */}
-              <Pressable
-                onPress={() => {
-                  setActiveSheet('history');
-                }}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="play-circle-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>
-                      Ko'rish tarixi va davom ettirish
-                    </Text>
-                    <Text style={styles.rowSubText} numberOfLines={1}>
-                      {watchHistory.length > 0
-                        ? `Oxirgi: "${watchHistory[0]?.title}" (${watchHistory[0]?.timeText.split(' • ')[0]})`
-                        : "Hali tomosha qilinmagan"}
-                    </Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
+      {/* =========================================================================
+          BOTTOM SHEETS (Rich Editorial Burgundy with High-Contrast Ivory Text)
+         ========================================================================= */}
+      <Modal
+        visible={activeSheet !== null && activeSheet !== 'logout'}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setActiveSheet(null)}
+      >
+        <View style={styles.modalBackdropBottom}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setActiveSheet(null)}
+            accessibilityLabel="Yopish"
+          />
+          <View
+            style={[
+              styles.sheetCard,
+              { paddingBottom: Math.max(insets.bottom, 20) + 8 },
+            ]}
+          >
+            <View style={styles.sheetHandle} />
 
-              <View style={styles.rowDivider} />
-
-              {/* Row 2: Video & Audio Quality */}
-              <Pressable
-                onPress={() => {
-                  setActiveSheet('quality');
-                }}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="options-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Video va audio sifati</Text>
-                    <Text style={styles.rowSubText} numberOfLines={1}>
-                      {`${videoQuality} • ${audioFormat} • ${frameRate}`}
+            {/* EDIT PROFILE */}
+            {activeSheet === 'edit' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Profilni tahrirlash</Text>
+                    <Text style={styles.sheetSubtitle}>
+                      Ismingiz va avataringizni tanlang
                     </Text>
                   </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
-
-              <View style={styles.rowDivider} />
-
-              {/* Row 3: Language & Subtitles */}
-              <Pressable
-                onPress={() => {
-                  setActiveSheet('language');
-                }}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="language-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Til va subtitr sozlamalari</Text>
-                    <Text style={styles.rowSubText} numberOfLines={1}>
-                      {`${LANG_LABELS[currentLang]} • Subtitr: ${SUB_LABELS[currentSubLang]} (${subtitleSize})`}
-                    </Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
-
-              <View style={styles.rowDivider} />
-
-              {/* Row 4: Profiles & Kids Mode */}
-              <Pressable
-                onPress={() => handleOpenRoute('route:profiles-row', '/(auth)/profiles')}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="happy-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Profillar va Bolalar rejimi</Text>
-                    <Text style={styles.rowSubText} numberOfLines={1}>
-                      {activeProfile?.isKids
-                        ? `Bolalar rejimi faol (${activeProfile.maxAge}+)`
-                        : `Faol profil: ${displayName}`}
-                    </Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
-            </View>
-          </View>
-
-          {/* F. Group 2: Qurilma va Tizim */}
-          <View style={styles.sectionBlock}>
-            <Text style={styles.sectionHeaderTitle}>QURILMA VA TIZIM</Text>
-            <View style={[styles.editorialCard, styles.groupGlassCard, styles.groupCardInner]}>
-              {/* Autoplay Next Switch */}
-              <View style={styles.menuRowItem}>
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="play-skip-forward-outline" size={18} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Keyingi qismni avto-ijro</Text>
-                    <Text style={styles.rowSubText}>
-                      Qism tugagach keyingisini avtomatik boshlash
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={settings.autoplayNext}
-                  onValueChange={val => {
-                    updateSettings({ autoplayNext: val });
-                  }}
-                  trackColor={{ false: '#541622', true: '#85CED1' }}
-                  thumbColor="#F6EFE4"
-                />
-              </View>
-
-              <View style={styles.rowDivider} />
-
-              {/* Notifications Switch */}
-              <View style={styles.menuRowItem}>
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="notifications-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Bildirishnomalar</Text>
-                    <Text style={styles.rowSubText}>
-                      Yangi premyeralar va eslatmalar
-                    </Text>
-                  </View>
-                </View>
-                <Switch
-                  value={settings.notificationsEnabled}
-                  onValueChange={val => {
-                    updateSettings({ notificationsEnabled: val });
-                  }}
-                  trackColor={{ false: '#541622', true: '#85CED1' }}
-                  thumbColor="#F6EFE4"
-                />
-              </View>
-
-              <View style={styles.rowDivider} />
-
-              {/* Current Device */}
-              <Pressable
-                onPress={() => {
-                  setActiveSheet('devices');
-                }}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name={currentDevice.icon} size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>Ulangan qurilmalar</Text>
-                    <Text style={styles.rowSubText} numberOfLines={1}>
-                      {`1 ta faol seans (${currentDevice.name})`}
-                    </Text>
-                  </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
-
-              <View style={styles.rowDivider} />
-
-              {/* 24/7 Support */}
-              <Pressable
-                onPress={() => {
-                  void handleSupportOpen();
-                }}
-                style={styles.menuRowItem}
-                accessibilityRole="button"
-              >
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="headset-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <View style={styles.titleBadgeInline}>
-                      <Text style={styles.rowTitleText}>24/7 Qo'llab-quvvatlash</Text>
-                      <View style={styles.onlineBadge}>
-                        <Text style={styles.onlineBadgeText}>ONLINE</Text>
-                      </View>
-                    </View>
-                    <Text style={styles.rowSubText}>
-                      Telegram aloqa: @kinomedia_support_bot
-                    </Text>
-                  </View>
-                </View>
-                <Ionicons name="open-outline" size={16} color="rgba(230, 220, 203, 0.70)" />
-              </Pressable>
-
-              <View style={styles.rowDivider} />
-
-              {/* Version */}
-              <View style={styles.menuRowItem}>
-                <View style={styles.menuRowLeft}>
-                  <View style={styles.rowIconOrb}>
-                    <Ionicons name="information-circle-outline" size={19} color="#85CED1" />
-                  </View>
-                  <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitleText}>KinoMedia Tv ilova versiyasi</Text>
-                    <Text style={styles.rowSubText}>v4.2.0 • Editorial Magazine</Text>
-                  </View>
-                </View>
-                <View style={styles.updatedPill}>
-                  <Text style={styles.updatedPillText}>Yangilangan</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* G. Account Action Footer */}
-          <View style={styles.logoutWrapper}>
-            {isLoggedIn ? (
-              <Pressable
-                onPress={() => {
-                  setActiveSheet('logout');
-                }}
-                style={styles.logoutBtnTouch}
-                accessibilityRole="button"
-              >
-                <View style={styles.logoutGlassCard}>
-                  <Ionicons name="log-out-outline" size={19} color="#FFB4AB" />
-                  <Text style={styles.logoutBtnText}>Akkauntdan xavfsiz chiqish</Text>
-                </View>
-              </Pressable>
-            ) : (
-              <Pressable
-                onPress={() => handleOpenRoute('route:welcome-footer', '/(auth)/welcome')}
-                style={styles.logoutBtnTouch}
-                accessibilityRole="button"
-              >
-                <View style={styles.loginFooterCard}>
-                  <Ionicons name="log-in-outline" size={19} color="#85CED1" />
-                  <Text style={styles.loginFooterText}>Hisobga kirish / Ro'yxatdan o'tish</Text>
-                </View>
-              </Pressable>
-            )}
-
-            <Text style={styles.legalFooterText}>
-              KinoMedia Tv • Toshkent, O'zbekiston • Maxfiylik kelishuvi
-            </Text>
-          </View>
-        </ScrollView>
-
-        {/* =========================================================================
-            BOTTOM SHEETS
-           ========================================================================= */}
-        <Modal
-          visible={activeSheet !== null && activeSheet !== 'logout'}
-          transparent={true}
-          animationType="slide"
-          onRequestClose={() => setActiveSheet(null)}
-        >
-          <View style={styles.modalBackdropBottom}>
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={() => setActiveSheet(null)}
-              accessibilityLabel="Yopish"
-            />
-            <View style={[styles.editorialSheet, styles.sheetContainerGlass, styles.sheetInnerPadding]}>
-              <View style={styles.sheetHandle} />
-
-              {/* 0. EDIT PROFILE SHEET */}
-              {activeSheet === 'edit' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Profilni tahrirlash</Text>
-                      <Text style={styles.sheetSubText}>
-                        Ismingiz va avataringizni o'zgartiring
-                      </Text>
-                    </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    style={styles.sheetScrollList}
-                    contentContainerStyle={styles.sheetScrollListContent}
-                  >
-                    <Text style={styles.sheetSectionTitle}>ISMINGIZ</Text>
-                    <TextInput
-                      value={editName}
-                      onChangeText={setEditName}
-                      placeholder="Ismingizni kiriting"
-                      placeholderTextColor="rgba(230, 220, 203, 0.55)"
-                      maxLength={32}
-                      style={styles.editInput}
-                    />
-
-                    <Text style={styles.sheetSectionTitle}>AVATAR TANLANG</Text>
-                    <View style={styles.avatarGrid}>
-                      {AVATAR_PRESETS.map(preset => {
-                        const isSelected = editAvatar === preset.id;
-                        return (
-                          <Pressable
-                            key={preset.id}
-                            onPress={() => {
-                              setEditAvatar(preset.id);
-                            }}
-                            style={[
-                              styles.avatarChoiceCard,
-                              isSelected && styles.avatarChoiceCardActive,
-                            ]}
-                            accessibilityRole="button"
-                            accessibilityLabel={preset.label}
-                          >
-                            <LinearGradient
-                              colors={preset.colors}
-                              start={{ x: 0, y: 0 }}
-                              end={{ x: 1, y: 1 }}
-                              style={styles.avatarChoiceOrb}
-                            >
-                              <Ionicons name={preset.icon} size={22} color="#F6EFE4" />
-                            </LinearGradient>
-                            <Text
-                              style={[
-                                styles.avatarChoiceLabel,
-                                isSelected && styles.avatarChoiceLabelActive,
-                              ]}
-                            >
-                              {preset.label}
-                            </Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  </ScrollView>
-
                   <Pressable
-                    onPress={handleSaveProfile}
-                    style={styles.sheetPrimaryBtn}
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="checkmark-done" size={17} color="#240B11" />
-                    <Text style={styles.sheetPrimaryBtnText}>O'zgarishlarni saqlash</Text>
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
                   </Pressable>
                 </View>
-              )}
 
-              {/* 1. WATCH HISTORY SHEET */}
-              {activeSheet === 'history' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Ko'rish tarixi</Text>
-                      <Text style={styles.sheetSubText}>
-                        {watchHistory.length > 0
-                          ? `${watchHistory.length} ta film • ${watchDurationFormatted} tomosha`
-                          : "Tomosha qilingan filmlar yo'q"}
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={styles.sheetScroll}
+                  contentContainerStyle={styles.sheetScrollContent}
+                >
+                  <Text style={styles.sheetSectionLabel}>ISMINGIZ</Text>
+                  <TextInput
+                    value={editName}
+                    onChangeText={setEditName}
+                    placeholder="Ismingizni kiriting"
+                    placeholderTextColor="rgba(230, 220, 203, 0.55)"
+                    maxLength={32}
+                    style={styles.sheetInput}
+                  />
+
+                  <Text style={styles.sheetSectionLabel}>AVATAR TANLANG</Text>
+                  <View style={styles.avatarGrid}>
+                    {AVATAR_PRESETS.map(preset => {
+                      const selected = editAvatar === preset.id;
+                      return (
+                        <Pressable
+                          key={preset.id}
+                          onPress={() => {
+                            safeHapticSelection();
+                            setEditAvatar(preset.id);
+                          }}
+                          style={[
+                            styles.avatarChoiceCard,
+                            selected && styles.avatarChoiceCardActive,
+                          ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={preset.label}
+                        >
+                          <LinearGradient
+                            colors={preset.colors}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 1 }}
+                            style={styles.avatarChoiceOrb}
+                          >
+                            <Ionicons name={preset.icon} size={20} color="#F6EFE4" />
+                          </LinearGradient>
+                          <Text
+                            style={[
+                              styles.avatarChoiceLabel,
+                              selected && styles.avatarChoiceLabelActive,
+                            ]}
+                          >
+                            {preset.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </ScrollView>
+
+                <Pressable
+                  onPress={handleSaveProfile}
+                  style={styles.sheetPrimaryBtn}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name="checkmark-done" size={17} color="#240B11" />
+                  <Text style={styles.sheetPrimaryBtnText}>Saqlash</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {/* WATCH HISTORY */}
+            {activeSheet === 'history' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Ko'rish tarixi</Text>
+                    <Text style={styles.sheetSubtitle}>
+                      {watchHistory.length > 0
+                        ? `${watchHistory.length} ta film • ${watchDurationFormatted}`
+                        : "Tomosha qilingan filmlar yo'q"}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={styles.sheetScroll}
+                  contentContainerStyle={styles.sheetScrollContent}
+                >
+                  {watchHistory.length === 0 ? (
+                    <View style={styles.emptyBox}>
+                      <Ionicons name="time-outline" size={40} color="rgba(246, 239, 228, 0.45)" />
+                      <Text style={styles.emptyTitle}>Ko'rish tarixi bo'sh</Text>
+                      <Text style={styles.emptySub}>
+                        Tomosha qilgan filmlaringiz va vaqtingiz shu yerda avtomatik saqlanadi.
                       </Text>
                     </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    style={styles.sheetScrollList}
-                    contentContainerStyle={styles.sheetScrollListContent}
-                  >
-                    {watchHistory.length === 0 ? (
-                      <View style={styles.emptySheetBox}>
-                        <Ionicons name="time-outline" size={42} color="rgba(230, 220, 203, 0.50)" />
-                        <Text style={styles.emptySheetTitle}>Ko'rish tarixi bo'sh</Text>
-                        <Text style={styles.emptySheetSub}>
-                          Siz tomosha qilgan barcha filmlar va ko'rish vaqtingiz shu yerda avtomatik saqlanadi.
-                        </Text>
-                      </View>
-                    ) : (
-                      watchHistory.map(item => (
-                        <View key={item.id} style={styles.mediaItemCard}>
-                          <Image
-                            source={item.image}
-                            style={styles.mediaItemThumb}
-                            contentFit="cover"
-                          />
-                          <View style={styles.mediaItemInfo}>
-                            <Text style={styles.mediaItemTitle} numberOfLines={1}>
-                              {item.title}
-                            </Text>
-                            <Text style={styles.mediaItemSub}>{item.timeText}</Text>
-                            <View style={styles.mediaProgressBarTrack}>
-                              <View
-                                style={[
-                                  styles.mediaProgressBarFill,
-                                  { width: `${item.progressPercent}%` },
-                                ]}
-                              />
-                            </View>
+                  ) : (
+                    watchHistory.map(item => (
+                      <View key={item.id} style={styles.mediaCard}>
+                        <Image source={item.image} style={styles.mediaThumb} contentFit="cover" />
+                        <View style={styles.mediaInfo}>
+                          <Text style={styles.mediaTitle} numberOfLines={1}>
+                            {item.title}
+                          </Text>
+                          <Text style={styles.mediaSub}>{item.timeText}</Text>
+                          <View style={styles.mediaTrack}>
+                            <View
+                              style={[styles.mediaFill, { width: `${item.progressPercent}%` }]}
+                            />
                           </View>
+                        </View>
+                        <Pressable
+                          onPress={() => {
+                            if (!canNavigate(`movie:${item.movieId}`, 500)) return;
+                            safeHapticSelection();
+                            setActiveSheet(null);
+                            router.push(`/movie/${item.movieId}`);
+                          }}
+                          style={styles.mediaPlayBtn}
+                          accessibilityRole="button"
+                          accessibilityLabel="Davom ettirish"
+                        >
+                          <Ionicons name="play" size={15} color="#240B11" />
+                        </Pressable>
+                      </View>
+                    ))
+                  )}
+                </ScrollView>
+
+                {watchHistory.length > 0 && (
+                  <Pressable
+                    onPress={handleClearHistory}
+                    style={styles.sheetDangerBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="trash-outline" size={16} color="#FFB4AB" />
+                    <Text style={styles.sheetDangerBtnText}>Tarixni tozalash</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+
+            {/* OFFLINE DOWNLOADS */}
+            {activeSheet === 'downloads' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Oflayn yuklanmalar</Text>
+                    <Text style={styles.sheetSubtitle}>
+                      {downloadList.length > 0
+                        ? `${downloadList.length} ta film • ${totalDownloadFormatted}`
+                        : "Yuklab olingan filmlar yo'q"}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={styles.sheetScroll}
+                  contentContainerStyle={styles.sheetScrollContent}
+                >
+                  {downloadList.length === 0 ? (
+                    <View style={styles.emptyBox}>
+                      <Ionicons
+                        name="cloud-download-outline"
+                        size={40}
+                        color="rgba(246, 239, 228, 0.45)"
+                      />
+                      <Text style={styles.emptyTitle}>Yuklangan filmlar yo'q</Text>
+                      <Text style={styles.emptySub}>
+                        Film sahifasida yuklab olish tugmasini bosib, internetsiz tomosha qiling.
+                      </Text>
+                    </View>
+                  ) : (
+                    downloadList.map(item => (
+                      <View key={item.id} style={styles.mediaCard}>
+                        <Image source={item.image} style={styles.mediaThumb} contentFit="cover" />
+                        <View style={styles.mediaInfo}>
+                          <Text style={styles.mediaTitle} numberOfLines={1}>
+                            {item.title}
+                          </Text>
+                          <View style={styles.mediaBadgeRow}>
+                            <View style={styles.mediaPill}>
+                              <Text style={styles.mediaPillText}>{item.quality}</Text>
+                            </View>
+                            <Text style={styles.mediaSub}>
+                              {`${item.size} • ${item.duration}`}
+                            </Text>
+                          </View>
+                        </View>
+                        <View style={styles.mediaActions}>
                           <Pressable
                             onPress={() => {
                               if (!canNavigate(`movie:${item.movieId}`, 500)) return;
+                              safeHapticSelection();
                               setActiveSheet(null);
                               router.push(`/movie/${item.movieId}`);
                             }}
-                            style={styles.mediaItemActionBtn}
+                            style={styles.mediaPlayBtn}
                             accessibilityRole="button"
-                            accessibilityLabel="Davom ettirish"
                           >
-                            <Ionicons name="play" size={16} color="#240B11" />
+                            <Ionicons name="play" size={15} color="#240B11" />
+                          </Pressable>
+                          <Pressable
+                            onPress={() => handleRemoveDownload(item.id)}
+                            style={styles.mediaDeleteBtn}
+                            accessibilityRole="button"
+                          >
+                            <Ionicons name="trash-outline" size={15} color="#FFB4AB" />
                           </Pressable>
                         </View>
-                      ))
-                    )}
-                  </ScrollView>
-
-                  {watchHistory.length > 0 && (
-                    <Pressable
-                      onPress={handleClearHistory}
-                      style={styles.sheetDangerBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="trash-outline" size={16} color="#FFB4AB" />
-                      <Text style={styles.sheetDangerBtnText}>Tarixni tozalash</Text>
-                    </Pressable>
-                  )}
-                </View>
-              )}
-
-              {/* 2. OFFLINE DOWNLOADS SHEET */}
-              {activeSheet === 'downloads' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Oflayn yuklanmalar</Text>
-                      <Text style={styles.sheetSubText}>
-                        {downloadList.length > 0
-                          ? `${downloadList.length} ta film • ${totalDownloadFormatted} band`
-                          : "Oflayn yuklab olingan filmlar yo'q"}
-                      </Text>
-                    </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    style={styles.sheetScrollList}
-                    contentContainerStyle={styles.sheetScrollListContent}
-                  >
-                    {downloadList.length === 0 ? (
-                      <View style={styles.emptySheetBox}>
-                        <Ionicons
-                          name="cloud-download-outline"
-                          size={42}
-                          color="rgba(230, 220, 203, 0.50)"
-                        />
-                        <Text style={styles.emptySheetTitle}>Yuklangan filmlar yo'q</Text>
-                        <Text style={styles.emptySheetSub}>
-                          Film sahifasida yuklab olish tugmasini bosib, filmlarni internetsiz tomosha qiling.
-                        </Text>
                       </View>
-                    ) : (
-                      downloadList.map(item => (
-                        <View key={item.id} style={styles.mediaItemCard}>
-                          <Image
-                            source={item.image}
-                            style={styles.mediaItemThumb}
-                            contentFit="cover"
-                          />
-                          <View style={styles.mediaItemInfo}>
-                            <Text style={styles.mediaItemTitle} numberOfLines={1}>
-                              {item.title}
-                            </Text>
-                            <View style={styles.mediaItemBadgesRow}>
-                              <View style={styles.mediaItemPill}>
-                                <Text style={styles.mediaItemPillText}>{item.quality}</Text>
-                              </View>
-                              <Text style={styles.mediaItemMetaText}>
-                                {`${item.size} • ${item.duration}`}
-                              </Text>
-                            </View>
-                          </View>
-                          <View style={styles.mediaItemActionsRow}>
-                            <Pressable
-                              onPress={() => {
-                                if (!canNavigate(`movie:${item.movieId}`, 500)) return;
-                                setActiveSheet(null);
-                                router.push(`/movie/${item.movieId}`);
-                              }}
-                              style={styles.mediaItemActionBtn}
-                              accessibilityRole="button"
-                              accessibilityLabel="Oflayn tomosha qilish"
-                            >
-                              <Ionicons name="play" size={16} color="#240B11" />
-                            </Pressable>
-                            <Pressable
-                              onPress={() => handleRemoveDownload(item.id)}
-                              style={styles.mediaItemDeleteBtn}
-                              accessibilityRole="button"
-                              accessibilityLabel="O'chirish"
-                            >
-                              <Ionicons name="trash-outline" size={16} color="#FFB4AB" />
-                            </Pressable>
-                          </View>
-                        </View>
-                      ))
-                    )}
-                  </ScrollView>
-
-                  {downloadList.length > 0 && (
-                    <Pressable
-                      onPress={handleClearAllDownloads}
-                      style={styles.sheetDangerBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="trash-outline" size={16} color="#FFB4AB" />
-                      <Text style={styles.sheetDangerBtnText}>
-                        Barcha yuklanmalarni tozalash
-                      </Text>
-                    </Pressable>
+                    ))
                   )}
-                </View>
-              )}
+                </ScrollView>
 
-              {/* 3. QUALITY SETTINGS SHEET (Persisted in Zustand) */}
-              {activeSheet === 'quality' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Video va audio sifati</Text>
-                      <Text style={styles.sheetSubText}>
-                        Tanlovlar avtomatik saqlanadi va pleyerda qo'llanadi
-                      </Text>
-                    </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    style={styles.sheetScrollList}
-                    contentContainerStyle={styles.sheetScrollListContent}
-                  >
-                    <Text style={styles.sheetSectionTitle}>VIDEO SIFATI</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: '4K HDR', label: '4K HDR (Ultra HD)', desc: 'Eng tiniq tasvir' },
-                          { val: '1080p', label: '1080p Full HD', desc: 'Standart va yuqori tezlik' },
-                          { val: '720p', label: '720p HD (Trafik tejash)', desc: 'Mobil internetni tejaydi' },
-                          { val: 'Avtomatik', label: 'Avtomatik', desc: 'Tarmoq tezligiga moslashadi' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({
-                              videoQuality: opt.val,
-                              dataSaver: opt.val === '720p',
-                            });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            videoQuality === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                videoQuality === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.label}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {videoQuality === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-
-                    <Text style={styles.sheetSectionTitle}>AUDIO FORMATI</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: 'Dolby Atmos', desc: '3D fazoviy kinoteatr tovushi' },
-                          { val: '5.1 Surround', desc: "Ko'p kanalli toza akustika" },
-                          { val: 'Stereo', desc: 'Oddiy quloqchinlar uchun' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({ audioFormat: opt.val });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            audioFormat === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                audioFormat === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.val}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {audioFormat === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-
-                    <Text style={styles.sheetSectionTitle}>KADR TEZLIGI (FPS)</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: '60 fps', label: '60 fps (Silliq harakat)', desc: 'Harakatli sahnalar uchun' },
-                          { val: '24 fps', label: '24 fps (Klassik kino)', desc: 'Standart kino kadri' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({ frameRate: opt.val });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            frameRate === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                frameRate === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.label}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {frameRate === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-                  </ScrollView>
-
+                {downloadList.length > 0 && (
                   <Pressable
-                    onPress={() => {
-                      setActiveSheet(null);
-                    }}
-                    style={styles.sheetPrimaryBtn}
+                    onPress={handleClearAllDownloads}
+                    style={styles.sheetDangerBtn}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="checkmark-done" size={17} color="#240B11" />
-                    <Text style={styles.sheetPrimaryBtnText}>Tayyor</Text>
+                    <Ionicons name="trash-outline" size={16} color="#FFB4AB" />
+                    <Text style={styles.sheetDangerBtnText}>Barchasini o'chirish</Text>
                   </Pressable>
-                </View>
-              )}
-
-              {/* 4. LANGUAGE & SUBTITLES SHEET (Persisted in Zustand + i18n) */}
-              {activeSheet === 'language' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Til va subtitr sozlamalari</Text>
-                      <Text style={styles.sheetSubText}>
-                        Ilova tili va standart subtitrlar darhol saqlanadi
-                      </Text>
-                    </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    style={styles.sheetScrollList}
-                    contentContainerStyle={styles.sheetScrollListContent}
-                  >
-                    <Text style={styles.sheetSectionTitle}>ILOVA TILI</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: 'uz', label: "O'zbekcha", desc: 'Asosiy interfeys va PRO dublyaj' },
-                          { val: 'ru', label: 'Русский', desc: 'Русскоязычный интерфейс' },
-                          { val: 'en', label: 'English', desc: 'Original English UI' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({ language: opt.val });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            currentLang === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                currentLang === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.label}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {currentLang === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-
-                    <Text style={styles.sheetSectionTitle}>STANDART SUBTITR</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: 'uz', label: "O'zbekcha", desc: "O'zbekcha matnli tarjima" },
-                          { val: 'ru', label: 'Русский', desc: 'Русские субтитры' },
-                          { val: 'en', label: 'English', desc: 'English subtitles' },
-                          { val: 'off', label: "O'chirilgan", desc: 'Subtitrlarsiz tomosha' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({ defaultSubtitleLang: opt.val });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            currentSubLang === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                currentSubLang === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.label}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {currentSubLang === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-
-                    <Text style={styles.sheetSectionTitle}>SUBTITR O'LCHAMI</Text>
-                    <View style={styles.optionsGroup}>
-                      {(
-                        [
-                          { val: 'Kichik', desc: 'Ixcham va yengil shrift' },
-                          { val: "O'rta", desc: 'Tavsiya etilgan standart' },
-                          { val: 'Katta', desc: 'Uzoqdan oson o‘qiladigan' },
-                        ] as const
-                      ).map(opt => (
-                        <Pressable
-                          key={opt.val}
-                          onPress={() => {
-                            updateSettings({ subtitleSize: opt.val });
-                          }}
-                          style={[
-                            styles.optionRow,
-                            subtitleSize === opt.val && styles.optionRowActive,
-                          ]}
-                          accessibilityRole="button"
-                        >
-                          <View style={styles.optionRowLeft}>
-                            <Text
-                              style={[
-                                styles.optionTitle,
-                                subtitleSize === opt.val && styles.optionTitleActive,
-                              ]}
-                            >
-                              {opt.val}
-                            </Text>
-                            <Text style={styles.optionDesc}>{opt.desc}</Text>
-                          </View>
-                          {subtitleSize === opt.val ? (
-                            <View style={styles.optionCheckCircle}>
-                              <Ionicons name="checkmark" size={14} color="#240B11" />
-                            </View>
-                          ) : (
-                            <View style={styles.optionRadioEmpty} />
-                          )}
-                        </Pressable>
-                      ))}
-                    </View>
-                  </ScrollView>
-
-                  <Pressable
-                    onPress={() => {
-                      setActiveSheet(null);
-                    }}
-                    style={styles.sheetPrimaryBtn}
-                    accessibilityRole="button"
-                  >
-                    <Ionicons name="checkmark-done" size={17} color="#240B11" />
-                    <Text style={styles.sheetPrimaryBtnText}>Tayyor</Text>
-                  </Pressable>
-                </View>
-              )}
-
-              {/* 5. CONNECTED DEVICES SHEET (Real current device only) */}
-              {activeSheet === 'devices' && (
-                <View style={styles.sheetContentWrap}>
-                  <View style={styles.sheetHeaderRow}>
-                    <View style={styles.sheetHeaderTitles}>
-                      <Text style={styles.sheetTitleText}>Ulangan qurilmalar</Text>
-                      <Text style={styles.sheetSubText}>
-                        Hozirgi faol seans ma'lumotlari
-                      </Text>
-                    </View>
-                    <Pressable
-                      onPress={() => setActiveSheet(null)}
-                      style={styles.sheetCloseBtn}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="close" size={20} color="#F6EFE4" />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.deviceItemCard}>
-                    <View style={styles.deviceIconOrb}>
-                      <Ionicons name={currentDevice.icon} size={20} color="#85CED1" />
-                    </View>
-                    <View style={styles.deviceInfoCol}>
-                      <View style={styles.deviceNameRow}>
-                        <Text style={styles.deviceNameText}>{currentDevice.name}</Text>
-                        <View style={styles.currentDeviceBadge}>
-                          <Text style={styles.currentDeviceBadgeText}>Joriy qurilma</Text>
-                        </View>
-                      </View>
-                      <Text style={styles.deviceSubText}>{currentDevice.subtitle}</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.deviceFootnote}>
-                    Boshqa qurilmalardan hisobingizga kirganingizda ular ham shu ro'yxatda ko'rinadi.
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        </Modal>
-
-        {/* LOGOUT CONFIRMATION MODAL */}
-        <Modal
-          visible={activeSheet === 'logout'}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={() => setActiveSheet(null)}
-        >
-          <View style={styles.modalBackdropCenter}>
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={() => setActiveSheet(null)}
-            />
-            <View style={[styles.editorialSheetDialog, styles.logoutModalCard, styles.logoutModalInner]}>
-              <View style={styles.logoutModalIconOrb}>
-                <Ionicons name="log-out-outline" size={28} color="#FFB4AB" />
+                )}
               </View>
-              <Text style={styles.logoutModalTitle}>Akkauntdan xavfsiz chiqish</Text>
-              <Text style={styles.logoutModalDesc}>
-                Haqiqatan ham hisobingizdan chiqmoqchimisiz? Oflayn yuklanmalar va sozlamalar qurilmada saqlanib qoladi.
-              </Text>
-              <View style={styles.logoutModalActionsRow}>
+            )}
+
+            {/* VIDEO & AUDIO QUALITY */}
+            {activeSheet === 'quality' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Video va audio sifati</Text>
+                    <Text style={styles.sheetSubtitle}>
+                      Sozlamalar darhol saqlanadi
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={styles.sheetScroll}
+                  contentContainerStyle={styles.sheetScrollContent}
+                >
+                  <Text style={styles.sheetSectionLabel}>VIDEO SIFATI</Text>
+                  {(
+                    [
+                      { val: '4K HDR', label: '4K HDR (Ultra HD)', desc: 'Eng tiniq tasvir' },
+                      { val: '1080p', label: '1080p Full HD', desc: 'Standart va yuqori tezlik' },
+                      { val: '720p', label: '720p HD (Trafik tejash)', desc: 'Mobil internetni tejaydi' },
+                      { val: 'Avtomatik', label: 'Avtomatik', desc: 'Tarmoq tezligiga moslashadi' },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({
+                          videoQuality: opt.val,
+                          dataSaver: opt.val === '720p',
+                        });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        videoQuality === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            videoQuality === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {videoQuality === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+
+                  <Text style={styles.sheetSectionLabel}>AUDIO FORMATI</Text>
+                  {(
+                    [
+                      { val: 'Dolby Atmos', desc: '3D fazoviy kinoteatr tovushi' },
+                      { val: '5.1 Surround', desc: "Ko'p kanalli toza akustika" },
+                      { val: 'Stereo', desc: 'Oddiy quloqchinlar uchun' },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({ audioFormat: opt.val });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        audioFormat === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            audioFormat === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.val}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {audioFormat === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+
+                  <Text style={styles.sheetSectionLabel}>KADR TEZLIGI</Text>
+                  {(
+                    [
+                      { val: '60 fps', label: '60 fps (Silliq harakat)', desc: 'Dinamik sahnalar uchun' },
+                      { val: '24 fps', label: '24 fps (Klassik kino)', desc: 'Standart kino kadri' },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({ frameRate: opt.val });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        frameRate === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            frameRate === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {frameRate === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+                </ScrollView>
+
                 <Pressable
                   onPress={() => {
+                    safeHapticNotification(NotificationFeedbackType.Success);
                     setActiveSheet(null);
                   }}
-                  style={styles.logoutCancelBtn}
+                  style={styles.sheetPrimaryBtn}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.logoutCancelBtnText}>Bekor qilish</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handlePerformLogout}
-                  style={styles.logoutConfirmBtn}
-                  accessibilityRole="button"
-                >
-                  <Ionicons name="log-out" size={16} color="#F6EFE4" />
-                  <Text style={styles.logoutConfirmBtnText}>Chiqish</Text>
+                  <Ionicons name="checkmark-done" size={17} color="#240B11" />
+                  <Text style={styles.sheetPrimaryBtnText}>Tayyor</Text>
                 </Pressable>
               </View>
+            )}
+
+            {/* LANGUAGE & SUBTITLES */}
+            {activeSheet === 'language' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Til va subtitrlar</Text>
+                    <Text style={styles.sheetSubtitle}>
+                      Ilova tili va standart subtitrlar darhol saqlanadi
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
+                  </Pressable>
+                </View>
+
+                <ScrollView
+                  showsVerticalScrollIndicator={false}
+                  style={styles.sheetScroll}
+                  contentContainerStyle={styles.sheetScrollContent}
+                >
+                  <Text style={styles.sheetSectionLabel}>ILOVA TILI</Text>
+                  {(
+                    [
+                      { val: 'uz', label: "O'zbekcha", desc: 'Asosiy interfeys va PRO dublyaj' },
+                      { val: 'ru', label: 'Русский', desc: 'Русскоязычный интерфейс' },
+                      { val: 'en', label: 'English', desc: 'Original English UI' },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({ language: opt.val });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        currentLang === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            currentLang === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {currentLang === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+
+                  <Text style={styles.sheetSectionLabel}>STANDART SUBTITR</Text>
+                  {(
+                    [
+                      { val: 'uz', label: "O'zbekcha", desc: "O'zbekcha matnli tarjima" },
+                      { val: 'ru', label: 'Русский', desc: 'Русские субтитры' },
+                      { val: 'en', label: 'English', desc: 'English subtitles' },
+                      { val: 'off', label: "O'chirilgan", desc: 'Subtitrlarsiz tomosha' },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({ defaultSubtitleLang: opt.val });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        currentSubLang === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            currentSubLang === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {currentSubLang === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+
+                  <Text style={styles.sheetSectionLabel}>SUBTITR O'LCHAMI</Text>
+                  {(
+                    [
+                      { val: 'Kichik', desc: 'Ixcham shrift' },
+                      { val: "O'rta", desc: 'Tavsiya etilgan standart' },
+                      { val: 'Katta', desc: "Uzoqdan oson o'qiladi" },
+                    ] as const
+                  ).map(opt => (
+                    <Pressable
+                      key={opt.val}
+                      onPress={() => {
+                        safeHapticSelection();
+                        updateSettings({ subtitleSize: opt.val });
+                      }}
+                      style={[
+                        styles.optionRow,
+                        subtitleSize === opt.val && styles.optionRowActive,
+                      ]}
+                      accessibilityRole="button"
+                    >
+                      <View style={styles.flexOne}>
+                        <Text
+                          style={[
+                            styles.optionTitle,
+                            subtitleSize === opt.val && styles.optionTitleActive,
+                          ]}
+                        >
+                          {opt.val}
+                        </Text>
+                        <Text style={styles.optionDesc}>{opt.desc}</Text>
+                      </View>
+                      {subtitleSize === opt.val ? (
+                        <View style={styles.optionCheck}>
+                          <Ionicons name="checkmark" size={14} color="#240B11" />
+                        </View>
+                      ) : (
+                        <View style={styles.optionRadio} />
+                      )}
+                    </Pressable>
+                  ))}
+                </ScrollView>
+
+                <Pressable
+                  onPress={() => {
+                    safeHapticNotification(NotificationFeedbackType.Success);
+                    setActiveSheet(null);
+                  }}
+                  style={styles.sheetPrimaryBtn}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name="checkmark-done" size={17} color="#240B11" />
+                  <Text style={styles.sheetPrimaryBtnText}>Tayyor</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {/* CONNECTED DEVICES */}
+            {activeSheet === 'devices' && (
+              <View style={styles.sheetBody}>
+                <View style={styles.sheetHeader}>
+                  <View style={styles.flexOne}>
+                    <Text style={styles.sheetTitle}>Ulangan qurilmalar</Text>
+                    <Text style={styles.sheetSubtitle}>Faol seans ma'lumotlari</Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setActiveSheet(null)}
+                    style={styles.sheetCloseBtn}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="close" size={20} color="#F6EFE4" />
+                  </Pressable>
+                </View>
+
+                <View style={styles.deviceCard}>
+                  <View style={styles.deviceIconOrb}>
+                    <Ionicons name={currentDevice.icon} size={20} color="#85CED1" />
+                  </View>
+                  <View style={styles.flexOne}>
+                    <View style={styles.inlineRow}>
+                      <Text style={styles.deviceName}>{currentDevice.name}</Text>
+                      <View style={styles.activeDevicePill}>
+                        <Text style={styles.activeDevicePillText}>Joriy</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.deviceSub}>{currentDevice.subtitle}</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.deviceNote}>
+                  Boshqa qurilmalardan kirganingizda ular ham shu yerda ko'rinadi.
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
+
+      {/* LOGOUT CONFIRMATION */}
+      <Modal
+        visible={activeSheet === 'logout'}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setActiveSheet(null)}
+      >
+        <View style={styles.modalBackdropCenter}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setActiveSheet(null)}
+          />
+          <View style={styles.logoutDialog}>
+            <View style={styles.logoutDialogIcon}>
+              <Ionicons name="log-out-outline" size={26} color="#FFB4AB" />
+            </View>
+            <Text style={styles.logoutDialogTitle}>Hisobdan chiqish</Text>
+            <Text style={styles.logoutDialogSub}>
+              Haqiqatan ham hisobingizdan chiqmoqchimisiz? Yuklab olingan filmlar va sozlamalar saqlanib qoladi.
+            </Text>
+            <View style={styles.logoutDialogActions}>
+              <Pressable
+                onPress={() => {
+                  safeHapticSelection();
+                  setActiveSheet(null);
+                }}
+                style={styles.dialogCancelBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.dialogCancelText}>Bekor qilish</Text>
+              </Pressable>
+              <Pressable
+                onPress={handlePerformLogout}
+                style={styles.dialogConfirmBtn}
+                accessibilityRole="button"
+              >
+                <Text style={styles.dialogConfirmText}>Chiqish</Text>
+              </Pressable>
             </View>
           </View>
-        </Modal>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -1643,127 +1503,64 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#E6DCCB',
   },
-  editorialCard: {
-    backgroundColor: '#6B1F2E',
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.28)',
-    overflow: 'hidden',
+  flexOne: {
+    flex: 1,
   },
-  editorialCardSmall: {
-    backgroundColor: '#6B1F2E',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.28)',
-    overflow: 'hidden',
+  pressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }],
   },
-  editorialSheet: {
-    backgroundColor: '#6B1F2E',
-    borderTopLeftRadius: radii.sheet,
-    borderTopRightRadius: radii.sheet,
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
-    overflow: 'hidden',
+  pressedLight: {
+    opacity: 0.82,
   },
-  editorialSheetDialog: {
-    backgroundColor: '#6B1F2E',
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
-    overflow: 'hidden',
-  },
+
+  // Minimal Editorial Header
   header: {
-    width: '100%',
-    zIndex: 40,
-    backgroundColor: '#E6DCCB',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
-  },
-  headerInner: {
-    height: 56,
-    paddingHorizontal: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerSwitchBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: '#6B1F2E',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.42)',
-  },
-  headerSwitchText: {
-    color: '#F6EFE4',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  headerCountBadge: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#85CED1',
+    height: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  headerCountText: {
-    color: '#240B11',
-    fontSize: 10,
-    fontWeight: '800',
+    backgroundColor: '#E6DCCB',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(107, 31, 46, 0.16)',
   },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingTop: 16,
-    gap: 16,
-  },
-  pressedScale: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-
-  // Hero Profile Card
-  heroGlassCard: {
-    width: '100%',
-  },
-  heroCardContent: {
-    padding: 16,
+    paddingTop: 18,
     gap: 14,
   },
-  heroProfileRow: {
+
+  // Open Identity Block (Directly on #E6DCCB Canvas)
+  identityBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+    paddingHorizontal: 2,
   },
   avatarWrap: {
     position: 'relative',
-    width: 64,
-    height: 64,
+    width: 68,
+    height: 68,
   },
   avatarImage: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
-    borderColor: '#85CED1',
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 2.5,
+    borderColor: '#6B1F2E',
   },
   avatarPresetOrb: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(133, 206, 209, 0.55)',
+    borderWidth: 2.5,
+    borderColor: '#6B1F2E',
   },
   avatarEditBadge: {
     position: 'absolute',
-    right: -2,
-    bottom: -2,
+    right: -1,
+    bottom: -1,
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -1771,123 +1568,82 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#6B1F2E',
+    borderColor: '#E6DCCB',
   },
-  heroInfoCol: {
+  identityInfo: {
     flex: 1,
     gap: 3,
   },
-  userNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  userNameText: {
-    color: '#F6EFE4',
-    fontSize: 19,
-    fontWeight: '800',
-    letterSpacing: -0.2,
-    flexShrink: 1,
-  },
-  userHandleText: {
-    color: '#E6DCCB',
-    fontSize: 12.5,
-    fontWeight: '500',
-  },
-  rankRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  rankPill: {
+  nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 999,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.40)',
   },
-  rankPillText: {
-    color: '#F6EFE4',
+  displayName: {
+    color: '#6B1F2E',
+    fontSize: 21,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+    flexShrink: 1,
+  },
+  accountSub: {
+    color: '#4A1923',
+    fontSize: 12.5,
+    fontWeight: '500',
+    opacity: 0.85,
+  },
+  rankChip: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 3,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: 'rgba(107, 31, 46, 0.10)',
+  },
+  rankChipText: {
+    color: '#6B1F2E',
     fontSize: 11,
     fontWeight: '700',
   },
-  kidsPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+  editPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 185, 95, 0.18)',
+    backgroundColor: '#F6EFE4',
     borderWidth: 1,
-    borderColor: 'rgba(255, 185, 95, 0.45)',
+    borderColor: 'rgba(107, 31, 46, 0.22)',
   },
-  kidsPillText: {
-    color: '#FFB95F',
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  editIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.30)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  // Guest Login Strip
-  guestLoginRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
-  },
-  guestLoginLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  guestLoginText: {
-    color: '#F6EFE4',
-    fontSize: 13,
+  editPillText: {
+    color: '#6B1F2E',
+    fontSize: 12,
     fontWeight: '700',
   },
 
-  // PRO Subscription Sub-Card
-  proSubCard: {
-    borderRadius: 14,
-    padding: 13,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.25)',
-    gap: 12,
-  },
-  proSubCardActive: {
-    borderColor: 'rgba(255, 185, 95, 0.38)',
-  },
-  proSubCardTopRow: {
+  // Guest Banner
+  guestBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
+    padding: 12,
+    borderRadius: 18,
+    backgroundColor: '#F6EFE4',
+    borderWidth: 1,
+    borderColor: 'rgba(107, 31, 46, 0.18)',
   },
-  proInfoLeft: {
+  guestBannerLeft: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  proStarOrb: {
+  guestIconWrap: {
     width: 36,
     height: 36,
     borderRadius: 12,
@@ -1895,252 +1651,202 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  proStarOrbActive: {
+  guestBannerTitle: {
+    color: '#6B1F2E',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  guestBannerSub: {
+    color: '#4A1923',
+    fontSize: 11.5,
+    opacity: 0.8,
+  },
+  guestSignBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#85CED1',
+  },
+  guestSignBtnText: {
+    color: '#240B11',
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+
+  // Unified Burgundy 3-Column Stats Dock
+  statsDock: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#6B1F2E',
+    borderRadius: 22,
+    paddingVertical: 14,
+    paddingHorizontal: 6,
   },
-  proTextCol: {
+  statSegment: {
     flex: 1,
-    gap: 2,
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 2,
   },
-  proBadgeRow: {
+  statVerticalDivider: {
+    width: 1,
+    height: 38,
+    backgroundColor: 'rgba(246, 239, 228, 0.16)',
+  },
+  statValue: {
+    color: '#F6EFE4',
+    fontSize: 16.5,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  statLabel: {
+    color: '#E6DCCB',
+    fontSize: 11,
+    fontWeight: '600',
+    opacity: 0.9,
+  },
+
+  // Sleek PRO Membership Pass
+  proPassCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 14,
+    borderRadius: 20,
+    backgroundColor: '#541622',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 176, 65, 0.38)',
+  },
+  proPassLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  proPassIconOrb: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  proPassIconOrbGold: {
+    backgroundColor: 'rgba(245, 176, 65, 0.18)',
+  },
+  proPassTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
+    flexWrap: 'wrap',
   },
-  proTitleText: {
+  proPassTitle: {
     color: '#F6EFE4',
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '800',
   },
-  proTag: {
-    paddingHorizontal: 6,
+  proStatusPill: {
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 5,
+    borderRadius: 6,
   },
-  proTagActive: {
-    backgroundColor: 'rgba(255, 185, 95, 0.20)',
+  proStatusGold: {
+    backgroundColor: 'rgba(245, 176, 65, 0.22)',
   },
-  proTagFree: {
-    backgroundColor: 'rgba(230, 220, 203, 0.16)',
+  proStatusMuted: {
+    backgroundColor: 'rgba(246, 239, 228, 0.14)',
   },
-  proTagText: {
+  proStatusText: {
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.4,
   },
-  proTagTextActive: {
-    color: '#FFB95F',
+  proStatusTextGold: {
+    color: '#F5B041',
   },
-  proTagTextFree: {
+  proStatusTextMuted: {
     color: '#E6DCCB',
   },
-  proExpiryText: {
-    color: '#E6DCCB',
-    fontSize: 12,
-  },
-  daysLeftPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: '#6B1F2E',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
-  },
-  daysLeftText: {
-    color: '#85CED1',
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  proCtaBtn: {
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: '#85CED1',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  proCtaText: {
-    color: '#240B11',
-    fontSize: 13.5,
-    fontWeight: '800',
-  },
-
-  // Stats Triplet
-  statsTripletRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  statColCardTouch: {
-    flex: 1,
-  },
-  statColCard: {
-    width: '100%',
-  },
-  statColInner: {
-    paddingVertical: 14,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    gap: 5,
-  },
-  statIconOrb: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  statNumberText: {
-    color: '#F6EFE4',
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  statLabelText: {
+  proPassSub: {
     color: '#E6DCCB',
     fontSize: 11.5,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-
-  // Quick Feature Cards
-  sectionBlock: {
-    gap: 10,
-  },
-  sectionHeaderTitle: {
-    color: '#4A1923',
-    fontSize: 11.5,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-    paddingHorizontal: 4,
-  },
-  quickGridRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  quickCardTouch: {
-    flex: 1,
-  },
-  quickCard: {
-    width: '100%',
-  },
-  quickCardInner: {
-    padding: 14,
-    gap: 6,
-  },
-  quickIconOrb: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 2,
-  },
-  quickIconCyan: {
-    backgroundColor: '#541622',
-  },
-  quickIconGold: {
-    backgroundColor: '#541622',
-  },
-  quickCardTitle: {
-    color: '#F6EFE4',
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  quickCardSub: {
-    color: '#E6DCCB',
-    fontSize: 11.5,
+    marginTop: 2,
     lineHeight: 16,
   },
+  proPassCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: '#85CED1',
+  },
+  proPassCtaText: {
+    color: '#240B11',
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
 
-  // Offline Storage Card (conditional)
-  storageGlassCard: {
-    width: '100%',
-  },
-  storageCardContent: {
+  // Conditional Offline Storage Card
+  ivoryCard: {
     padding: 14,
-    gap: 12,
+    borderRadius: 20,
+    backgroundColor: '#F6EFE4',
+    borderWidth: 1,
+    borderColor: 'rgba(107, 31, 46, 0.16)',
+    gap: 10,
   },
-  storageTopRow: {
+  storageHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
-  storageInfoLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  storageIconOrb: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: '#541622',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  storageTitleText: {
-    color: '#F6EFE4',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  storageSubtitleText: {
-    color: '#E6DCCB',
-    fontSize: 12,
-  },
-  manageBtnTouch: {
-    paddingHorizontal: 10,
+  manageChip: {
+    paddingHorizontal: 11,
     paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
+    borderRadius: 9,
+    backgroundColor: '#6B1F2E',
   },
-  manageBtnText: {
-    color: '#85CED1',
-    fontSize: 12,
+  manageChipText: {
+    color: '#F6EFE4',
+    fontSize: 11.5,
     fontWeight: '700',
   },
-  storageBarWrap: {
-    gap: 6,
-  },
-  storageBarTrack: {
-    height: 7,
+  storageTrack: {
+    height: 6,
     borderRadius: 999,
-    backgroundColor: '#541622',
+    backgroundColor: 'rgba(107, 31, 46, 0.14)',
     overflow: 'hidden',
   },
-  storageBarSegment: {
+  storageFill: {
     height: '100%',
     borderRadius: 999,
-  },
-  storageLegendRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  storageLegendLabel: {
-    color: '#F6EFE4',
-    fontSize: 11.5,
-    fontWeight: '600',
-  },
-  storageLegendTotal: {
-    color: '#E6DCCB',
-    fontSize: 11.5,
+    backgroundColor: '#6B1F2E',
   },
 
-  // Settings Groups
-  groupGlassCard: {
-    width: '100%',
+  // Warm Ivory Settings Sections
+  sectionBlock: {
+    gap: 8,
+    marginTop: 2,
   },
-  groupCardInner: {
-    paddingVertical: 4,
+  sectionLabel: {
+    color: '#4A1923',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+    paddingHorizontal: 4,
   },
-  menuRowItem: {
+  ivoryGroupCard: {
+    borderRadius: 20,
+    backgroundColor: '#F6EFE4',
+    borderWidth: 1,
+    borderColor: 'rgba(107, 31, 46, 0.16)',
+    overflow: 'hidden',
+  },
+  ivoryMenuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -2148,196 +1854,184 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     gap: 12,
   },
-  menuRowLeft: {
+  ivoryRowPressed: {
+    backgroundColor: 'rgba(107, 31, 46, 0.06)',
+  },
+  rowLeft: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  rowIconOrb: {
+  ivoryIconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 11,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.25)',
+    borderRadius: 12,
+    backgroundColor: '#6B1F2E',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowTextCol: {
-    flex: 1,
-    gap: 2,
-  },
-  rowTitleText: {
-    color: '#F6EFE4',
+  ivoryRowTitle: {
+    color: '#240B11',
     fontSize: 14.5,
     fontWeight: '700',
   },
-  rowSubText: {
-    color: '#E6DCCB',
+  ivoryRowSub: {
+    color: '#6B1F2E',
     fontSize: 12,
+    opacity: 0.78,
+    marginTop: 1,
   },
-  rowDivider: {
+  ivoryDivider: {
     height: 1,
     marginLeft: 62,
-    backgroundColor: 'rgba(230, 220, 203, 0.16)',
+    backgroundColor: 'rgba(107, 31, 46, 0.10)',
   },
-  titleBadgeInline: {
+  inlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
   },
-  onlineBadge: {
+  onlineChip: {
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 5,
-    backgroundColor: 'rgba(34, 197, 94, 0.18)',
+    backgroundColor: 'rgba(22, 163, 74, 0.16)',
   },
-  onlineBadgeText: {
-    color: '#4ADE80',
+  onlineChipText: {
+    color: '#15803D',
     fontSize: 9.5,
     fontWeight: '800',
   },
-  updatedPill: {
+  versionBadge: {
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
+    backgroundColor: 'rgba(107, 31, 46, 0.10)',
   },
-  updatedPillText: {
-    color: '#85CED1',
+  versionBadgeText: {
+    color: '#6B1F2E',
     fontSize: 11,
     fontWeight: '700',
   },
 
-  // Footer
-  logoutWrapper: {
-    gap: 14,
+  // Footer Action
+  footerBlock: {
+    gap: 12,
     marginTop: 4,
   },
-  logoutBtnTouch: {
-    width: '100%',
-  },
-  logoutGlassCard: {
+  logoutButton: {
     height: 48,
-    borderRadius: 14,
-    backgroundColor: '#541622',
+    borderRadius: 16,
+    backgroundColor: 'rgba(159, 18, 57, 0.09)',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.45)',
+    borderColor: 'rgba(159, 18, 57, 0.25)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  logoutBtnText: {
-    color: '#FFB4AB',
+  logoutButtonText: {
+    color: '#9F1239',
     fontSize: 14,
     fontWeight: '700',
   },
-  loginFooterCard: {
+  loginFooterButton: {
     height: 48,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#6B1F2E',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.42)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  loginFooterText: {
-    color: '#85CED1',
+  loginFooterButtonText: {
+    color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '700',
   },
-  legalFooterText: {
+  legalText: {
     color: '#4A1923',
     fontSize: 11.5,
     textAlign: 'center',
+    opacity: 0.65,
   },
 
-  // Modals & Bottom Sheets
+  // Bottom Sheets (Deep Burgundy with Crisp Ivory Text)
   modalBackdropBottom: {
     flex: 1,
-    backgroundColor: 'rgba(36, 11, 17, 0.72)',
+    backgroundColor: 'rgba(36, 11, 17, 0.65)',
     justifyContent: 'flex-end',
   },
-  sheetContainerGlass: {
+  sheetCard: {
     width: '100%',
     maxHeight: '84%',
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-  sheetInnerPadding: {
+    backgroundColor: '#6B1F2E',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: 'rgba(133, 206, 209, 0.28)',
     paddingHorizontal: 18,
     paddingTop: 10,
-    paddingBottom: 24,
   },
   sheetHandle: {
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(230, 220, 203, 0.35)',
+    backgroundColor: 'rgba(246, 239, 228, 0.30)',
     alignSelf: 'center',
     marginBottom: 14,
   },
-  sheetContentWrap: {
+  sheetBody: {
     gap: 14,
   },
-  sheetHeaderRow: {
+  sheetHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 12,
   },
-  sheetHeaderTitles: {
-    flex: 1,
-    gap: 3,
-  },
-  sheetTitleText: {
+  sheetTitle: {
     color: '#F6EFE4',
     fontSize: 18,
     fontWeight: '800',
   },
-  sheetSubText: {
+  sheetSubtitle: {
     color: '#E6DCCB',
     fontSize: 12.5,
+    marginTop: 2,
   },
   sheetCloseBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
     backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.30)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sheetScrollList: {
+  sheetScroll: {
     maxHeight: 380,
   },
-  sheetScrollListContent: {
-    gap: 10,
-    paddingBottom: 8,
+  sheetScrollContent: {
+    gap: 8,
+    paddingBottom: 6,
   },
-  sheetSectionTitle: {
-    color: '#E6DCCB',
+  sheetSectionLabel: {
+    color: '#85CED1',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1,
     marginTop: 6,
+    marginBottom: 2,
   },
-
-  // Edit Profile Controls
-  editInput: {
+  sheetInput: {
     height: 46,
     borderRadius: 12,
     paddingHorizontal: 14,
     backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.30)',
+    borderColor: 'rgba(133, 206, 209, 0.32)',
     color: '#F6EFE4',
     fontSize: 15,
     fontWeight: '600',
@@ -2354,18 +2048,18 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(230, 220, 203, 0.16)',
+    borderColor: 'rgba(246, 239, 228, 0.12)',
     alignItems: 'center',
     gap: 6,
   },
   avatarChoiceCardActive: {
     borderColor: '#85CED1',
-    backgroundColor: 'rgba(133, 206, 209, 0.16)',
+    backgroundColor: 'rgba(133, 206, 209, 0.18)',
   },
   avatarChoiceOrb: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2376,31 +2070,24 @@ const styles = StyleSheet.create({
   },
   avatarChoiceLabelActive: {
     color: '#85CED1',
-    fontWeight: '700',
+    fontWeight: '800',
   },
 
   // Sheet Options
-  optionsGroup: {
-    gap: 8,
-  },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 13,
-    borderRadius: 13,
+    borderRadius: 14,
     backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(230, 220, 203, 0.16)',
+    borderColor: 'rgba(246, 239, 228, 0.10)',
+    gap: 10,
   },
   optionRowActive: {
     borderColor: '#85CED1',
-    backgroundColor: 'rgba(133, 206, 209, 0.14)',
-  },
-  optionRowLeft: {
-    flex: 1,
-    gap: 2,
-    paddingRight: 10,
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
   },
   optionTitle: {
     color: '#F6EFE4',
@@ -2413,8 +2100,10 @@ const styles = StyleSheet.create({
   optionDesc: {
     color: '#E6DCCB',
     fontSize: 12,
+    opacity: 0.85,
+    marginTop: 1,
   },
-  optionCheckCircle: {
+  optionCheck: {
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -2422,33 +2111,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionRadioEmpty: {
+  optionRadio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: 'rgba(230, 220, 203, 0.35)',
+    borderColor: 'rgba(246, 239, 228, 0.35)',
   },
 
-  // Media Lists (History / Downloads)
-  emptySheetBox: {
+  // Media Lists
+  emptyBox: {
     alignItems: 'center',
-    paddingVertical: 32,
+    paddingVertical: 30,
     paddingHorizontal: 16,
     gap: 8,
   },
-  emptySheetTitle: {
+  emptyTitle: {
     color: '#F6EFE4',
     fontSize: 16,
     fontWeight: '700',
   },
-  emptySheetSub: {
+  emptySub: {
     color: '#E6DCCB',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 19,
   },
-  mediaItemCard: {
+  mediaCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -2456,62 +2145,58 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(230, 220, 203, 0.16)',
+    borderColor: 'rgba(246, 239, 228, 0.10)',
   },
-  mediaItemThumb: {
-    width: 52,
-    height: 70,
+  mediaThumb: {
+    width: 50,
+    height: 68,
     borderRadius: 10,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: '#3D1019',
   },
-  mediaItemInfo: {
+  mediaInfo: {
     flex: 1,
     gap: 5,
   },
-  mediaItemTitle: {
+  mediaTitle: {
     color: '#F6EFE4',
     fontSize: 14,
     fontWeight: '700',
   },
-  mediaItemSub: {
+  mediaSub: {
     color: '#E6DCCB',
     fontSize: 12,
   },
-  mediaProgressBarTrack: {
+  mediaTrack: {
     height: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(230, 220, 203, 0.22)',
+    backgroundColor: 'rgba(246, 239, 228, 0.18)',
     overflow: 'hidden',
   },
-  mediaProgressBarFill: {
+  mediaFill: {
     height: '100%',
     backgroundColor: '#85CED1',
   },
-  mediaItemBadgesRow: {
+  mediaBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  mediaItemPill: {
+  mediaPill: {
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
-    backgroundColor: 'rgba(133, 206, 209, 0.18)',
+    backgroundColor: 'rgba(133, 206, 209, 0.20)',
   },
-  mediaItemPillText: {
+  mediaPillText: {
     color: '#85CED1',
     fontSize: 10,
     fontWeight: '800',
   },
-  mediaItemMetaText: {
-    color: '#E6DCCB',
-    fontSize: 12,
-  },
-  mediaItemActionsRow: {
+  mediaActions: {
     flexDirection: 'row',
     gap: 8,
   },
-  mediaItemActionBtn: {
+  mediaPlayBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
@@ -2519,74 +2204,66 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mediaItemDeleteBtn: {
+  mediaDeleteBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: 'rgba(239, 68, 68, 0.18)',
+    backgroundColor: 'rgba(255, 180, 171, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   // Devices
-  deviceItemCard: {
+  deviceCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 13,
+    padding: 14,
     borderRadius: 14,
     backgroundColor: '#541622',
     borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
+    borderColor: 'rgba(133, 206, 209, 0.30)',
   },
   deviceIconOrb: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  deviceInfoCol: {
-    flex: 1,
-    gap: 3,
-  },
-  deviceNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  deviceNameText: {
+  deviceName: {
     color: '#F6EFE4',
     fontSize: 14.5,
     fontWeight: '700',
   },
-  currentDeviceBadge: {
+  activeDevicePill: {
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(34, 197, 94, 0.18)',
+    backgroundColor: 'rgba(61, 220, 132, 0.20)',
   },
-  currentDeviceBadgeText: {
-    color: '#4ADE80',
+  activeDevicePillText: {
+    color: '#3DDC84',
     fontSize: 10,
     fontWeight: '800',
   },
-  deviceSubText: {
+  deviceSub: {
     color: '#E6DCCB',
     fontSize: 12,
+    marginTop: 2,
   },
-  deviceFootnote: {
+  deviceNote: {
     color: '#E6DCCB',
     fontSize: 12,
+    opacity: 0.8,
     lineHeight: 18,
   },
 
   // Sheet Action Buttons
   sheetPrimaryBtn: {
     height: 46,
-    borderRadius: 13,
+    borderRadius: 14,
     backgroundColor: '#85CED1',
     flexDirection: 'row',
     alignItems: 'center',
@@ -2600,10 +2277,10 @@ const styles = StyleSheet.create({
   },
   sheetDangerBtn: {
     height: 44,
-    borderRadius: 12,
-    backgroundColor: '#541622',
+    borderRadius: 13,
+    backgroundColor: 'rgba(255, 180, 171, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.42)',
+    borderColor: 'rgba(255, 180, 171, 0.32)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2615,75 +2292,72 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // Logout Center Modal
+  // Logout Center Dialog
   modalBackdropCenter: {
     flex: 1,
-    backgroundColor: 'rgba(36, 11, 17, 0.76)',
+    backgroundColor: 'rgba(36, 11, 17, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
   },
-  logoutModalCard: {
+  logoutDialog: {
     width: '100%',
-    maxWidth: 360,
-  },
-  logoutModalInner: {
+    maxWidth: 350,
     padding: 22,
+    borderRadius: 24,
+    backgroundColor: '#6B1F2E',
+    borderWidth: 1,
+    borderColor: 'rgba(133, 206, 209, 0.25)',
     alignItems: 'center',
     gap: 12,
   },
-  logoutModalIconOrb: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#541622',
+  logoutDialogIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: 'rgba(255, 180, 171, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoutModalTitle: {
+  logoutDialogTitle: {
     color: '#F6EFE4',
     fontSize: 17,
     fontWeight: '800',
-    textAlign: 'center',
   },
-  logoutModalDesc: {
+  logoutDialogSub: {
     color: '#E6DCCB',
     fontSize: 13,
     lineHeight: 19,
     textAlign: 'center',
   },
-  logoutModalActionsRow: {
+  logoutDialogActions: {
     flexDirection: 'row',
     gap: 10,
     width: '100%',
-    marginTop: 6,
+    marginTop: 4,
   },
-  logoutCancelBtn: {
+  dialogCancelBtn: {
     flex: 1,
     height: 44,
     borderRadius: 12,
     backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(230, 220, 203, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoutCancelBtnText: {
+  dialogCancelText: {
     color: '#F6EFE4',
     fontSize: 13.5,
     fontWeight: '700',
   },
-  logoutConfirmBtn: {
+  dialogConfirmBtn: {
     flex: 1,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#DC2626',
-    flexDirection: 'row',
+    backgroundColor: '#D94350',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
   },
-  logoutConfirmBtnText: {
+  dialogConfirmText: {
     color: '#F6EFE4',
     fontSize: 13.5,
     fontWeight: '800',
