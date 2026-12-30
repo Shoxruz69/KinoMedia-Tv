@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User, Profile } from '../types';
+import {
+  ReaderPreferences,
+  ReadingProgressEntry,
+} from '../types/library';
 import { clearTokens } from '../api/client';
 import { changeLanguage, SupportedLanguage } from '../i18n';
 
@@ -54,6 +58,11 @@ interface AppState {
   // Progress
   watchProgress: Record<string, { positionSeconds: number; durationSeconds: number; isCompleted: boolean; updatedAt: number }>;
 
+  // Library (Books, Manga & Comics) Reading Progress, Bookmarks & Reader Settings
+  readingProgress: Record<string, ReadingProgressEntry>;
+  libraryBookmarks: string[];
+  readerPreferences: ReaderPreferences;
+
   // Settings
   settings: AppSettings;
 
@@ -76,6 +85,10 @@ interface AppState {
   clearDownloads: () => void;
   saveLocalProgress: (movieId: string, positionSeconds: number, durationSeconds: number, isCompleted?: boolean) => void;
   clearWatchHistory: () => void;
+  saveReadingProgress: (entry: Omit<ReadingProgressEntry, 'updatedAt'>) => void;
+  clearReadingProgress: (itemId?: string) => void;
+  toggleLibraryBookmark: (itemId: string) => void;
+  updateReaderPreferences: (patch: Partial<ReaderPreferences>) => void;
   updateSettings: (newSettings: Partial<AppSettings>) => void;
   logout: () => Promise<void>;
 }
@@ -90,6 +103,18 @@ export const useAppStore = create<AppState>()(
       favorites: [],
       downloads: [],
       watchProgress: {},
+      readingProgress: {},
+      libraryBookmarks: [],
+      readerPreferences: {
+        bookTheme: 'night',
+        fontSize: 18,
+        lineHeightMode: 'comfortable',
+        fontFamily: 'serif',
+        panelMode: 'vertical',
+        mangaDirection: 'rtl',
+        comicsDirection: 'ltr',
+        dimLevel: 0,
+      },
       settings: {
         language: 'uz',
         dataSaver: false,
@@ -213,6 +238,50 @@ export const useAppStore = create<AppState>()(
 
       clearWatchHistory: () => {
         set({ watchProgress: {} });
+      },
+
+      saveReadingProgress: entry => {
+        const current = get().readingProgress;
+        const safePercent = Math.max(0, Math.min(100, Math.round(entry.percent)));
+        set({
+          readingProgress: {
+            ...current,
+            [entry.itemId]: {
+              ...entry,
+              percent: safePercent,
+              updatedAt: Date.now(),
+            },
+          },
+        });
+      },
+
+      clearReadingProgress: itemId => {
+        if (!itemId) {
+          set({ readingProgress: {} });
+          return;
+        }
+        const next = { ...get().readingProgress };
+        delete next[itemId];
+        set({ readingProgress: next });
+      },
+
+      toggleLibraryBookmark: itemId => {
+        const current = get().libraryBookmarks;
+        const exists = current.includes(itemId);
+        set({
+          libraryBookmarks: exists
+            ? current.filter(id => id !== itemId)
+            : [...current, itemId],
+        });
+      },
+
+      updateReaderPreferences: patch => {
+        set({
+          readerPreferences: {
+            ...get().readerPreferences,
+            ...patch,
+          },
+        });
       },
 
       updateSettings: newSettings => {

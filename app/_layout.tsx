@@ -66,6 +66,27 @@ export default function RootLayout() {
                   }}
                 />
                 <Stack.Screen
+                  name="library/[type]"
+                  options={{
+                    presentation: 'card',
+                    animation: 'slide_from_right',
+                  }}
+                />
+                <Stack.Screen
+                  name="library/detail/[id]"
+                  options={{
+                    presentation: 'card',
+                    animation: 'slide_from_right',
+                  }}
+                />
+                <Stack.Screen
+                  name="read/[id]"
+                  options={{
+                    presentation: 'card',
+                    animation: 'fade',
+                  }}
+                />
+                <Stack.Screen
                   name="watch/[id]"
                   options={{
                     presentation: 'fullScreenModal',

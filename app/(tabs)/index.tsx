@@ -20,6 +20,7 @@ import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
 import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { FanHeroBanner, FanHeroMovie } from '../../src/ui/FanHeroBanner';
 import { AccordionTopTen, AccordionTopTenMovie } from '../../src/ui/AccordionTopTen';
+import { ReadingPortalsSection } from '../../src/ui/ReadingPortalsSection';
 import { HybridGlassSurface } from '../../src/ui/HybridGlassSurface';
 import { HYBRID_GLASS_HEADER_SCROLL_THRESHOLD } from '../../src/ui/hybridGlassSupport';
 import { MovieCard } from '../../src/components/MovieCard';
@@ -32,6 +33,7 @@ import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
 import { canNavigate } from '../../src/utils/safeNavigation';
+import { LibraryCategory } from '../../src/types/library';
 import { formatRemainingTime as formatLocalRemainingTime } from '../../src/utils/userStats';
 
 const CONTINUE_WATCHING_FALLBACK = [
@@ -218,6 +220,28 @@ export default function HomeScreen() {
     handleOpenCategory('top-10', 'TOP-10 hafta');
   }, [handleOpenCategory]);
 
+  const handleOpenPortal = React.useCallback(
+    (category: LibraryCategory) => {
+      if (!canNavigate(`library:${category}`)) return;
+      router.push({
+        pathname: '/library/[type]',
+        params: { type: category },
+      });
+    },
+    [router]
+  );
+
+  const handleContinueReading = React.useCallback(
+    (itemId: string) => {
+      if (!canNavigate(`read:${itemId}`)) return;
+      router.push({
+        pathname: '/read/[id]',
+        params: { id: itemId },
+      });
+    },
+    [router]
+  );
+
   return (
     <AppGradientBackground style={styles.container}>
       <StatusBar style="dark" />
@@ -361,6 +385,12 @@ export default function HomeScreen() {
               ))}
             </ScrollView>
           </View>
+
+          {/* 2a. Variant #3: Mutolaa olami — 3 Dedicated Portal Cards (Kitoblar, Manga, Komikslar) */}
+          <ReadingPortalsSection
+            onOpenPortal={handleOpenPortal}
+            onContinueReading={handleContinueReading}
+          />
 
           {/* 2b. Section: TOP-10 hafta (Compact 60 FPS Accordion Showcase with Rank Badges) */}
           <AccordionTopTen
