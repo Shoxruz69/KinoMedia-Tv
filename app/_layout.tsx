@@ -114,27 +114,6 @@ export default function RootLayout() {
                     animation: 'slide_from_right',
                   }}
                 />
-                <Stack.Screen
-                  name="library"
-                  options={{
-                    presentation: 'card',
-                    animation: 'slide_from_right',
-                  }}
-                />
-                <Stack.Screen
-                  name="read/book/[id]"
-                  options={{
-                    presentation: 'card',
-                    animation: 'slide_from_right',
-                  }}
-                />
-                <Stack.Screen
-                  name="read/comic/[id]"
-                  options={{
-                    presentation: 'card',
-                    animation: 'slide_from_right',
-                  }}
-                />
               </Stack>
             </View>
           </SafeAreaProvider>

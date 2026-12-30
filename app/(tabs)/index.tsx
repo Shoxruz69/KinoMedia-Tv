@@ -28,7 +28,6 @@ import { RowSkeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
 import { fetchHomeFeed, apiMovieToCatalogMovie, mergeMoviesById } from '../../src/api/catalog';
 import { getCatalogMovie, getMoviesByCategory, getTop10WeeklyMovies } from '../../src/data/kadrCatalog';
-import { LIBRARY_CATALOG, getLibraryCoverSource, LibraryItem } from '../../src/data/libraryCatalog';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 import { localArt } from '../../assets/art';
@@ -219,23 +218,6 @@ export default function HomeScreen() {
     handleOpenCategory('top-10', 'TOP-10 hafta');
   }, [handleOpenCategory]);
 
-  const handleOpenLibrary = React.useCallback(() => {
-    if (!canNavigate('route:library', 450)) return;
-    router.push('/library' as any);
-  }, [router]);
-
-  const handleOpenLibraryItem = React.useCallback(
-    (item: LibraryItem) => {
-      if (!canNavigate(`read:${item.id}`, 450)) return;
-      if (item.type === 'book') {
-        router.push({ pathname: '/read/book/[id]', params: { id: item.id } } as any);
-      } else {
-        router.push({ pathname: '/read/comic/[id]', params: { id: item.id } } as any);
-      }
-    },
-    [router]
-  );
-
   return (
     <AppGradientBackground style={styles.container}>
       <StatusBar style="dark" />
@@ -263,15 +245,6 @@ export default function HomeScreen() {
           <View style={styles.stickyHeaderHairline} />
         </Animated.View>
         <KinoMediaLogo size={34} />
-        <Pressable
-          onPress={handleOpenLibrary}
-          style={[styles.headerLibraryBtn, { top: insets.top + 10 }]}
-          accessibilityRole="button"
-          accessibilityLabel="Kitoblar va komikslar kutubxonasi"
-        >
-          <Ionicons name="book-outline" size={16} color="#F6EFE4" />
-          <Text style={styles.headerLibraryText}>Kutubxona</Text>
-        </Pressable>
       </View>
 
       <Animated.ScrollView
@@ -396,80 +369,6 @@ export default function HomeScreen() {
             onSelectMovie={handleMoviePress}
             onSeeAllPress={handleOpenTopTen}
           />
-
-          {/* 2c. Section: Kitoblar, Manga va Komikslar (Editorial Reading Rail) */}
-          <View style={styles.sectionWrap}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleRow}>
-                <Ionicons name="book-outline" size={18} color={colors.aqua} />
-                <Text style={styles.sectionTitle}>Kitoblar, Manga va Komikslar</Text>
-              </View>
-              <Pressable
-                onPress={handleOpenLibrary}
-                style={styles.seeAllLink}
-                accessibilityRole="button"
-                accessibilityLabel="Kutubxona barchasi"
-              >
-                <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color={colors.onSlateCanvasSecondary} />
-              </Pressable>
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.trendingRail}
-            >
-              {LIBRARY_CATALOG.map(item => (
-                <Pressable
-                  key={item.id}
-                  onPress={() => handleOpenLibraryItem(item)}
-                  style={styles.libraryRailCard}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${item.title} o'qish`}
-                >
-                  <Image
-                    source={getLibraryCoverSource(item.coverArtKey)}
-                    style={StyleSheet.absoluteFill}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
-                  />
-                  <LinearGradient
-                    colors={['rgba(36, 11, 17, 0.15)', 'rgba(36, 11, 17, 0.92)']}
-                    locations={[0.35, 1]}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View
-                    style={[
-                      styles.libraryTypeBadge,
-                      item.type === 'comic' && styles.libraryTypeBadgeComic,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.libraryTypeBadgeText,
-                        item.type === 'comic' && styles.libraryTypeBadgeTextComic,
-                      ]}
-                    >
-                      {item.type === 'book'
-                        ? 'KITOB'
-                        : item.type === 'manga'
-                        ? 'MANGA'
-                        : 'KOMIKS'}
-                    </Text>
-                  </View>
-                  <View style={styles.libraryRailFooter}>
-                    <Text style={styles.libraryRailTitle} numberOfLines={2}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.libraryRailAuthor} numberOfLines={1}>
-                      {item.author}
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
 
           {/* 3. Section: Hozir trendda (Trending Editorial Rail) */}
           <View style={styles.sectionWrap}>
@@ -725,69 +624,5 @@ const styles = StyleSheet.create({
   },
   loaderWrap: {
     paddingTop: spacing.md,
-  },
-  headerLibraryBtn: {
-    position: 'absolute',
-    right: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: '#6B1F2E',
-    borderWidth: 1,
-    borderColor: 'rgba(133, 206, 209, 0.35)',
-  },
-  headerLibraryText: {
-    color: '#F6EFE4',
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  libraryRailCard: {
-    width: 132,
-    height: 192,
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginRight: 10,
-    backgroundColor: '#541622',
-    borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.25)',
-    justifyContent: 'space-between',
-    padding: 9,
-  },
-  libraryTypeBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 6,
-    backgroundColor: '#6B1F2E',
-  },
-  libraryTypeBadgeComic: {
-    backgroundColor: '#85CED1',
-  },
-  libraryTypeBadgeText: {
-    color: '#F6EFE4',
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 0.4,
-  },
-  libraryTypeBadgeTextComic: {
-    color: '#240B11',
-  },
-  libraryRailFooter: {
-    gap: 2,
-  },
-  libraryRailTitle: {
-    color: '#F6EFE4',
-    fontSize: 12.5,
-    fontWeight: '800',
-    lineHeight: 16,
-  },
-  libraryRailAuthor: {
-    color: '#E6DCCB',
-    fontSize: 10.5,
-    fontWeight: '600',
-    opacity: 0.88,
   },
 });

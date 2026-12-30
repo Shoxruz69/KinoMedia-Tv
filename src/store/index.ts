@@ -4,14 +4,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User, Profile } from '../types';
 import { clearTokens } from '../api/client';
 import { changeLanguage, SupportedLanguage } from '../i18n';
-import {
-  BookFontFamily,
-  BookLineSpacing,
-  BookReadMode,
-  BookThemeId,
-  ComicBgTheme,
-  ComicReadDirection,
-} from '../utils/readerHelpers';
 
 export interface DownloadItem {
   id: string; // movieId or episodeId
@@ -31,33 +23,6 @@ export type VideoQualitySetting = '4K HDR' | '1080p' | '720p' | 'Avtomatik';
 export type AudioFormatSetting = 'Dolby Atmos' | '5.1 Surround' | 'Stereo';
 export type FrameRateSetting = '60 fps' | '24 fps';
 export type SubtitleSizeSetting = 'Kichik' | "O'rta" | 'Katta';
-
-export interface ReadingProgressEntry {
-  itemId: string;
-  chapterIndex: number;
-  pageIndex: number;
-  percent: number;
-  updatedAt: number;
-}
-
-export interface BookBookmark {
-  id: string;
-  chapterIndex: number;
-  chapterTitle: string;
-  pageIndex: number;
-  excerpt: string;
-  createdAt: number;
-}
-
-export interface ReaderPreferences {
-  bookTheme: BookThemeId;
-  fontSize: number;
-  lineSpacing: BookLineSpacing;
-  fontFamily: BookFontFamily;
-  bookMode: BookReadMode;
-  comicDirection: ComicReadDirection;
-  comicBg: ComicBgTheme;
-}
 
 export interface AppSettings {
   language: SupportedLanguage;
@@ -89,11 +54,6 @@ interface AppState {
   // Progress
   watchProgress: Record<string, { positionSeconds: number; durationSeconds: number; isCompleted: boolean; updatedAt: number }>;
 
-  // Books, Manga & Comics Reader state
-  readingProgress: Record<string, ReadingProgressEntry>;
-  bookBookmarks: Record<string, BookBookmark[]>;
-  readerPreferences: ReaderPreferences;
-
   // Settings
   settings: AppSettings;
 
@@ -116,9 +76,6 @@ interface AppState {
   clearDownloads: () => void;
   saveLocalProgress: (movieId: string, positionSeconds: number, durationSeconds: number, isCompleted?: boolean) => void;
   clearWatchHistory: () => void;
-  saveReadingProgress: (entry: Omit<ReadingProgressEntry, 'updatedAt'>) => void;
-  toggleBookBookmark: (itemId: string, bookmark: Omit<BookBookmark, 'id' | 'createdAt'>) => void;
-  updateReaderPreferences: (patch: Partial<ReaderPreferences>) => void;
   updateSettings: (newSettings: Partial<AppSettings>) => void;
   logout: () => Promise<void>;
 }
@@ -133,17 +90,6 @@ export const useAppStore = create<AppState>()(
       favorites: [],
       downloads: [],
       watchProgress: {},
-      readingProgress: {},
-      bookBookmarks: {},
-      readerPreferences: {
-        bookTheme: 'paper',
-        fontSize: 18,
-        lineSpacing: 'normal',
-        fontFamily: 'serif',
-        bookMode: 'scroll',
-        comicDirection: 'webtoon',
-        comicBg: 'dark',
-      },
       settings: {
         language: 'uz',
         dataSaver: false,
@@ -267,52 +213,6 @@ export const useAppStore = create<AppState>()(
 
       clearWatchHistory: () => {
         set({ watchProgress: {} });
-      },
-
-      saveReadingProgress: entry => {
-        const current = get().readingProgress;
-        set({
-          readingProgress: {
-            ...current,
-            [entry.itemId]: {
-              ...entry,
-              updatedAt: Date.now(),
-            },
-          },
-        });
-      },
-
-      toggleBookBookmark: (itemId, bookmark) => {
-        const all = get().bookBookmarks;
-        const list = all[itemId] || [];
-        const existing = list.find(
-          b => b.chapterIndex === bookmark.chapterIndex && b.pageIndex === bookmark.pageIndex
-        );
-        const nextList = existing
-          ? list.filter(b => b.id !== existing.id)
-          : [
-              {
-                ...bookmark,
-                id: `bm-${itemId}-${bookmark.chapterIndex}-${bookmark.pageIndex}-${Date.now()}`,
-                createdAt: Date.now(),
-              },
-              ...list,
-            ];
-        set({
-          bookBookmarks: {
-            ...all,
-            [itemId]: nextList,
-          },
-        });
-      },
-
-      updateReaderPreferences: patch => {
-        set({
-          readerPreferences: {
-            ...get().readerPreferences,
-            ...patch,
-          },
-        });
       },
 
       updateSettings: newSettings => {
