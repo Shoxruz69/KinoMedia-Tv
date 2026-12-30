@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: HORIZONTAL_PADDING,
     paddingTop: 2,
     paddingBottom: 4,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   rowContainer: {
     width: '100%',
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: ACCORDION_CARD_GAP,
     overflow: 'hidden',
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   card: {
     height: ACCORDION_BANNER_HEIGHT,

@@ -159,7 +159,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: {
-          backgroundColor: '#E6DCCB',
+          backgroundColor: 'transparent',
         },
       }}
     >

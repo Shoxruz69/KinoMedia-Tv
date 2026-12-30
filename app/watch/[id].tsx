@@ -25,6 +25,7 @@ import { Movie } from '../../src/api/schemas';
 import { parseWebVTT, VttCue } from '../../src/features/player/vttParser';
 import { useAppStore } from '../../src/store';
 import { ErrorState } from '../../src/components/ErrorState';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { VideoControlsBar, PlayerLiveOverlay } from '../../src/ui/VideoControlsBar';
 
 const SPEEDS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
@@ -447,29 +448,29 @@ export default function WatchScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
+      <AppGradientBackground style={styles.loadingContainer}>
         <ActivityIndicator size="large" color="#85CED1" />
         <Text style={styles.loadingText}>Film yuklanmoqda...</Text>
-      </View>
+      </AppGradientBackground>
     );
   }
 
   if (isError || !movie) {
     return (
-      <View style={styles.errorContainer}>
+      <AppGradientBackground style={styles.errorContainer}>
         <ErrorState
           message="Film topilmadi yoki yuklab bo'lmadi. Iltimos, internet aloqangizni tekshiring va qayta urinib ko'ring."
           onRetry={() => {
             void refetch();
           }}
         />
-      </View>
+      </AppGradientBackground>
     );
   }
 
   return (
-    <View style={styles.container}>
-      {/* Video Surface */}
+    <AppGradientBackground style={styles.container}>
+      {/* Video Surface (only actual player surface stays #000000) */}
       <VideoView
         player={player}
         style={styles.video}
@@ -833,14 +834,14 @@ export default function WatchScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: 'transparent',
   },
   video: {
     position: 'absolute',
@@ -852,7 +853,7 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -863,7 +864,7 @@ const styles = StyleSheet.create({
   },
   errorContainer: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   gestureContainer: {
     position: 'absolute',

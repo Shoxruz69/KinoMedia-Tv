@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { AppGradientBackground } from '../ui/AppGradientBackground';
 import { MovieCard } from './MovieCard';
 import { CatalogMovie } from '../data/kadrCatalog';
 
@@ -49,7 +50,8 @@ export function CategoryMoviesScreen({
   const cardHeight = Math.round(cardWidth * 1.52);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <AppGradientBackground>
+      <SafeAreaView style={styles.container} edges={['top']}>
       {/* Top Header */}
       <View style={styles.header}>
         <Pressable
@@ -89,7 +91,7 @@ export function CategoryMoviesScreen({
         }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Ionicons name="film-outline" size={48} color="#4A1923" />
+            <Ionicons name="film-outline" size={48} color="#D8D4CC" />
             <Text style={styles.emptyTitle}>Filmlar topilmadi</Text>
             <Text style={styles.emptySubtitle}>
               Ushbu bo‘limda hozircha filmlar mavjud emas. Tez orada yangi premyerlar qo‘shiladi.
@@ -106,14 +108,15 @@ export function CategoryMoviesScreen({
           />
         )}
       />
-    </SafeAreaView>
+      </SafeAreaView>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
+    borderBottomColor: 'rgba(26, 31, 38, 0.16)',
   },
   backBtn: {
     width: 38,
@@ -140,14 +143,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerTitle: {
-    color: '#6B1F2E',
+    color: '#1A1F26',
     fontSize: 17,
     fontWeight: '800',
     letterSpacing: -0.2,
     textAlign: 'center',
   },
   headerSub: {
-    color: '#4A1923',
+    color: '#2B323C',
     fontSize: 11,
     fontWeight: '600',
     marginTop: 2,
@@ -162,13 +165,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     marginTop: 16,
     marginBottom: 6,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#4A1923',
+    color: '#D8D4CC',
     textAlign: 'center',
     lineHeight: 20,
   },

@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { FanHeroBanner, FanHeroMovie } from '../../src/ui/FanHeroBanner';
 import { AccordionTopTen, AccordionTopTenMovie } from '../../src/ui/AccordionTopTen';
 import { HybridGlassSurface } from '../../src/ui/HybridGlassSurface';
@@ -218,9 +219,9 @@ export default function HomeScreen() {
   }, [handleOpenCategory]);
 
   return (
-    <View style={styles.container}>
+    <AppGradientBackground style={styles.container}>
       <StatusBar style="dark" />
-      {/* Zone 3: Sticky Top Brand Header (Warm Cream #E6DCCB at y=0, smooth Hybrid Glass when scrolled y > 24) */}
+      {/* Zone 3: Sticky Top Brand Header (Warm Off-White #D8D4CC highlight at y=0, smooth Hybrid Glass when scrolled y > 24) */}
       <View
         style={[
           styles.stickyHeader,
@@ -237,8 +238,8 @@ export default function HomeScreen() {
             intensity={22}
             borderRadius={0}
             borderWidth={0}
-            tintColor="rgba(230, 220, 203, 0.78)"
-            fallbackColor="rgba(230, 220, 203, 0.94)"
+            tintColor="rgba(216, 212, 204, 0.80)"
+            fallbackColor="rgba(216, 212, 204, 0.94)"
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.stickyHeaderHairline} />
@@ -264,8 +265,8 @@ export default function HomeScreen() {
               void refetch();
             }}
             progressViewOffset={headerBarHeight}
-            tintColor={colors.burgundy}
-            colors={[colors.burgundy, colors.aqua]}
+            tintColor={colors.canvasSlateTop}
+            colors={[colors.aqua, colors.burgundy]}
           />
         }
       >
@@ -279,7 +280,7 @@ export default function HomeScreen() {
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="time-outline" size={18} color="#6B1F2E" />
+                <Ionicons name="time-outline" size={18} color={colors.aqua} />
                 <Text style={styles.sectionTitle}>Davom ettirish</Text>
               </View>
               <Pressable
@@ -289,7 +290,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Davom ettirish barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#4A1923" />
+                <Ionicons name="chevron-forward" size={14} color={colors.onSlateCanvasSecondary} />
               </Pressable>
             </View>
 
@@ -373,7 +374,7 @@ export default function HomeScreen() {
           <View style={styles.sectionWrap}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleRow}>
-                <Ionicons name="flame" size={18} color="#6B1F2E" />
+                <Ionicons name="flame" size={18} color={colors.aqua} />
                 <Text style={styles.sectionTitle}>Hozir trendda</Text>
               </View>
               <Pressable
@@ -383,7 +384,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Hozir trendda barchasi"
               >
                 <Text style={styles.seeAllText}>Barchasi</Text>
-                <Ionicons name="chevron-forward" size={14} color="#4A1923" />
+                <Ionicons name="chevron-forward" size={14} color={colors.onSlateCanvasSecondary} />
               </Pressable>
             </View>
 
@@ -422,6 +423,8 @@ export default function HomeScreen() {
                   onMoviePress={movie => handleMoviePress(movie.id)}
                   onSeeAllPress={() => handleOpenCategory('new-releases', 'Yangi premyeralar')}
                   seeAllText="Barchasi >"
+                  titleColor={colors.onSlateCanvas}
+                  seeAllColor={colors.onSlateCanvasSecondary}
                 />
               )}
 
@@ -434,6 +437,8 @@ export default function HomeScreen() {
                     handleOpenCategory('top-rated', 'Yuqori reytingli durdonalar')
                   }
                   seeAllText="Barchasi >"
+                  titleColor={colors.onSlateCanvas}
+                  seeAllColor={colors.onSlateCanvasSecondary}
                 />
               )}
 
@@ -444,19 +449,21 @@ export default function HomeScreen() {
                   onMoviePress={movie => handleMoviePress(movie.id)}
                   onSeeAllPress={() => handleOpenCategory('kids', 'Bolalar uchun')}
                   seeAllText="Barchasi >"
+                  titleColor={colors.onSlateCanvas}
+                  seeAllColor={colors.onSlateCanvasSecondary}
                 />
               )}
             </>
           )}
       </Animated.ScrollView>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   stickyHeader: {
     position: 'absolute',
@@ -475,7 +482,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 1,
-    backgroundColor: 'rgba(107, 31, 46, 0.28)',
+    backgroundColor: 'rgba(26, 31, 38, 0.16)',
   },
   scrollContent: {
     paddingBottom: 112,
@@ -498,7 +505,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: colors.onSlateCanvas,
     letterSpacing: -0.2,
   },
   sectionMetaBadge: {
@@ -520,7 +527,7 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4A1923',
+    color: colors.onSlateCanvasSecondary,
   },
   continueWatchingRail: {
     paddingLeft: spacing.md,

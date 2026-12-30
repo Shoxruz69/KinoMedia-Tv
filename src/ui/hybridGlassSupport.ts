@@ -14,8 +14,8 @@ export const HYBRID_GLASS_FALLBACK_BG = 'rgba(107, 31, 46, 0.92)';
 export const HYBRID_GLASS_BORDER_COLOR = 'rgba(133, 206, 209, 0.38)';
 export const HYBRID_GLASS_BADGE_FALLBACK_BG = 'rgba(84, 22, 34, 0.88)';
 export const HYBRID_GLASS_BADGE_BORDER_COLOR = 'rgba(133, 206, 209, 0.42)';
-export const HYBRID_GLASS_HEADER_TINT_BG = 'rgba(230, 220, 203, 0.78)';
-export const HYBRID_GLASS_HEADER_FALLBACK_BG = 'rgba(230, 220, 203, 0.94)';
+export const HYBRID_GLASS_HEADER_TINT_BG = 'rgba(216, 212, 204, 0.80)';
+export const HYBRID_GLASS_HEADER_FALLBACK_BG = 'rgba(216, 212, 204, 0.94)';
 export const HYBRID_GLASS_HEADER_SCROLL_THRESHOLD = 24;
 
 /**

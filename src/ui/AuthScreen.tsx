@@ -12,9 +12,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { KinoMediaLogo } from '../components/KinoMediaLogo';
+import { AppGradientBackground } from './AppGradientBackground';
 import { useAppStore } from '../store';
 
 export interface AuthScreenProps {
@@ -126,16 +126,9 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Subtle top editorial glow */}
-      <LinearGradient
-        colors={['rgba(133, 206, 209, 0.14)', 'rgba(230, 220, 203, 0.65)', '#E6DCCB']}
-        locations={[0, 0.35, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-
-      <KeyboardAvoidingView
+    <AppGradientBackground>
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardView}
       >
@@ -146,7 +139,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
         >
           {/* Brand Logo Header */}
           <View style={styles.header}>
-            <KinoMediaLogo size={76} layout="stacked" />
+            <KinoMediaLogo size={76} layout="stacked" variant="light" />
           </View>
 
           {/* Form Card */}
@@ -258,14 +251,15 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   keyboardView: {
     flex: 1,

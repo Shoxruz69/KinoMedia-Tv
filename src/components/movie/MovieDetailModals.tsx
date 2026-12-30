@@ -8,6 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { AppGradientBackground } from '../../ui/AppGradientBackground';
 import { MovieCard } from '../MovieCard';
 import { CatalogMovie } from '../../data/kadrCatalog';
 
@@ -49,7 +50,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
         transparent={false}
         onRequestClose={onCloseGenreModal}
       >
-        <View style={[styles.genreModalContainer, { paddingTop: topInset }]}>
+        <AppGradientBackground style={[styles.genreModalContainer, { paddingTop: topInset }]}>
           <View style={styles.genreModalHeader}>
             <Pressable
               onPress={onCloseGenreModal}
@@ -81,7 +82,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
           >
             {genreMovies.length === 0 ? (
               <View style={styles.genreModalEmpty}>
-                <Ionicons name="film-outline" size={44} color="#4A1923" />
+                <Ionicons name="film-outline" size={44} color="#D8D4CC" />
                 <Text style={styles.genreModalEmptyTitle}>
                   Ushbu janrda filmlar topilmadi
                 </Text>
@@ -109,7 +110,7 @@ export const MovieDetailModals = React.memo(function MovieDetailModals({
               </View>
             )}
           </ScrollView>
-        </View>
+        </AppGradientBackground>
       </Modal>
 
       {/* 2. Solid Obsidian Dark Seasons Modal (#111822) */}
@@ -194,7 +195,7 @@ const styles = StyleSheet.create({
   },
   genreModalContainer: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   genreModalHeader: {
     flexDirection: 'row',
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
+    borderBottomColor: 'rgba(26, 31, 38, 0.16)',
   },
   genreModalTitleCol: {
     alignItems: 'center',
@@ -212,11 +213,11 @@ const styles = StyleSheet.create({
   genreModalTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#1A1F26',
   },
   genreModalSubtitle: {
     fontSize: 12,
-    color: '#4A1923',
+    color: '#2B323C',
     marginTop: 2,
   },
   genreModalScroll: {
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
   genreModalEmptyTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   seasonsModalBackdrop: {
     flex: 1,

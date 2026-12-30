@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { Button } from '../../src/components/Button';
 import { apiClient } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
@@ -72,10 +73,14 @@ export default function PartyHubScreen() {
   };
 
   return (
-    <ScrollView
-      style={[styles.container, { paddingTop: insets.top + tokens.spacing.sm }]}
-      contentContainerStyle={styles.content}
-    >
+    <AppGradientBackground>
+      <ScrollView
+        style={[styles.container, { paddingTop: insets.top + tokens.spacing.sm }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + 112 },
+        ]}
+      >
       {/* Top Header matching Screen 6 */}
       <View style={styles.topBar}>
         <View style={styles.topLogoRow}>
@@ -201,14 +206,15 @@ export default function PartyHubScreen() {
           style={{ marginTop: tokens.spacing.md }}
         />
       </View>
-    </ScrollView>
+      </ScrollView>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: tokens.spacing.md,
@@ -226,7 +232,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   topBarTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onHeaderTop,
     fontSize: tokens.fontSizes.base,
     fontWeight: '800',
     letterSpacing: 1.2,

@@ -27,6 +27,7 @@ import {
 } from '../../src/store';
 import { SupportedLanguage } from '../../src/i18n';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { localArt } from '../../assets/art';
 import { getCatalogMovie } from '../../src/data/kadrCatalog';
 import { canNavigate } from '../../src/utils/safeNavigation';
@@ -331,7 +332,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
       {/* 1. Minimal Centered Editorial Header */}
       <View style={styles.header}>
         <KinoMediaLogo size={32} />
@@ -380,14 +381,14 @@ export default function ProfileScreen() {
                 {displayName}
               </Text>
               {subscription.isPremium && (
-                <Ionicons name="checkmark-circle" size={18} color="#6B1F2E" />
+                <Ionicons name="checkmark-circle" size={18} color="#85CED1" />
               )}
             </View>
             <Text style={styles.accountSub} numberOfLines={1}>
               {accountSubtitle}
             </Text>
             <View style={styles.rankChip}>
-              <Ionicons name="ribbon-outline" size={12} color="#6B1F2E" />
+              <Ionicons name="ribbon-outline" size={12} color="#85CED1" />
               <Text style={styles.rankChipText}>{viewerRank.title}</Text>
             </View>
           </View>
@@ -398,7 +399,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="Profilni tahrirlash"
           >
-            <Ionicons name="create-outline" size={15} color="#6B1F2E" />
+            <Ionicons name="create-outline" size={15} color="#85CED1" />
             <Text style={styles.editPillText}>Tahrir</Text>
           </Pressable>
         </View>
@@ -589,7 +590,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+              <Ionicons name="chevron-forward" size={16} color="rgba(216, 212, 204, 0.72)" />
             </Pressable>
 
             <View style={styles.ivoryDivider} />
@@ -614,7 +615,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+              <Ionicons name="chevron-forward" size={16} color="rgba(216, 212, 204, 0.72)" />
             </Pressable>
 
             <View style={styles.ivoryDivider} />
@@ -639,7 +640,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+              <Ionicons name="chevron-forward" size={16} color="rgba(216, 212, 204, 0.72)" />
             </Pressable>
 
             <View style={styles.ivoryDivider} />
@@ -663,8 +664,8 @@ export default function ProfileScreen() {
                   safeHapticSelection();
                   updateSettings({ autoplayNext: val });
                 }}
-                trackColor={{ false: 'rgba(107, 31, 46, 0.22)', true: '#6B1F2E' }}
-                thumbColor={settings.autoplayNext ? '#85CED1' : '#F6EFE4'}
+                trackColor={{ false: '#541622', true: 'rgba(133, 206, 209, 0.55)' }}
+                thumbColor={settings.autoplayNext ? '#85CED1' : '#D8D4CC'}
               />
             </View>
 
@@ -687,8 +688,8 @@ export default function ProfileScreen() {
                   safeHapticSelection();
                   updateSettings({ notificationsEnabled: val });
                 }}
-                trackColor={{ false: 'rgba(107, 31, 46, 0.22)', true: '#6B1F2E' }}
-                thumbColor={settings.notificationsEnabled ? '#85CED1' : '#F6EFE4'}
+                trackColor={{ false: '#541622', true: 'rgba(133, 206, 209, 0.55)' }}
+                thumbColor={settings.notificationsEnabled ? '#85CED1' : '#D8D4CC'}
               />
             </View>
           </View>
@@ -718,7 +719,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="rgba(107, 31, 46, 0.55)" />
+              <Ionicons name="chevron-forward" size={16} color="rgba(216, 212, 204, 0.72)" />
             </Pressable>
 
             <View style={styles.ivoryDivider} />
@@ -746,7 +747,7 @@ export default function ProfileScreen() {
                   <Text style={styles.ivoryRowSub}>Telegram: @kinomedia_support_bot</Text>
                 </View>
               </View>
-              <Ionicons name="open-outline" size={16} color="rgba(107, 31, 46, 0.55)" />
+              <Ionicons name="open-outline" size={16} color="rgba(216, 212, 204, 0.72)" />
             </Pressable>
 
             <View style={styles.ivoryDivider} />
@@ -780,7 +781,7 @@ export default function ProfileScreen() {
               style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="log-out-outline" size={18} color="#9F1239" />
+              <Ionicons name="log-out-outline" size={18} color="#FDA4AF" />
               <Text style={styles.logoutButtonText}>Hisobdan xavfsiz chiqish</Text>
             </Pressable>
           ) : (
@@ -1494,14 +1495,14 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   flexOne: {
     flex: 1,
@@ -1519,9 +1520,9 @@ const styles = StyleSheet.create({
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.16)',
+    borderBottomColor: 'rgba(26, 31, 38, 0.14)',
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -1529,7 +1530,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
 
-  // Open Identity Block (Directly on #E6DCCB Canvas)
+  // Open Identity Block (Directly on Slate Gradient Canvas)
   identityBlock: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1568,7 +1569,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#E6DCCB',
+    borderColor: '#2B323C',
   },
   identityInfo: {
     flex: 1,
@@ -1580,17 +1581,23 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   displayName: {
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     fontSize: 21,
     fontWeight: '800',
     letterSpacing: -0.3,
     flexShrink: 1,
+    textShadowColor: 'rgba(26, 31, 38, 0.45)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   accountSub: {
-    color: '#4A1923',
+    color: '#F1EFEA',
     fontSize: 12.5,
     fontWeight: '500',
-    opacity: 0.85,
+    opacity: 0.88,
+    textShadowColor: 'rgba(26, 31, 38, 0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   rankChip: {
     alignSelf: 'flex-start',
@@ -1601,10 +1608,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: 'rgba(107, 31, 46, 0.10)',
+    backgroundColor: '#6B1F2E',
+    borderWidth: 1,
+    borderColor: 'rgba(133, 206, 209, 0.35)',
   },
   rankChipText: {
-    color: '#6B1F2E',
+    color: '#F6EFE4',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1615,12 +1624,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#F6EFE4',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.22)',
+    borderColor: 'rgba(133, 206, 209, 0.38)',
   },
   editPillText: {
-    color: '#6B1F2E',
+    color: '#F6EFE4',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1633,9 +1642,9 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 18,
-    backgroundColor: '#F6EFE4',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.18)',
+    borderColor: 'rgba(133, 206, 209, 0.24)',
   },
   guestBannerLeft: {
     flex: 1,
@@ -1647,19 +1656,20 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: '#541622',
+    borderWidth: 1,
+    borderColor: 'rgba(133, 206, 209, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   guestBannerTitle: {
-    color: '#6B1F2E',
+    color: '#F6EFE4',
     fontSize: 13.5,
     fontWeight: '800',
   },
   guestBannerSub: {
-    color: '#4A1923',
+    color: '#D8D4CC',
     fontSize: 11.5,
-    opacity: 0.8,
   },
   guestSignBtn: {
     paddingHorizontal: 14,
@@ -1789,13 +1799,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-  // Conditional Offline Storage Card
+  // Conditional Offline Storage Card (Deep Burgundy)
   ivoryCard: {
     padding: 14,
     borderRadius: 20,
-    backgroundColor: '#F6EFE4',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.16)',
+    borderColor: 'rgba(133, 206, 209, 0.22)',
     gap: 10,
   },
   storageHeaderRow: {
@@ -1808,32 +1818,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 9,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: '#85CED1',
   },
   manageChipText: {
-    color: '#F6EFE4',
+    color: '#240B11',
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   storageTrack: {
     height: 6,
     borderRadius: 999,
-    backgroundColor: 'rgba(107, 31, 46, 0.14)',
+    backgroundColor: '#541622',
     overflow: 'hidden',
   },
   storageFill: {
     height: '100%',
     borderRadius: 999,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: '#85CED1',
   },
 
-  // Warm Ivory Settings Sections
+  // Deep Burgundy Settings Sections
   sectionBlock: {
     gap: 8,
     marginTop: 2,
   },
   sectionLabel: {
-    color: '#4A1923',
+    color: '#D8D4CC',
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1,
@@ -1841,9 +1851,9 @@ const styles = StyleSheet.create({
   },
   ivoryGroupCard: {
     borderRadius: 20,
-    backgroundColor: '#F6EFE4',
+    backgroundColor: '#6B1F2E',
     borderWidth: 1,
-    borderColor: 'rgba(107, 31, 46, 0.16)',
+    borderColor: 'rgba(133, 206, 209, 0.22)',
     overflow: 'hidden',
   },
   ivoryMenuRow: {
@@ -1855,7 +1865,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   ivoryRowPressed: {
-    backgroundColor: 'rgba(107, 31, 46, 0.06)',
+    backgroundColor: 'rgba(246, 239, 228, 0.08)',
   },
   rowLeft: {
     flex: 1,
@@ -1867,25 +1877,26 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#6B1F2E',
+    backgroundColor: '#541622',
+    borderWidth: 1,
+    borderColor: 'rgba(133, 206, 209, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   ivoryRowTitle: {
-    color: '#240B11',
+    color: '#F6EFE4',
     fontSize: 14.5,
     fontWeight: '700',
   },
   ivoryRowSub: {
-    color: '#6B1F2E',
+    color: '#D8D4CC',
     fontSize: 12,
-    opacity: 0.78,
     marginTop: 1,
   },
   ivoryDivider: {
     height: 1,
     marginLeft: 62,
-    backgroundColor: 'rgba(107, 31, 46, 0.10)',
+    backgroundColor: 'rgba(246, 239, 228, 0.12)',
   },
   inlineRow: {
     flexDirection: 'row',
@@ -1896,10 +1907,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1.5,
     borderRadius: 5,
-    backgroundColor: 'rgba(22, 163, 74, 0.16)',
+    backgroundColor: 'rgba(61, 220, 132, 0.18)',
   },
   onlineChipText: {
-    color: '#15803D',
+    color: '#3DDC84',
     fontSize: 9.5,
     fontWeight: '800',
   },
@@ -1907,12 +1918,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(107, 31, 46, 0.10)',
+    backgroundColor: 'rgba(133, 206, 209, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(133, 206, 209, 0.35)',
   },
   versionBadgeText: {
-    color: '#6B1F2E',
+    color: '#85CED1',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
   },
 
   // Footer Action
@@ -1923,16 +1936,16 @@ const styles = StyleSheet.create({
   logoutButton: {
     height: 48,
     borderRadius: 16,
-    backgroundColor: 'rgba(159, 18, 57, 0.09)',
+    backgroundColor: 'rgba(159, 18, 57, 0.24)',
     borderWidth: 1,
-    borderColor: 'rgba(159, 18, 57, 0.25)',
+    borderColor: 'rgba(253, 164, 175, 0.35)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   logoutButtonText: {
-    color: '#9F1239',
+    color: '#FDA4AF',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -1951,10 +1964,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   legalText: {
-    color: '#4A1923',
+    color: '#D8D4CC',
     fontSize: 11.5,
     textAlign: 'center',
-    opacity: 0.65,
+    opacity: 0.72,
   },
 
   // Bottom Sheets (Deep Burgundy with Crisp Ivory Text)

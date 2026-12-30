@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import { tokens } from '../../src/theme/tokens';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { client } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
 import { TallyResult } from '../../src/features/night/tally';
@@ -167,21 +168,21 @@ export default function MovieNightScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.centerContainer}>
+      <AppGradientBackground style={styles.centerContainer}>
         <ActivityIndicator size="large" color={tokens.colors.gold} />
         <Text style={styles.loadingText}>Kino kechasi yuklanmoqda...</Text>
-      </View>
+      </AppGradientBackground>
     );
   }
 
   if (error || !night) {
     return (
-      <View style={styles.container}>
+      <AppGradientBackground style={styles.container}>
         <ErrorState
           message={error || 'Kino kechasi xonasi topilmadi'}
           onRetry={fetchNight}
         />
-      </View>
+      </AppGradientBackground>
     );
   }
 
@@ -191,7 +192,7 @@ export default function MovieNightScreen() {
     : null;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -199,7 +200,7 @@ export default function MovieNightScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/party'))}
           accessibilityLabel="Orqaga"
         >
-          <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={24} color={tokens.colors.onHeaderTop} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.codePill} onPress={handleCopyCode} activeOpacity={0.8}>
@@ -446,20 +447,20 @@ export default function MovieNightScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   loadingText: {
     color: tokens.colors.textMuted,

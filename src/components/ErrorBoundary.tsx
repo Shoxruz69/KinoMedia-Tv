@@ -1,8 +1,9 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { Button } from './Button';
 import { colors, spacing, typography } from '../theme/tokens';
 import { KinoMediaLogo } from './KinoMediaLogo';
+import { AppGradientBackground } from '../ui/AppGradientBackground';
 
 interface Props {
   children: ReactNode;
@@ -34,8 +35,8 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <View style={styles.container}>
-          <KinoMediaLogo size={72} layout="stacked" />
+        <AppGradientBackground style={styles.container}>
+          <KinoMediaLogo size={72} layout="stacked" variant="light" />
           <Text style={styles.title}>Kutilmagan xatolik yuz berdi</Text>
           <Text style={styles.subtitle}>
             Ilova ishida nosozlik aniqlandi. Iltimos, qayta yuklash tugmasini bosing.
@@ -46,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
             variant="primary"
             style={styles.button}
           />
-        </View>
+        </AppGradientBackground>
       );
     }
 
@@ -57,7 +58,7 @@ export class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,

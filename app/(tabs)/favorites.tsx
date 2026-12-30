@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { MovieCard } from '../../src/components/MovieCard';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { fetchAllCatalogMovies } from '../../src/api/catalog';
 import { KADR_CATALOG } from '../../src/data/kadrCatalog';
 import { useAppStore } from '../../src/store';
@@ -43,7 +44,7 @@ export default function FavoritesScreen() {
   }, [allMovies, watchlist, favorites]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
@@ -119,14 +120,14 @@ export default function FavoritesScreen() {
             />
           )}
         />
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   header: {
     height: 60,
@@ -134,9 +135,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
+    borderBottomColor: 'rgba(26, 31, 38, 0.16)',
     zIndex: 50,
   },
   headerLeft: {
@@ -157,11 +158,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: colors.onHeaderTop,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: colors.onCanvasSecondary,
+    color: colors.onHeaderTopSecondary,
   },
   scrollContent: {
     paddingVertical: spacing.md,
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: colors.onCanvas,
     marginBottom: 8,
   },
   emptySub: {

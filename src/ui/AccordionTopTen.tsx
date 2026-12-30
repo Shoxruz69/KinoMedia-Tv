@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../theme/tokens';
 import {
   AccordionHeroBanner,
   AccordionHeroMovie,
@@ -46,7 +47,7 @@ export const AccordionTopTen = React.memo(function AccordionTopTen({
             accessibilityLabel={`${title} barchasi`}
           >
             <Text style={styles.seeAllText}>Barchasi</Text>
-            <Ionicons name="chevron-forward" size={14} color="#4A1923" />
+            <Ionicons name="chevron-forward" size={14} color={colors.onSlateCanvasSecondary} />
           </Pressable>
         )}
       </View>
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: colors.onSlateCanvas,
     letterSpacing: -0.2,
   },
   seeAllLink: {
@@ -98,6 +99,6 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4A1923',
+    color: colors.onSlateCanvasSecondary,
   },
 });

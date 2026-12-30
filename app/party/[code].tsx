@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { tokens } from '../../src/theme/tokens';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { useAppStore } from '../../src/store';
 import { client, getWsBaseUrl } from '../../src/api/client';
 import { MovieSchema, Movie } from '../../src/api/schemas';
@@ -321,19 +322,20 @@ export default function PartyRoomScreen() {
   const canControl = isHost || !hostOnly;
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      {/* Top Bar */}
-      <View style={styles.topBar}>
-        <TouchableOpacity
-          style={styles.iconButton}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/party'))}
-          accessibilityLabel="Xonani tark etish"
-        >
-          <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
-        </TouchableOpacity>
+    <AppGradientBackground>
+      <KeyboardAvoidingView
+        style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {/* Top Bar */}
+        <View style={styles.topBar}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/party'))}
+            accessibilityLabel="Xonani tark etish"
+          >
+            <Ionicons name="arrow-back" size={24} color={tokens.colors.onHeaderTop} />
+          </TouchableOpacity>
 
         <TouchableOpacity style={styles.codePill} onPress={handleCopyCode} activeOpacity={0.8}>
           <Text style={styles.codeText}>{code}</Text>
@@ -491,14 +493,15 @@ export default function PartyRoomScreen() {
           </View>
         </View>
       )}
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   topBar: {
     flexDirection: 'row',
@@ -545,7 +548,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   membersCount: {
-    color: tokens.colors.textMuted,
+    color: tokens.colors.onHeaderTopSecondary,
     fontSize: tokens.fontSizes.xs,
     fontWeight: '600',
   },

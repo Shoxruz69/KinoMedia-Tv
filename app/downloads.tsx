@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { tokens } from '../src/theme/tokens';
+import { AppGradientBackground } from '../src/ui/AppGradientBackground';
 import { useAppStore, DownloadItem } from '../src/store';
 import { EmptyState } from '../src/components/EmptyState';
 
@@ -69,7 +70,7 @@ export default function DownloadsScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -77,7 +78,7 @@ export default function DownloadsScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           accessibilityLabel="Orqaga"
         >
-          <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={24} color={tokens.colors.onHeaderTop} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>Yuklab olinganlar</Text>
@@ -193,14 +194,14 @@ export default function DownloadsScreen() {
           ))}
         </ScrollView>
       )}
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onHeaderTop,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
   },

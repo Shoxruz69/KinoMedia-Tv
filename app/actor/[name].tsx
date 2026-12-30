@@ -14,14 +14,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
 import { MovieCard } from '../../src/components/MovieCard';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { fetchActorMovies } from '../../src/api/catalog';
 import { getMoviesByActor, getActorInfo } from '../../src/data/kadrCatalog';
 import { canNavigate, safeBack } from '../../src/utils/safeNavigation';
 
 /**
- * Actor Filmography Screen (video_2.mp4 specification)
- * Shows ONLY movies and series available on the KADR platform for the selected actor.
- * Zero Liquid Glass - Solid Obsidian Dark (#080C12) + Electric Cyan (#1AD2F3).
+ * Actor Filmography Screen
+ * Shows ONLY movies and series available on the KinoMedia Tv platform for the selected actor.
+ * Uses reusable Monochrome Slate-to-Light AppGradientBackground + Editorial Burgundy cards.
  */
 export default function ActorFilmographyScreen() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function ActorFilmographyScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
       {/* 1. TOP NAVIGATION BAR */}
       <View style={styles.topBar}>
         <Pressable
@@ -120,7 +121,7 @@ export default function ActorFilmographyScreen() {
 
           {actorMovies.length === 0 ? (
             <View style={styles.emptyWrap}>
-              <Ionicons name="film-outline" size={42} color="#4A1923" />
+              <Ionicons name="film-outline" size={42} color="#D8D4CC" />
               <Text style={styles.emptyTitle}>Hozircha filmlar mavjud emas</Text>
               <Text style={styles.emptyDesc}>
                 {actorInfo.role === 'Rejissyor'
@@ -153,14 +154,14 @@ export default function ActorFilmographyScreen() {
           )}
         </View>
       </ScrollView>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   topBar: {
     flexDirection: 'row',
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     height: 54,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(107, 31, 46, 0.28)',
+    borderBottomColor: 'rgba(26, 31, 38, 0.16)',
   },
   circleBackBtn: {
     width: 38,
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topBarTitle: {
-    color: '#6B1F2E',
+    color: '#1A1F26',
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -222,14 +223,14 @@ const styles = StyleSheet.create({
     borderRadius: 63,
   },
   actorNameHeading: {
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: 0.3,
     textAlign: 'center',
   },
   actorRoleSub: {
-    color: '#4A1923',
+    color: '#D8D4CC',
     fontSize: 13,
     fontWeight: '500',
     marginTop: 2,
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#85CED1',
   },
   gridSectionTitle: {
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 0.2,
@@ -286,14 +287,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     fontSize: 16,
     fontWeight: '700',
     marginTop: 12,
     marginBottom: 6,
   },
   emptyDesc: {
-    color: '#4A1923',
+    color: '#D8D4CC',
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { Button } from '../../src/components/Button';
 import { useAppStore } from '../../src/store';
 import { apiClient, setTokens } from '../../src/api/client';
@@ -46,9 +47,9 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.md }]}>
       <View style={styles.centerSection}>
-        <KinoMediaLogo size={76} layout="stacked" />
+        <KinoMediaLogo size={76} layout="stacked" variant="light" />
         <Text style={styles.subtitle}>{t('auth.welcomeSubtitle', 'Sevimli filmlar va seriallar yuqori sifatda')}</Text>
       </View>
 
@@ -76,14 +77,14 @@ export default function WelcomeScreen() {
           textStyle={styles.guestBtnText}
         />
       </View>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
   },
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     height: 48,
   },
   guestBtnText: {
-    color: '#6B1F2E',
+    color: '#85CED1',
     fontWeight: '700',
     fontSize: 14,
   },

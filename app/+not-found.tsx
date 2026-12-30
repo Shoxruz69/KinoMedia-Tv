@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { tokens } from '../src/theme/tokens';
+import { AppGradientBackground } from '../src/ui/AppGradientBackground';
 import { Button } from '../src/components/Button';
 
 export default function NotFoundScreen() {
@@ -13,7 +14,7 @@ export default function NotFoundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: 'Topilmadi', headerShown: false }} />
-      <View
+      <AppGradientBackground
         style={[
           styles.container,
           { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 40 },
@@ -38,7 +39,7 @@ export default function NotFoundScreen() {
           variant="primary"
           style={styles.homeButton}
         />
-      </View>
+      </AppGradientBackground>
     </>
   );
 }
@@ -46,7 +47,7 @@ export default function NotFoundScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: tokens.spacing.xl,

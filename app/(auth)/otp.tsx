@@ -12,6 +12,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../src/components/Button';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { apiClient, setTokens } from '../../src/api/client';
 import { AuthResponseSchema } from '../../src/api/schemas';
 import { useAppStore } from '../../src/store';
@@ -165,10 +166,11 @@ export default function OtpScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={[styles.container, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}
-    >
+    <AppGradientBackground>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.container, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}
+      >
       <View>
         <Pressable
           onPress={handleBack}
@@ -238,14 +240,15 @@ export default function OtpScreen() {
           style={styles.guestBtn}
         />
       </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
   },
@@ -256,17 +259,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backArrow: {
-    color: colors.cream,
+    color: colors.onHeaderTop,
     fontSize: 28,
   },
   title: {
     fontSize: typography.sizes.h2,
     fontWeight: typography.fontWeights.bold,
-    color: colors.text,
+    color: colors.onHeaderTop,
   },
   subtitle: {
     fontSize: typography.sizes.body,
-    color: colors.textMuted,
+    color: colors.onHeaderTopSecondary,
     marginTop: spacing.xs,
     marginBottom: spacing.xl,
   },

@@ -210,11 +210,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
   },
   sectionCountText: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   activeSeasonPill: {
     backgroundColor: '#85CED1',
@@ -309,16 +309,16 @@ const styles = StyleSheet.create({
   episodeTitleText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     marginTop: 6,
   },
   episodeSubText: {
     fontSize: 11,
-    color: '#4A1923',
+    color: '#D8D4CC',
     marginTop: 2,
   },
   episodeSubLocked: {
-    color: '#6B1F2E',
+    color: '#F5B041',
     fontWeight: '700',
   },
 });

@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { MovieCard } from '../../src/components/MovieCard';
 import { fetchAllCatalogMovies, fetchSearchMovies } from '../../src/api/catalog';
 import { useAppStore } from '../../src/store';
@@ -42,10 +43,10 @@ const TIER_OPTIONS = ['Barchasi', 'Bepul', 'Obuna'];
 const YEAR_OPTIONS = ['Barchasi', '2024–2026', '2020–2023', 'Klassika'];
 
 /**
- * Qidiruv / Kashf qilish Screen (Obsidian Dark #080C12)
+ * Qidiruv / Kashf qilish Screen (Monochrome Slate-to-Light Gradient Canvas)
  * Features:
  * - Search bar with sleek "Filtr" button (replaces AI button)
- * - Obsidian Dark Filter Sheet (Turi, Janr, Tarif, Yil)
+ * - Editorial Burgundy Filter Sheet (Turi, Janr, Tarif, Yil)
  * - Haftaning Top 10 taligi (Top 10 Weekly ranking cards #1 to #10)
  * - Dynamic 3-column search & filter grid
  */
@@ -197,7 +198,7 @@ export default function SearchScreen() {
   const isSearchingOrFiltered = debouncedQuery.length > 0 || hasActiveFilters;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
       {/* 1. Header with KinoMedia Brand Logo */}
       <View style={styles.header}>
         <KinoMediaLogo size={34} />
@@ -628,14 +629,14 @@ export default function SearchScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   header: {
     width: '100%',
@@ -645,7 +646,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingBottom: 30,
@@ -653,7 +654,7 @@ const styles = StyleSheet.create({
   screenHeading: {
     fontSize: 28,
     fontWeight: '900',
-    color: '#6B1F2E',
+    color: '#1A1F26',
     paddingHorizontal: 16,
     marginTop: 8,
     marginBottom: 12,
@@ -787,7 +788,7 @@ const styles = StyleSheet.create({
   top10Heading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
   },
   top10Badge: {
     backgroundColor: '#6B1F2E',
@@ -931,7 +932,7 @@ const styles = StyleSheet.create({
   resultsCountText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   resultsGrid: {
     flexDirection: 'row',
@@ -947,11 +948,11 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
     textAlign: 'center',
     maxWidth: 260,
   },

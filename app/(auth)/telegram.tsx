@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../src/components/Button';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { apiClient, setTokens } from '../../src/api/client';
 import { useAppStore } from '../../src/store';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
@@ -130,7 +131,7 @@ export default function TelegramScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
       <View>
         <Pressable
           onPress={handleBack}
@@ -138,7 +139,7 @@ export default function TelegramScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.back', 'Orqaga')}
         >
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
+          <Ionicons name="arrow-back" size={24} color={colors.onHeaderTop} />
         </Pressable>
 
         <Text style={styles.title}>{t('auth.loginTelegram', 'Telegram orqali kirish')}</Text>
@@ -178,14 +179,14 @@ export default function TelegramScreen() {
           style={styles.actionBtn}
         />
       </View>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
   },
@@ -196,17 +197,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backArrow: {
-    color: colors.cream,
+    color: colors.onHeaderTop,
     fontSize: 28,
   },
   title: {
     fontSize: typography.sizes.h2,
     fontWeight: typography.fontWeights.bold,
-    color: colors.text,
+    color: colors.onHeaderTop,
   },
   subtitle: {
     fontSize: typography.sizes.body,
-    color: colors.textMuted,
+    color: colors.onHeaderTopSecondary,
     marginTop: spacing.xs,
     marginBottom: spacing.xl,
   },

@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { tokens } from '../src/theme/tokens';
+import { AppGradientBackground } from '../src/ui/AppGradientBackground';
 import { client } from '../src/api/client';
 import { PickResponseSchema, Movie } from '../src/api/schemas';
 import { Button } from '../src/components/Button';
@@ -140,7 +141,7 @@ export default function PickScreen() {
   const activeMovie = allRecommendations[currentResultIndex] || bestMovie;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       {/* Top Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -154,7 +155,7 @@ export default function PickScreen() {
           }}
           accessibilityLabel="Orqaga"
         >
-          <Ionicons name="arrow-back" size={24} color={tokens.colors.textPrimary} />
+          <Ionicons name="arrow-back" size={24} color={tokens.colors.onHeaderTop} />
         </TouchableOpacity>
 
         <Text style={styles.headerTitle}>
@@ -166,7 +167,7 @@ export default function PickScreen() {
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           accessibilityLabel="Yopish"
         >
-          <Ionicons name="close" size={24} color={tokens.colors.textMuted} />
+          <Ionicons name="close" size={24} color={tokens.colors.onHeaderTopSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -382,14 +383,14 @@ export default function PickScreen() {
           )}
         </ScrollView>
       )}
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: tokens.colors.background,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    color: tokens.colors.textPrimary,
+    color: tokens.colors.onHeaderTop,
     fontSize: tokens.fontSizes.base,
     fontWeight: '700',
   },

@@ -1,25 +1,35 @@
 export const colors = {
-  // Editorial Magazine Palette (#E6DCCB / #6B1F2E / #85CED1)
-  // Semantic Editorial Tokens
-  canvas: '#E6DCCB',
+  // Monochrome Slate-to-Light Canvas (#D8D4CC -> #2B323C -> #1A1F26) + Editorial Burgundy (#6B1F2E) & Aqua (#85CED1)
+  // Semantic Tokens
+  canvas: '#1A1F26',
   burgundy: '#6B1F2E',
   burgundyElevated: '#541622',
   aqua: '#85CED1',
-  onCanvas: '#6B1F2E',
-  onCanvasSecondary: '#4A1923',
+  onCanvas: '#F1EFEA',
+  onCanvasSecondary: '#D8D4CC',
+  onHeaderTop: '#1A1F26',
+  onHeaderTopSecondary: '#2B323C',
   onCard: '#F6EFE4',
-  onCardSecondary: '#E6DCCB',
+  onCardSecondary: '#D8D4CC',
   onAccent: '#240B11',
-  hairline: 'rgba(107, 31, 46, 0.28)',
+  hairline: 'rgba(216, 212, 204, 0.22)',
   aquaHairline: 'rgba(133, 206, 209, 0.38)',
 
-  // App Canvas Background: #E6DCCB (warm oat cream)
-  bg: '#E6DCCB',
-  background: '#E6DCCB',
-  canvasBackground: '#E6DCCB',
-  midnightVoid: '#E6DCCB',
-  surfaceContainerLowest: '#E6DCCB',
-  surfaceDim: '#E6DCCB',
+  // Monochrome Slate-to-Light Home & App Canvas Gradient (#D8D4CC -> #2B323C -> #1A1F26)
+  canvasSlateTop: '#D8D4CC',
+  canvasSlateMid: '#2B323C',
+  canvasSlateBottom: '#1A1F26',
+  canvasSlateGradient: ['#D8D4CC', '#2B323C', '#1A1F26'] as const,
+  onSlateCanvas: '#F1EFEA',
+  onSlateCanvasSecondary: '#D8D4CC',
+
+  // App Canvas Fallback Background: #1A1F26 (soft charcoal — prevents light flash on transitions)
+  bg: '#1A1F26',
+  background: '#1A1F26',
+  canvasBackground: '#1A1F26',
+  midnightVoid: '#1A1F26',
+  surfaceContainerLowest: '#1A1F26',
+  surfaceDim: '#1A1F26',
 
   // Card & Surface Fill: #6B1F2E (deep burgundy)
   surface: '#6B1F2E',
@@ -43,12 +53,12 @@ export const colors = {
   btnSecondary: '#541622',
   surfaceSecondary: '#541622',
 
-  // Hairline Border: rgba(107, 31, 46, 0.28)
-  border: 'rgba(107, 31, 46, 0.28)',
-  borderSubtle: 'rgba(107, 31, 46, 0.28)',
-  borderBordo: 'rgba(107, 31, 46, 0.28)',
-  outline: 'rgba(107, 31, 46, 0.28)',
-  outlineVariant: 'rgba(107, 31, 46, 0.18)',
+  // Hairline Border
+  border: 'rgba(216, 212, 204, 0.22)',
+  borderSubtle: 'rgba(216, 212, 204, 0.16)',
+  borderBordo: 'rgba(216, 212, 204, 0.22)',
+  outline: 'rgba(216, 212, 204, 0.22)',
+  outlineVariant: 'rgba(216, 212, 204, 0.14)',
 
   // Primary Accent (Aqua Splash): #85CED1
   primary: '#85CED1',
@@ -71,10 +81,10 @@ export const colors = {
   // Secondary Accents
   secondary: '#85CED1',
   secondaryContainer: '#541622',
-  secondaryFixed: '#E6DCCB',
+  secondaryFixed: '#D8D4CC',
   secondaryFixedDim: '#85CED1',
   onSecondary: '#F6EFE4',
-  onSecondaryContainer: '#E6DCCB',
+  onSecondaryContainer: '#D8D4CC',
   bordo: '#6B1F2E',
   bordoDark: '#541622',
   bordoGradient: ['#6B1F2E', '#541622'] as const,
@@ -96,22 +106,22 @@ export const colors = {
   goldGradient: ['#F5B041', '#FFC86B'] as const,
 
   // Typography Colors:
-  // Text on #E6DCCB Canvas: #6B1F2E (primary) & #4A1923 (secondary)
-  text: '#6B1F2E',
-  textPrimary: '#6B1F2E',
-  onSurface: '#6B1F2E',
+  // Text on Monochrome Slate Canvas (#2B323C -> #1A1F26): #F1EFEA (primary) & #D8D4CC (secondary)
+  text: '#F1EFEA',
+  textPrimary: '#F1EFEA',
+  onSurface: '#F1EFEA',
   textLiquid: '#F6EFE4',
   cream: '#F6EFE4',
 
-  // Body & Secondary Text on #E6DCCB
-  textBody: '#4A1923',
-  bodyText: '#4A1923',
-  textSecondary: '#4A1923',
+  // Body & Secondary Text on Slate Canvas
+  textBody: '#D8D4CC',
+  bodyText: '#D8D4CC',
+  textSecondary: '#D8D4CC',
 
-  // Muted / Secondary Metadata on #E6DCCB
-  textMuted: '#4A1923',
-  onSurfaceVariant: '#4A1923',
-  textLiquidMuted: '#E6DCCB',
+  // Muted / Secondary Metadata on Slate Canvas
+  textMuted: '#D8D4CC',
+  onSurfaceVariant: '#D8D4CC',
+  textLiquidMuted: '#D8D4CC',
   textDark: '#240B11',
 
   // Editorial mapping for legacy glass tokens

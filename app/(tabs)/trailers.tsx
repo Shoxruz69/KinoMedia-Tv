@@ -20,6 +20,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import Svg, { Path } from 'react-native-svg';
 import { KinoMediaLogo } from '../../src/components/KinoMediaLogo';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { TrailerCommentsModal } from '../../src/components/trailers/TrailerCommentsModal';
 import { localArt } from '../../assets/art';
 import { colors, radii } from '../../src/theme/tokens';
@@ -717,7 +718,7 @@ export default function TrailersScreen() {
   );
 
   return (
-    <View
+    <AppGradientBackground
       style={styles.container}
       onLayout={e => {
         const h = e.nativeEvent.layout.height;
@@ -814,14 +815,14 @@ export default function TrailersScreen() {
         bottomInset={insets.bottom}
         onClose={handleCloseComments}
       />
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: 'transparent',
   },
   page: {
     overflow: 'hidden',

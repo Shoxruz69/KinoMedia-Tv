@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { digestStringSha256 } from '../../src/utils/crypto';
 import { Button } from '../../src/components/Button';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { useAppStore } from '../../src/store';
 import { Profile } from '../../src/types';
 import { apiClient } from '../../src/api/client';
@@ -108,7 +109,7 @@ export default function ProfilesScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.md }]}>
+    <AppGradientBackground style={[styles.container, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.md }]}>
       <Text style={styles.title}>{t('profile.switchProfile', 'Kim tomosha qilmoqda?')}</Text>
 
       <ScrollView contentContainerStyle={styles.profilesGrid}>
@@ -266,19 +267,19 @@ export default function ProfilesScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
   },
   title: {
-    color: colors.text,
+    color: colors.onHeaderTop,
     fontSize: typography.sizes.h2,
     fontWeight: typography.fontWeights.bold,
     marginBottom: spacing.xxl,

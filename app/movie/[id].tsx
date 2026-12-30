@@ -20,6 +20,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { fetchMovieById, fetchRecommendations } from '../../src/api/catalog';
+import { AppGradientBackground } from '../../src/ui/AppGradientBackground';
 import { useAppStore } from '../../src/store';
 import { Skeleton } from '../../src/components/Skeleton';
 import { ErrorState } from '../../src/components/ErrorState';
@@ -107,7 +108,7 @@ function formatRuntimeFull(mins: number): string {
 }
 
 /**
- * Movie Detail Screen (Solid Obsidian Dark #080C12 + Electric Cyan #1AD2F3)
+ * Movie Detail Screen (Monochrome Slate-to-Light AppGradientBackground + Editorial Burgundy)
  * Split into memoized subcomponents (MovieEpisodesSection, MovieCastSection, MovieDetailModals)
  * and backed by unified API + catalog fallback (`src/api/catalog.ts`).
  */
@@ -380,27 +381,27 @@ export default function MovieDetailScreen() {
 
   if (isLoading && !catalogMovie) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
+      <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
         <Skeleton width="100%" height={320} />
         <View style={{ padding: spacing.md, gap: 12 }}>
           <Skeleton width="70%" height={28} />
           <Skeleton width="40%" height={16} />
           <Skeleton width="100%" height={52} borderRadius={radii.control} />
         </View>
-      </View>
+      </AppGradientBackground>
     );
   }
 
   if (isError && !catalogMovie) {
     return (
-      <View style={[styles.container, { paddingTop: insets.top }]}>
+      <AppGradientBackground style={[styles.container, { paddingTop: insets.top }]}>
         <ErrorState onRetry={refetch} />
-      </View>
+      </AppGradientBackground>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <AppGradientBackground style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
@@ -424,10 +425,10 @@ export default function MovieDetailScreen() {
 
           <LinearGradient
             colors={[
-              'rgba(36, 11, 17, 0.62)',
+              'rgba(26, 31, 38, 0.62)',
               'transparent',
-              'rgba(107, 31, 46, 0.55)',
-              '#E6DCCB',
+              'rgba(43, 50, 60, 0.62)',
+              '#2B323C',
             ]}
             locations={[0, 0.35, 0.78, 1]}
             style={StyleSheet.absoluteFill}
@@ -731,14 +732,14 @@ export default function MovieDetailScreen() {
         onCloseSeasonsModal={handleCloseSeasons}
         onSelectSeason={handleSelectSeason}
       />
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   scrollContent: {
     paddingBottom: 40,
@@ -827,20 +828,20 @@ const styles = StyleSheet.create({
   movieCenteredTitle: {
     fontSize: 25,
     fontWeight: '900',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     textAlign: 'center',
     letterSpacing: 0.5,
   },
   movieBilingualSubtitle: {
     fontSize: 13.5,
     fontWeight: '600',
-    color: '#4A1923',
+    color: '#D8D4CC',
     marginTop: 4,
     textAlign: 'center',
   },
   movieCenteredMeta: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
     marginTop: 6,
     textAlign: 'center',
   },
@@ -892,7 +893,7 @@ const styles = StyleSheet.create({
   sectionSubHeading: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4A1923',
+    color: '#D8D4CC',
     paddingHorizontal: 16,
     marginBottom: 8,
     textTransform: 'uppercase',
@@ -936,11 +937,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
   },
   sectionCountText: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   synopsisSection: {
     marginTop: 24,
@@ -949,7 +950,7 @@ const styles = StyleSheet.create({
   synopsisBodyText: {
     fontSize: 13,
     lineHeight: 21,
-    color: '#4A1923',
+    color: '#D8D4CC',
     marginTop: 8,
   },
   solidMetaCard: {
@@ -1046,7 +1047,7 @@ const styles = StyleSheet.create({
   seeAllLinkText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   similarGrid: {
     flexDirection: 'row',

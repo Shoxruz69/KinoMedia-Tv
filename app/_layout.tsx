@@ -38,7 +38,7 @@ export default function RootLayout() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  contentStyle: { backgroundColor: colors.bg },
+                  contentStyle: { backgroundColor: colors.canvasSlateBottom },
                   animation: 'fade',
                 }}
               >
@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.canvasSlateBottom,
   },
 });

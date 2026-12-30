@@ -14,7 +14,7 @@ interface MovieCastSectionProps {
 }
 
 /**
- * Two-Tier "Bosh rollarda" Section (Solid Obsidian Dark #080C12)
+ * Two-Tier "Bosh rollarda" Section (Transparent over Monochrome Slate Gradient)
  * 1. Top Tier: Centered teardrop lead actor frame (excluded from bottom list)
  * 2. Bottom Tier: Pinned stationary "Rejissyor:" left column + horizontally scrollable
  *    "Rollarda:" track that clips cleanly behind the pinned Director border.
@@ -141,7 +141,7 @@ export const MovieCastSection = React.memo(function MovieCastSection({
 const styles = StyleSheet.create({
   castSection: {
     marginTop: 24,
-    backgroundColor: '#E6DCCB',
+    backgroundColor: 'transparent',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -164,11 +164,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
   },
   sectionCountText: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
   },
   featuredActorSpotlight: {
     alignItems: 'center',
@@ -206,13 +206,13 @@ const styles = StyleSheet.create({
   leadActorNameText: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     marginTop: 12,
     textAlign: 'center',
   },
   leadActorRoleText: {
     fontSize: 13,
-    color: '#4A1923',
+    color: '#D8D4CC',
     marginTop: 2,
     textAlign: 'center',
   },
@@ -228,15 +228,15 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     paddingRight: 14,
     borderRightWidth: 1,
-    borderRightColor: 'rgba(107, 31, 46, 0.28)',
-    backgroundColor: '#E6DCCB',
+    borderRightColor: 'rgba(216, 212, 204, 0.22)',
+    backgroundColor: 'transparent',
     zIndex: 10,
     alignItems: 'center',
   },
   subTierLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     marginBottom: 10,
     alignSelf: 'flex-start',
   },
@@ -277,14 +277,14 @@ const styles = StyleSheet.create({
   directorNameText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     textAlign: 'center',
     marginTop: 8,
     maxWidth: 72,
   },
   directorRoleText: {
     fontSize: 10,
-    color: '#4A1923',
+    color: '#D8D4CC',
     textAlign: 'center',
     marginTop: 2,
     maxWidth: 72,
@@ -292,14 +292,14 @@ const styles = StyleSheet.create({
   supportingActorName: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6B1F2E',
+    color: '#F1EFEA',
     textAlign: 'center',
     marginTop: 8,
     maxWidth: 70,
   },
   supportingActorRole: {
     fontSize: 10,
-    color: '#4A1923',
+    color: '#D8D4CC',
     textAlign: 'center',
     marginTop: 2,
     maxWidth: 70,

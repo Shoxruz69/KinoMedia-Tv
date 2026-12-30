@@ -445,7 +445,8 @@ const styles = StyleSheet.create({
     width: '100%',
     marginHorizontal: 0,
     paddingTop: 4,
-    paddingBottom: 6,
+    paddingBottom: 24,
+    marginBottom: 6,
     overflow: 'visible',
   },
   bannerContainer: {

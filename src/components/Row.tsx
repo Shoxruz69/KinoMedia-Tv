@@ -18,6 +18,8 @@ export interface RowProps {
   onSeeAllPress?: () => void;
   seeAllText?: string;
   progressMap?: Record<string, number>; // movieId -> progress 0..1
+  titleColor?: string;
+  seeAllColor?: string;
 }
 
 export const Row = React.memo(function Row({
@@ -27,6 +29,8 @@ export const Row = React.memo(function Row({
   onSeeAllPress,
   seeAllText = 'Hammasi',
   progressMap,
+  titleColor,
+  seeAllColor,
 }: RowProps) {
   if (!movies || movies.length === 0) return null;
 
@@ -39,7 +43,7 @@ export const Row = React.memo(function Row({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, titleColor ? { color: titleColor } : null]}>{title}</Text>
         {onSeeAllPress ? (
           <Pressable
             onPress={handleSeeAll}
@@ -48,7 +52,9 @@ export const Row = React.memo(function Row({
             accessibilityLabel={`${title}, ${seeAllText}`}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Text style={styles.seeAll}>{seeAllText}</Text>
+            <Text style={[styles.seeAll, seeAllColor ? { color: seeAllColor } : null]}>
+              {seeAllText}
+            </Text>
           </Pressable>
         ) : null}
       </View>
