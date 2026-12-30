@@ -194,6 +194,41 @@ describe('Zustand AppStore', () => {
     expect(getSubscriptionSummary({ id: 'u1', isPremium: true }).isPremium).toBe(true);
   });
 
+  test('saves reading progress, bookmarks, and reader preferences', () => {
+    const { saveReadingProgress, toggleBookBookmark, updateReaderPreferences } =
+      useAppStore.getState();
+
+    saveReadingProgress({
+      itemId: 'book-otkan-kunlar',
+      chapterIndex: 1,
+      pageIndex: 2,
+      percent: 48,
+    });
+    expect(useAppStore.getState().readingProgress['book-otkan-kunlar']?.percent).toBe(48);
+
+    toggleBookBookmark('book-otkan-kunlar', {
+      chapterIndex: 1,
+      chapterTitle: '2-bob. Otabek va Kumushbibi',
+      pageIndex: 2,
+      excerpt: 'Mirzakarim qutidorning hovlisi...',
+    });
+    expect(useAppStore.getState().bookBookmarks['book-otkan-kunlar']?.length).toBe(1);
+
+    // Toggling same chapter+page removes bookmark
+    toggleBookBookmark('book-otkan-kunlar', {
+      chapterIndex: 1,
+      chapterTitle: '2-bob. Otabek va Kumushbibi',
+      pageIndex: 2,
+      excerpt: 'Mirzakarim qutidorning hovlisi...',
+    });
+    expect(useAppStore.getState().bookBookmarks['book-otkan-kunlar']?.length).toBe(0);
+
+    updateReaderPreferences({ bookTheme: 'night', fontSize: 21, comicDirection: 'rtl' });
+    expect(useAppStore.getState().readerPreferences.bookTheme).toBe('night');
+    expect(useAppStore.getState().readerPreferences.fontSize).toBe(21);
+    expect(useAppStore.getState().readerPreferences.comicDirection).toBe('rtl');
+  });
+
   test('logout clears user and profiles', async () => {
     useAppStore.getState().setUser({ id: 'u1', isPremium: true });
     await useAppStore.getState().logout();
